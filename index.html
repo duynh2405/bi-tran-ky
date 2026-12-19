@@ -371,6 +371,59 @@ body.calm .bp,body.calm .emblem .halo{animation:none}
 .card::before,.modal .box::before,#help .box::before,#over .box::before{inset:4px;background-size:16px!important}
 @media (max-width:420px){header .icon{width:38px;height:38px;min-width:38px}header .icon .ico{width:18px;height:18px}h1.t{font-size:18px;letter-spacing:.5px}header .seal{width:34px;height:34px;font-size:20px}}
 html,body{overflow-x:hidden}
+/* ===== gọn kiểu AAA (19/12): thẻ nổi, HUD, chuyển cảnh ===== */
+#legendCard{display:none!important}
+.app.playing{grid-template-columns:minmax(0,1fr)}
+.app.playing .panel{display:none}
+#info{position:fixed;z-index:48;width:min(86vw,320px);padding:14px 16px 12px;border-radius:16px;opacity:0;transform:translateY(6px) scale(.97);pointer-events:none;transition:opacity .16s,transform .16s;
+  background:linear-gradient(170deg,rgba(48,35,26,.98),rgba(20,14,11,.98));border:1px solid rgba(216,182,101,.6);
+  box-shadow:inset 0 0 0 3px rgba(20,14,11,.9),inset 0 0 0 4px rgba(216,182,101,.22),0 16px 40px rgba(0,0,0,.7)}
+#info.on{opacity:1;transform:none;pointer-events:auto}
+#info .ih{display:flex;align-items:center;gap:11px;margin-bottom:6px}
+#info .im{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--han);font-size:24px;font-weight:700;
+  background:radial-gradient(circle at 38% 30%,#fff8e4,#e7d1a0 60%,#b99a5e);box-shadow:0 0 0 2px var(--leaf),0 3px 8px rgba(0,0,0,.5)}
+#info .im svg{width:40px;height:40px}
+#info .it{font-family:var(--han);font-size:19px;color:var(--leafL);line-height:1.15}
+#info .is{font-size:12px;color:var(--mut)}
+#info p{margin:6px 0 0;font-size:13.5px;line-height:1.5;color:#e4d8bf}
+#info p b{color:var(--leafL);font-weight:700}
+#info .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+#info .tags span{font-size:11.5px;padding:3px 8px;border-radius:999px;border:1px solid rgba(216,182,101,.4);color:#e9d9b0}
+.hintline{min-height:22px;font-size:12.5px;color:#cbbd9f;opacity:.9}
+.hintline:empty{visibility:hidden}
+/* khung HUD quanh bàn */
+#boardWrap::after{content:'';position:absolute;inset:-9px;pointer-events:none;z-index:4;
+  background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2234%22%20height%3D%2234%22%20viewBox%3D%220%200%2034%2034%22%3E%3Cg%20transform%3D%22rotate%280%2017%2017%29%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M2%2030V8Q2%202%208%202H30%22%20stroke%3D%22%23f3dd9b%22%20stroke-width%3D%222.2%22/%3E%3Cpath%20d%3D%22M7%2030V12q0-5%205-5h18%22%20stroke%3D%22%238a6424%22%20stroke-width%3D%221.2%22/%3E%3Cpath%20d%3D%22M2%2014l5-3M14%202l-3%205%22%20stroke%3D%22%23f3dd9b%22%20stroke-width%3D%221.4%22/%3E%3Crect%20x%3D%224.5%22%20y%3D%224.5%22%20width%3D%225%22%20height%3D%225%22%20transform%3D%22rotate%2845%207%207%29%22%20fill%3D%22%23d8b665%22/%3E%3C/g%3E%3C/svg%3E") left top/34px no-repeat,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2234%22%20height%3D%2234%22%20viewBox%3D%220%200%2034%2034%22%3E%3Cg%20transform%3D%22rotate%2890%2017%2017%29%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M2%2030V8Q2%202%208%202H30%22%20stroke%3D%22%23f3dd9b%22%20stroke-width%3D%222.2%22/%3E%3Cpath%20d%3D%22M7%2030V12q0-5%205-5h18%22%20stroke%3D%22%238a6424%22%20stroke-width%3D%221.2%22/%3E%3Cpath%20d%3D%22M2%2014l5-3M14%202l-3%205%22%20stroke%3D%22%23f3dd9b%22%20stroke-width%3D%221.4%22/%3E%3Crect%20x%3D%224.5%22%20y%3D%224.5%22%20width%3D%225%22%20height%3D%225%22%20transform%3D%22rotate%2845%207%207%29%22%20fill%3D%22%23d8b665%22/%3E%3C/g%3E%3C/svg%3E") right top/34px no-repeat,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2234%22%20height%3D%2234%22%20viewBox%3D%220%200%2034%2034%22%3E%3Cg%20transform%3D%22rotate%28270%2017%2017%29%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M2%2030V8Q2%202%208%202H30%22%20stroke%3D%22%23f3dd9b%22%20stroke-width%3D%222.2%22/%3E%3Cpath%20d%3D%22M7%2030V12q0-5%205-5h18%22%20stroke%3D%22%238a6424%22%20stroke-width%3D%221.2%22/%3E%3Cpath%20d%3D%22M2%2014l5-3M14%202l-3%205%22%20stroke%3D%22%23f3dd9b%22%20stroke-width%3D%221.4%22/%3E%3Crect%20x%3D%224.5%22%20y%3D%224.5%22%20width%3D%225%22%20height%3D%225%22%20transform%3D%22rotate%2845%207%207%29%22%20fill%3D%22%23d8b665%22/%3E%3C/g%3E%3C/svg%3E") left bottom/34px no-repeat,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2234%22%20height%3D%2234%22%20viewBox%3D%220%200%2034%2034%22%3E%3Cg%20transform%3D%22rotate%28180%2017%2017%29%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M2%2030V8Q2%202%208%202H30%22%20stroke%3D%22%23f3dd9b%22%20stroke-width%3D%222.2%22/%3E%3Cpath%20d%3D%22M7%2030V12q0-5%205-5h18%22%20stroke%3D%22%238a6424%22%20stroke-width%3D%221.2%22/%3E%3Cpath%20d%3D%22M2%2014l5-3M14%202l-3%205%22%20stroke%3D%22%23f3dd9b%22%20stroke-width%3D%221.4%22/%3E%3Crect%20x%3D%224.5%22%20y%3D%224.5%22%20width%3D%225%22%20height%3D%225%22%20transform%3D%22rotate%2845%207%207%29%22%20fill%3D%22%23d8b665%22/%3E%3C/g%3E%3C/svg%3E") right bottom/34px no-repeat}
+/* chip địa hình (pha 1) */
+.found{display:flex!important;flex-wrap:wrap;gap:8px}
+.tchip{display:flex;align-items:center;gap:7px;padding:5px 12px 5px 5px;border-radius:999px;min-height:44px;font-size:13.5px;font-weight:600}
+.tchip svg{width:32px;height:32px}
+.tchip small{color:var(--mut);font-weight:600}
+/* bày binh gọn */
+.gens{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:6px}
+.gens button{flex-direction:column;justify-content:center;gap:2px;padding:4px 2px;min-height:58px;border-radius:14px}
+.gens button .gh{font-size:26px}
+.gens button span:not(.gh){font-size:10.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.gens button.sel span:not(.gh){color:var(--leafL)}
+.gdesc{min-height:0;font-size:13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gdesc .pill{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid rgba(216,182,101,.4);color:#ead9ae}
+.gdesc .more{margin-left:auto;font-size:12px;color:var(--leaf);text-decoration:underline;cursor:pointer;background:none;border:0;box-shadow:none;min-height:0;padding:2px}
+.sub{font-size:12.5px;color:var(--leaf);font-family:var(--han);margin:12px 0 6px}
+#presets button,.mini button{min-height:36px;padding:5px 11px;font-size:13px}
+.errs{font-size:12.5px}
+/* chuyển cảnh pha */
+#phaseFx{position:fixed;inset:0;z-index:44;pointer-events:none;display:grid;place-items:center;opacity:0}
+#phaseFx.on{animation:pfx 1.25s ease forwards}
+#phaseFx .band{width:100%;padding:18px 0;display:flex;align-items:center;justify-content:center;gap:18px;
+  background:linear-gradient(90deg,transparent,rgba(14,10,8,.94) 20%,rgba(14,10,8,.94) 80%,transparent);border-top:1px solid rgba(216,182,101,.6);border-bottom:1px solid rgba(216,182,101,.6)}
+#phaseFx b{font-family:var(--han);font-size:clamp(64px,20vw,120px);line-height:1;background:linear-gradient(180deg,#fff6d2,#d8b665 55%,#8a6424);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #000)}
+#phaseFx span{font-family:var(--han);font-size:clamp(22px,6vw,34px);color:#f3e6c4;letter-spacing:3px;line-height:1.2}
+#phaseFx small{display:block;font-family:"Be Vietnam Pro",sans-serif;font-size:13px;letter-spacing:.3px;color:var(--mut);margin-top:4px}
+@keyframes pfx{0%{opacity:0}12%{opacity:1}78%{opacity:1}100%{opacity:0}}
+#phaseFx.on .band{animation:pband 1.25s cubic-bezier(.2,.9,.3,1) forwards}
+@keyframes pband{0%{transform:scaleY(0)}14%{transform:scaleY(1)}100%{transform:scaleY(1)}}
+body.calm #phaseFx.on .band{animation:none}
+
 @media (max-width:820px){
   #pPlay{display:none!important}
   .readyrow{position:sticky;bottom:0;margin:10px -14px -12px;padding:10px 14px 12px;background:linear-gradient(rgba(13,24,21,0),rgba(13,24,21,.97) 35%);border-radius:0 0 14px 14px}
@@ -467,22 +520,22 @@ html,body{overflow-x:hidden}
     <div class="card" id="pReveal" hidden>
       <p class="phase">Pha 1 · Lộ bản đồ</p>
       <div class="found" id="found"></div>
-      <div class="msg" id="msgR">Chạm vào một ô địa hình trên bàn để xem luật.</div>
+      <div class="msg" id="msgR"></div>
       <div class="btns" style="margin-top:10px"><button class="pri" id="toSetup">Bày binh →</button><button id="reroll">Đổi map</button></div>
     </div>
     <!-- Pha 2 -->
     <div class="card" id="pSetup" hidden>
       <p class="phase" id="setupPhase">Pha 2 · Bày binh mù</p>
-      <div class="sub" style="margin-top:0">Chọn Tướng (đối thủ chỉ biết khi khai màn)</div>
+      <div class="sub" style="margin-top:0">Tướng</div>
       <div class="gens" id="gens"></div>
       <div class="gdesc" id="gdesc"></div>
       <div class="budget"><div class="bar"><i id="barFill"></i></div><span id="budTxt"></span></div>
       <div class="pal" id="pal"></div>
       <div class="btns"><button id="trapB" class="trapb">伏 Dời bẫy Phục Địa</button></div>
       <div class="msg" id="msgS"></div>
-      <div class="sub">Xếp nhanh</div>
+      <div class="sub">Mẫu nhanh</div>
       <div class="btns" id="presets"></div>
-      <div class="btns" style="margin-top:8px">
+      <div class="btns mini" style="margin-top:8px">
         <button id="rnd">🎲 Ngẫu nhiên</button><button id="clr">Xóa hết</button><button id="reuse">Dùng lại đội cũ</button><button id="rm">Gỡ quân</button>
       </div>
       <div class="errs" id="errs"></div>
@@ -516,6 +569,8 @@ html,body{overflow-x:hidden}
   <div class="btns" style="margin-top:16px"><button class="pri" id="helpClose">Đã hiểu</button></div>
 </div></div>
 <div id="toast"></div>
+<div id="info" role="dialog"><div class="ih"><div class="im" id="infoM"></div><div><div class="it" id="infoT"></div><div class="is" id="infoS"></div></div></div><p id="infoP"></p><div class="tags" id="infoG"></div></div>
+<div id="phaseFx"><div class="band"><b id="pfxH"></b><span id="pfxT"></span></div></div>
 <div id="tip"><div class="th"><span class="gh">訣</span><span id="tipT">Mẹo</span></div><p id="tipP"></p>
   <div class="btns"><button id="tipOff">Tắt mẹo</button><button class="pri" id="tipOk">Đã hiểu</button></div></div>
 <div class="modal" id="settings"><div class="box">
@@ -796,6 +851,7 @@ function rebuildSetupIds(){ // sau xếp nhanh / ngẫu nhiên: quân mới hoà
 
 // ---------- pha ----------
 function show(id){ ['pReveal','pSetup','pPlay'].forEach(x=>$(x).hidden=(x!==id));
+  if(typeof hideInfo==='function') hideInfo();
   const pl=id==='pPlay'; ['ps0','ps1','actbar','msgP'].forEach(x=>$(x).hidden=!pl); $('app').classList.toggle('playing',pl); }
 function setSub(){ $('subT').textContent=(G.mode==='ai'?'Người vs AI · '+(G.level==='easy'?'Dễ':'Vừa'):'2 người cùng máy'); }
 
@@ -810,9 +866,10 @@ function enterReveal(){
   G.st=viewState(); show('pReveal');
   const kinds={}; G.terrain.forEach(t=>kinds[t.type]=true); kinds.trap=true;
   $('found').innerHTML=Object.keys(kinds).map(k=>{const d=TERR[k];
-    return `<div class="lg"><svg viewBox="-34 -34 68 68"><circle r="32" fill="${d.col}" opacity=".3"/><circle r="32" fill="none" stroke="${d.col}" stroke-width="2"/>${ICON[k]()}</svg><div><b>${d.name}${k==='trap'?' (mọi ván)':' ×2'}</b><span>${d.rule}</span></div></div>`;}).join('');
-  $('msgR').textContent='Chạm vào một ô địa hình trên bàn để xem luật.'; $('msgR').classList.remove('err');
-  syncPieces(true); render(); banner('Bản đồ trận này'); SFX.place();
+    return `<button class="tchip" data-k="${k}">${ticon(k)}${d.name}<small>${k==='trap'?'ẩn':'×2'}</small></button>`;}).join('');
+  [...$('found').children].forEach(b=>b.onclick=e=>{ e.stopPropagation(); showInfo(terrInfo(b.dataset.k),b); });
+  $('msgR').textContent='Chạm giữ ô hoặc biểu tượng để xem luật.'; $('msgR').classList.remove('err');
+  syncPieces(true); render(); phaseFx('圖','Bản đồ trận','4 ô địa hình lộ diện'); SFX.place();
   buildLegend(); tipReset(); tip('reveal');
 }
 function startSetup(side){
@@ -823,21 +880,23 @@ function startSetup(side){
   clearPieces(); drawFog(side); show('pSetup'); buildGens(); buildPalette(); buildPresets();
   $('setupPhase').textContent='Pha 2 · Bày binh mù · '+(G.mode==='local'?'Phe '+SIDE[side]:'Quân của bạn');
   G.st=viewState(); setupIdsToBoard(); syncPieces(); render(); updateSetupUI();
-  setMsg('Chọn quân bên dưới rồi chạm ô sáng để đặt. Chạm quân đã đặt để dời hoặc gỡ.'+(side===1?' Phe Đen đi sau nên được thêm '+SU.CFG.blackBonus+' điểm.':''));
+  setMsg('Chọn quân, chạm ô sáng để đặt.'+(side===1?' Đen được thêm '+SU.CFG.blackBonus+' điểm.':'')); phaseFx('佈','Bày binh',G.mode==='local'?'Phe '+SIDE[side]:'Đối thủ không nhìn thấy');
   tipReset(); tip('setup'); tip('trap');
 }
 function buildGens(){
   const side=G.side, box=$('gens'); box.innerHTML='';
   SU.GENERALS.forEach(g=>{ const b=document.createElement('button'); b.dataset.g=g.id;
     b.innerHTML=`<span class="gh">${g.han}</span><span>${g.name}</span>`;
-    b.onclick=()=>{ ac(); G.gen[side]=g.id; SFX.place(); refreshGens(); buildPalette(); updateSetupUI(); };
+    b.onclick=()=>{ ac(); if(G.gen[side]===g.id) return showInfo(genInfo(g),b); G.gen[side]=g.id; SFX.place(); refreshGens(); buildPalette(); updateSetupUI(); };
+    holdable(b,()=>showInfo(genInfo(g),b));
     box.appendChild(b); });
   refreshGens();
 }
 function refreshGens(){
   const g=SU.general(G.gen[G.side]);
   [...$('gens').children].forEach(b=>b.classList.toggle('sel',b.dataset.g===g.id));
-  $('gdesc').innerHTML=`<b>${g.han} ${g.name}</b> · Nội tại: ${g.passive}.<br>Chiêu <b>${g.skill}</b> (1 lần): ${g.skillText}`;
+  $('gdesc').innerHTML=`<b>${g.name}</b><span class="pill">${g.passive}</span><span class="pill">✦ ${g.skill}</span><button class="more" id="gmore">Chi tiết</button>`;
+  $('gmore').onclick=e=>{ e.stopPropagation(); showInfo(genInfo(g),e.target); };
 }
 function updateSetupUI(){
   const side=G.side, gen=G.gen[side], items=G.items[side], v=SU.validate(side,items,gen), left=v.left;
@@ -853,7 +912,7 @@ function updateSetupUI(){
   $('trapB').classList.toggle('on',!!(G.pick&&G.pick.kind==='trap'));
   $('reuse').disabled=!G.last[side];
   $('ready').disabled=!v.ok;
-  $('errs').className='errs'+(v.ok?' good':''); $('errs').innerHTML=v.ok?'✓ Đội hình hợp lệ — bấm SẴN SÀNG khi xong.':'• '+v.errors.join('<br>• ');
+  $('errs').className='errs'+(v.ok?' good':''); $('errs').textContent=v.ok?'✓ Đội hình hợp lệ':'• '+v.errors[0]+(v.errors.length>1?' (+'+(v.errors.length-1)+')':'');
 }
 function buildPalette(){
   const side=G.side, gen=G.gen[side]; $('pal').innerHTML='';
@@ -924,8 +983,8 @@ function beginPlay(){
   G.ids=G.st.b.map(ch=>E.isPiece(ch)?newId(ch):null);
   const g0=SU.general(G.gen[0]), g1=SU.general(G.gen[1]);
   G.initCnt=[0,1].map(s=>cntOf(s));
-  show('pPlay'); syncPieces(false); liftFog(); banner(g0.han+' '+g0.name+'  vs  '+g1.name+' '+g1.han); SFX.start();
-  render(); setMsg((G.mode==='ai'?'Bạn là Đỏ, đi trước. ':'Đỏ đi trước. ')+'Đối thủ chọn '+g1.name+': chiêu '+g1.skill+' — '+g1.skillText);
+  show('pPlay'); syncPieces(false); liftFog(); phaseFx('戰','Khai chiến',g0.name+' đấu '+g1.name); SFX.start();
+  render(); setMsg('Đỏ đi trước');
   saveGame(); tipReset(); tip('play'); if(G.terrain.some(t=>t.type==='spring')) tip('spring');
 }
 function cntOf(s){ const o={}; G.st.b.forEach(ch=>{ if(E.isPiece(ch)&&E.sideOf(ch)===s){ const t=E.typeOf(ch); o[t]=(o[t]||0)+1; } }); return o; }
@@ -937,7 +996,7 @@ function capsOf(s){ // quân của phe s đã mất
 function snap(){return {st:G.st, ids:G.ids.slice(), last:G.lastMove};}
 function onCell(i){
   if(G.phase==='setup') return onSetupCell(i);
-  if(G.phase==='reveal'){ const k=tkey(G.st.terr[i]); if(k) setMsg(tinfo(k).name+': '+tinfo(k).rule); return; }
+  if(G.phase==='reveal'){ if(G.st.terr[i]) showInfo(cellInfo(i)); return; }
   if(G.phase!=='play'||G.over||G.aiBusy) return;
   if(G.mode==='ai'&&G.st.turn===1) return;
   if(G.skill) return onSkillCell(i);
@@ -948,14 +1007,10 @@ function onCell(i){
     G.sel=i; G.selMoves=E.movesFrom(st,i);
     const el=els.get(G.ids[i]); if(el) el.classList.add('sel');
     const k=tkey(st.terr[i]);
-    setMsg(st.stuck&&st.stuck[i]>0?'Quân này đang dính Phục Địa: còn bị giữ '+st.stuck[i]+' lượt.':
-      G.selMoves.length?(k&&st.terr[i]!=='springDry'?tinfo(k).name+': '+tinfo(k).rule:'Chọn chấm xanh để đi, vòng đỏ để ăn.'):'Quân này không có nước đi hợp lệ.');
+    setMsg(st.stuck&&st.stuck[i]>0?'Dính bẫy: còn '+st.stuck[i]+' lượt':G.selMoves.length?'':'Không có nước đi');
   } else {
     G.sel=-1; G.selMoves=[]; const k=tkey(st.terr[i]);
-    if(st.terr[i]==='springDry') setMsg('Linh Tuyền đã cạn: ô thường.');
-    else if(k) setMsg(tinfo(k).name+': '+tinfo(k).rule);
-    else if(ch==='X') setMsg('Khối Đá: không đi qua, không ăn được; làm ngòi cho Pháo và chắn đường nhìn của hai Tướng.');
-    else setMsg('');
+    setMsg(''); if(k||ch==='X'||E.isPiece(ch)) showInfo(cellInfo(i));
   }
   render();
 }
@@ -980,7 +1035,7 @@ function toggleSkill(){
   if(!skillList().length) return toast(E.skillReady(G.st,G.st.turn)?'Lúc này chưa có cách dùng chiêu':'Chiêu đã dùng');
   const g=SU.general(G.gen[G.st.turn]); G.skill=true; G.sel=-1; G.selMoves=[]; ac(); SFX.bonus();
   els.forEach(e=>e.classList.remove('sel'));
-  setMsg('✦ '+g.skill+': '+g.skillText+(E.skillOf(G.st,G.st.turn)==='stone'?' Chạm ô vàng để đặt đá.':' Chạm quân có vòng vàng.')+' Bấm lại nút để hủy.');
+  setMsg('✦ '+g.skill+': '+(E.skillOf(G.st,G.st.turn)==='stone'?'chạm ô vàng':'chạm quân vòng vàng'));
   render();
 }
 function onSkillCell(i){
@@ -1031,9 +1086,9 @@ function afterMove(next,stoneBorn,wasBonus,note){
   if(!r.over){ const k=E.positionKey(next); let n=0; G.hist.forEach(h=>{ if(E.positionKey(h.st)===k) n++; }); if(n>=2) r={over:true,winner:null,reason:'repetition'}; }
   if(r.over) finish(r);
   else {
-    if(next.bonus&&!note){ banner('✦ Linh Tuyền — đi thêm 1 nước'); SFX.bonus(); setMsg(SIDE[next.turn]+' nhận nước đi thưởng (không được ăn Tướng).'); }
-    else if(next.bonus){ setMsg(note+' Đi thêm 1 nước (không được ăn Tướng).'); }
-    else if(E.inCheck(next,next.turn)){ fxCheck(); SFX.check(); buzz('heavy'); setMsg((note?note+' ':'')+SIDE[next.turn]+' đang bị chiếu.'); }
+    if(next.bonus&&!note){ banner('✦ Linh Tuyền · +1 nước'); SFX.bonus(); setMsg('+1 nước thưởng'); }
+    else if(next.bonus){ setMsg('+1 nước thưởng'); }
+    else if(E.inCheck(next,next.turn)){ fxCheck(); SFX.check(); buzz('heavy'); setMsg(SIDE[next.turn]+' bị chiếu'); }
     else if(stoneBorn) setMsg('Cổ Mộ hóa Khối Đá: vĩnh viễn chặn ô này.');
     else setMsg(note||(wasBonus?'Nước thưởng đã đi xong.':''));
   }
@@ -1068,7 +1123,7 @@ function askAI(st,level,opts){
 }
 function maybeAI(){
   if(G.mode!=='ai'||G.over||G.phase!=='play'||G.st.turn!==1) return;
-  G.aiBusy=true; const tok=G.tok; setMsg('Đen đang suy nghĩ…'); updateUI();
+  G.aiBusy=true; const tok=G.tok; setMsg(''); updateUI();
   const seen={}; G.hist.forEach(h=>{ const k=E.positionKey(h.st); seen[k]=(seen[k]||0)+1; });
   const t0=performance.now();
   askAI(G.st,G.level,{seen}).then(mv=>{
@@ -1253,12 +1308,60 @@ function resumeGame(){
   show('pPlay'); syncPieces(true); buildLegend(); render(); setMsg('Tiếp tục ván dở.'); maybeAI();
 }
 
+// ---------- thẻ thông tin nổi (chạm giữ) ----------
+const PRULE={K:'Đi 1 ô ngang hoặc dọc trong cung. Hai Tướng không được nhìn thẳng mặt nhau.',A:'Đi chéo 1 ô, chỉ trong cung.',
+  E:'Đi chéo đúng 2 ô, không qua sông, bị chặn nếu ô giữa có quân.',R:'Đi thẳng ngang hoặc dọc, bao xa cũng được.',
+  C:'Đi như Xe. Muốn ăn phải nhảy qua đúng 1 quân làm ngòi.',H:'Đi hình chữ L. Bị cản chân nếu có quân sát cạnh hướng đi.',P:'Đi thẳng 1 ô. Qua sông thì được đi ngang.'};
+const ticon=k=>`<svg viewBox="-34 -34 68 68"><circle r="32" fill="${TERR[k].col}" opacity=".3"/><circle r="32" fill="none" stroke="${TERR[k].col}" stroke-width="2.5"/>${ICON[k]()}</svg>`;
+function terrInfo(k,extra){ const d=tinfo(k); return {m:ICON[k]?ticon(k):'', t:d.name, s:'Ô địa hình', p:d.rule+(extra?' '+extra:'')}; }
+function genInfo(g){ return {m:`<span style="color:#8a5a12">${g.han}</span>`, t:g.name, s:'Tướng', p:`<b>Nội tại:</b> ${g.passive}.<br><b>Chiêu ${g.skill}</b> (1 lần/ván): ${g.skillText}`, g:['Chiêu không ăn Tướng']}; }
+function cellInfo(i){
+  const st=G.st, ch=st.b[i], t=st.terr[i], tags=[];
+  if(t){ const k=tkey(t); tags.push(t==='springDry'?'Linh Tuyền đã cạn':tinfo(k).name); }
+  if(ch==='X') return {m:`<svg viewBox="-34 -34 68 68">${STONE}</svg>`, t:'Khối Đá', s:'Vật cản', p:'Không đi qua, không ăn được. Làm ngòi cho Pháo và chắn đường nhìn của hai Tướng.'};
+  if(E.isPiece(ch)){
+    const tp=E.typeOf(ch), sd=E.sideOf(ch), gen=G.gen&&G.gen[sd];
+    if(st.stuck&&st.stuck[i]>0) tags.push('Dính bẫy: còn '+st.stuck[i]+' lượt');
+    if(G.phase==='setup') tags.push(SU.priceOf(tp,G.gen[G.side])+' điểm');
+    let p=PRULE[tp]; if(t&&t!=='springDry') p+=' Đang đứng trên '+tinfo(tkey(t)).name+': '+tinfo(tkey(t)).rule;
+    return {m:`<span style="color:${sd===0?'#a51d14':'#1d2b2a'}">${NAMES[tp][sd]}</span>`, t:SU.NAME[tp]+(tp==='K'?'':' '+SIDE[sd]), s:tp==='K'?'Phe '+SIDE[sd]:'Quân', p, g:tags};
+  }
+  if(t) return Object.assign(terrInfo(tkey(t), t==='springDry'?'Suối đã cạn: giờ là ô thường.':''),{g:[]});
+  return null;
+}
+let infoAt=0;
+function showInfo(d,anchor){
+  if(!d) return; const el=$('info');
+  $('infoM').innerHTML=d.m||''; $('infoT').textContent=d.t; $('infoS').textContent=d.s||''; $('infoP').innerHTML=d.p||''; $('infoG').innerHTML=(d.g||[]).map(x=>`<span>${x}</span>`).join('');
+  el.classList.add('on'); infoAt=Date.now();
+  const w=el.offsetWidth, h=el.offsetHeight, vw=innerWidth, vh=innerHeight;
+  let x=(vw-w)/2, y=vh-h-Math.max(16,vh*.04);
+  if(anchor&&anchor.getBoundingClientRect){ const r=anchor.getBoundingClientRect(); x=Math.min(vw-w-8,Math.max(8,r.left+r.width/2-w/2)); y=r.top-h-10; if(y<8) y=r.bottom+10; }
+  el.style.left=x+'px'; el.style.top=Math.max(8,Math.min(vh-h-8,y))+'px'; buzz('light');
+}
+function hideInfo(){ $('info').classList.remove('on'); }
+document.addEventListener('pointerdown',e=>{ if(Date.now()-infoAt>250&&!$('info').contains(e.target)) hideInfo(); },true);
+// chạm giữ (420 ms) — dùng chung cho nút và bàn cờ
+function holdable(el,fn){ let t=0,sx=0,sy=0;
+  el.addEventListener('pointerdown',e=>{ sx=e.clientX; sy=e.clientY; clearTimeout(t); t=setTimeout(()=>{ el._held=Date.now(); fn(e); },420); });
+  ['pointerup','pointerleave','pointercancel'].forEach(n=>el.addEventListener(n,()=>clearTimeout(t)));
+  el.addEventListener('pointermove',e=>{ if(Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>12) clearTimeout(t); });
+  el.addEventListener('contextmenu',e=>{ e.preventDefault(); fn(e); });
+  el.addEventListener('click',e=>{ if(el._held&&Date.now()-el._held<600){ e.stopImmediatePropagation(); e.preventDefault(); el._held=0; } },true);
+}
+function boardCellAt(x,y){
+  if(V3) return V3.cellAt(x,y);
+  const svg=$('board'), pt=svg.createSVGPoint(); pt.x=x; pt.y=y; const q=pt.matrixTransform(svg.getScreenCTM().inverse());
+  const c=Math.round((q.x-M)/S), r=Math.round((q.y-M)/S); return c<0||c>8||r<0||r>9?-1:r*9+c;
+}
+function phaseFx(h,t,sub){ if(!$('phaseFx')) return; $('pfxH').textContent=h; $('pfxT').innerHTML=t+(sub?`<small>${sub}</small>`:''); const f=$('phaseFx'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
+
 // ---------- mẹo hướng dẫn (ván đầu) ----------
 const TIPS={
   reveal:['Bản đồ trận','Mỗi ván có 4 ô địa hình hiện công khai. Chạm vào ô có biểu tượng để đọc luật, xong bấm "Bày binh".'],
   setup:['Bày binh mù','Chọn Tướng, rồi chọn quân ở bảng mua và chạm ô sáng trên bàn để đặt. Đối thủ không thấy bạn xếp gì. Vội thì bấm một mẫu ở mục "Xếp nhanh".'],
   trap:['Bẫy Phục Địa','Ô gai đỏ bên kia sông là bẫy bí mật của bạn. Quân địch (trừ Tướng) giẫm vào bị giữ chân 2 lượt. Bấm nút 伏 để dời bẫy.'],
-  play:['Giao chiến','Chạm quân của bạn: chấm xanh là chỗ đi được, vòng đỏ là quân ăn được. Nút ✦ là chiêu Tướng, mỗi ván dùng 1 lần.'],
+  play:['Giao chiến','Chạm quân để đi: chấm xanh là đi, vòng đỏ là ăn. Chạm giữ quân, ô hoặc thanh Tướng để xem luật. Nút ✦ là chiêu, 1 lần mỗi ván.'],
   spring:['Linh Tuyền','Để một quân đứng yên trên suối 3 lượt của mình thì được đi thêm 1 nước. Dùng xong suối cạn.']
 };
 let tipQ=[];
@@ -1298,6 +1401,9 @@ $('help').onclick=e=>{ if(e.target===$('help')) $('help').classList.remove('on')
 drawGrid(); buildLegend();
 if(P.v3d) set3D(true);
 paintScape(); refreshLanding(); applyPrefs();
+holdable($('boardWrap'),e=>{ const i=boardCellAt(e.clientX,e.clientY); if(i>=0) showInfo(cellInfo(i)); });
+[0,1].forEach(s=>{ const el=$('ps'+s); el.style.cursor='pointer'; el.onclick=()=>{ const g=G.st&&G.st.gen&&SU.general(G.st.gen[s]); if(g) showInfo(genInfo(g),el); }; });
+holdable($('skillB'),()=>{ const me=G.mode==='ai'?0:G.st.turn, g=G.st&&G.st.gen&&SU.general(G.st.gen[me]); if(g) showInfo(genInfo(g),$('skillB')); });
 let scT; addEventListener('resize',()=>{ clearTimeout(scT); scT=setTimeout(()=>{ if(!$('landing').hidden) paintScape(); },200); });
 window.__btk={G,onCell,newMatch,beginPlay,undo,E,SU,AI,set3D,get V3(){return V3;},fxCheck,fxSkill,finish,resumeGame,toLanding};
 })();
