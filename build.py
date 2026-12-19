@@ -12,6 +12,11 @@ def _font(m):
     data = (root / m.group(1)).read_bytes()
     return 'url(data:font/woff2;base64,' + base64.b64encode(data).decode() + ')'
 html = _re.sub(r'url\((fonts/[^)]+\.woff2)\)', _font, html)
+def _img(m):
+    data = (root / m.group(2)).read_bytes()
+    return m.group(1) + 'data:image/webp;base64,' + base64.b64encode(data).decode() + m.group(1)
+html = _re.sub(r"(['\"])(img/[^'\"]+\.webp)\1", _img, html)
+assert 'img/gen-' not in html
 assert 'src="engine.js"' not in html and 'url(fonts/' not in html
 (root / 'dist').mkdir(exist_ok=True)
 (root / 'dist' / 'bi-tran-ky.html').write_text(html, encoding='utf8')

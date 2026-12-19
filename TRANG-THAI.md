@@ -2,17 +2,18 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 19/12/2026, bởi Codex)
+## Hiện tại (cập nhật 19/12/2026, bởi Claude)
 
-- Mục tiêu: hoàn thiện Bí Trận Kỳ để đăng CH Play miễn phí. Đang ở giai đoạn 3 sản xuất, theo hướng 2.5D three.js và có chế độ 2D nhẹ.
-- Vừa giao đủ YC-01 và YC-02: icon Store, lớp trước icon Android, ảnh bìa, splash và 6 chân dung trong `nguon/codex-anh-store-tuong-20261219/`. Xem [GIAO.md](nguon/codex-anh-store-tuong-20261219/GIAO.md) để mở từng ảnh, xem cỡ và alpha.
-- Đã kiểm trong phiên Codex: Python/Pillow báo 10/10 PNG đạt (xem lệnh kiểm trong GIAO.md). Đã xem cả bộ, chữ 陣 ở 48 px và vùng an toàn 264 px của icon Android.
-- Chưa gắn ảnh vào game hay Android, chưa chụp giao diện PC/360 px hoặc ảnh Store YC-03, chưa build APK/AAB. Chưa nghe nhạc hoặc đo 3D trên điện thoại thật.
-- Mốc UI đã ghi nhận ở `e314d0c`: thẻ thông tin khi chạm giữ/chuột phải, chọn Tướng dạng 6 huy chương, bàn chơi ở giữa và chuyển cảnh 圖/佈/戰. Bản trước đã có lưu ván dở, cài đặt, nhạc nền và giao diện sơn mài.
-- Chờ Sếp: chốt appId `com.lumalab.bitranky` và chơi thử trên điện thoại để kiểm FPS, nhiệt và nhạc.
-- Tiếp theo: Claude gắn icon/splash Android và chân dung theo ID, đặt chữ/logo trên ảnh bìa/splash, soát PC và 360 px, chụp YC-03 từ game thật. Sau đó đến giai đoạn 4 đóng gói Store.
-- Lệnh: `node selftest.js`, `npm run build`, `npm run android:sync`. JDK tại `C:\Android\jdk21`, SDK tại `C:\Android\Sdk`.
-- Đừng vấp: sửa 3D ở `src/render3d.js` rồi chạy `npm run build3d`. Lưu ván dùng `btkSave`, cài đặt `btkPrefs`. Ảnh nguồn theo [quy chuẩn hình ảnh](docs/QUY-CHUAN-HINH-ANH.md).
+- Mục tiêu: đăng CH Play miễn phí. Phiên bản **0.10.0** (hằng `VERSION`/`BUILD` trong `index.html`, cùng số với `package.json` và `versionName` Android). Mỗi bản phát hành nâng số này.
+- Phong cách mặc định mới **Hắc Thạch Kim Tuyến**: bàn cẩm thạch đen vân trắng, lưới vàng; quân Đỏ ngọc trắng chữ son, quân Đen hắc thạch chữ vàng; giao diện than chì viền vàng; màn chính thủy mặc đen trắng. 2D và 3D cùng bộ vật liệu. Sương mù khói mực.
+- Đã khóa cầm dọc: `screenOrientation="portrait"` trong AndroidManifest. Web gọi `screen.orientation.lock`, nếu cầm ngang trên điện thoại thì hiện màn "Xoay dọc".
+- 6 chân dung Tướng của Codex đã gắn (WebP 256 ở `img/`, `build.py` nhúng vào bản gộp) ở 4 chỗ: ô chọn Tướng, thanh người chơi, thẻ thông tin, băng tung chiêu.
+- Tác giả: **Nguyễn Hải Duy (duy.luma)** (hằng `AUTHOR`). Có dòng ký tên ở màn chính, trang Ghi công (tác giả, lập trình cùng Claude, minh họa bằng công cụ ảnh OpenAI, font OFL, three.js/Capacitor MIT) và dòng ©. Số phiên bản hiện ở góc trên màn chính và trong Cài đặt.
+- Ảnh Store của Codex (icon, bìa, splash) vẽ theo phong cách cũ, chưa dùng. Đã gửi phiếu YC-01b để vẽ lại.
+- Bản thiết kế shop trang trí + tự phối giao diện: `docs/SHOP-TRANG-TRI.md`, **chờ Sếp duyệt** trước khi làm.
+- Đã kiểm: selftest 163/163; chụp 360px (màn chính, ghi công, bày binh, đánh, tung chiêu, thẻ Tướng) và PC 3D. Chưa kiểm trên điện thoại thật, chưa build APK.
+- Tiếp theo: Sếp duyệt shop → làm hệ chủ đề (`themes.js`) + Tủ đồ, rồi ví/shop. Gắn ảnh YC-01b khi Codex giao. Soát tiếp màn kết quả, Cách chơi, mẹo theo phong cách mới.
+- Lệnh: `node selftest.js`, `npm run build`, `npm run android:sync`. Thêm `?debug` vào URL để hiện FPS 3D.
 
 ## Quyết định còn hiệu lực
 

@@ -21,3 +21,13 @@ Không cần Codex: Claude chụp từ game thật (Play cấm ảnh minh họa 
 
 ## YC-04 — Nền dọc cho shop trang trí (sau khi Sếp duyệt `docs/SHOP-TRANG-TRI.md`)
 1080×2400, khổ dọc, 40% dưới tối để đặt nút: Sơn thủy bình minh, Trăng thu, Tuyết Hoàng Sơn, Cung điện đêm. Thêm `ngan-luong-256.png` (nén bạc có chữ 銀, alpha) và `ruong-256.png` (rương sơn mài viền vàng, alpha).
+
+## YC-01b — Làm lại icon, ảnh bìa, splash theo Hắc Thạch (ưu tiên cao, 19/12)
+Lần giao 19/12: **6 chân dung Tướng đạt và đã gắn vào game**. Icon, ảnh bìa và splash vẽ theo phiếu cũ (quân gỗ, nền ngọc xanh, giấy dó), nên lệch phong cách hiện tại. Giữ các tệp cũ lại để dùng cho bộ "Giấy Dó cổ" trong shop. Cần vẽ lại 4 tệp sau:
+| Tệp | Cỡ | Nội dung |
+|---|---|---|
+| `icon-512.png` | 512×512 RGB, không bo góc | Quân cờ NGỌC TRẮNG bóng, viền vàng kim mảnh, chữ 陣 khắc son đỏ; nền CẨM THẠCH ĐEN đánh bóng có vân trắng mảnh. Không dùng gỗ, không dùng xanh ngọc. |
+| `icon-fg-432.png` | 432×432 alpha | Đúng quân ngọc trắng ở trên, nằm trong vùng an toàn 264 px. |
+| `feature-1024x500.png` | 1024×500 | Bàn cẩm thạch đen lưới vàng, phản chiếu như gương, quân ngọc trắng (chữ son) và quân hắc thạch (chữ vàng) có mặt chữ để trống. Khói mực xám phủ nửa trên. 40% bên trái tối, trống để đặt chữ. Nền than chì, không gỗ nâu. |
+| `splash-1080x2400.png` | 1080×2400 | Thủy mặc ĐEN TRẮNG trên nền than chì (không dùng giấy kem), núi xám nhiều lớp, sương trắng, 1 mặt trời son nhỏ góc trên phải, 40% dưới tối dần. |
+Tham chiếu: chụp màn chính và bàn cờ hiện tại ở https://duynh2405.github.io/bi-tran-ky/
