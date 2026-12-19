@@ -31,7 +31,7 @@
 <!-- LICH-SU -->
 ## Lịch sử (không nạp tự động; chỉ tra khi cần)
 
-## Hiện tại (cập nhật 19/12/2026, bởi Codex)
+### Mốc cũ (cập nhật 19/12/2026, bởi Codex)
 
 - Mục tiêu: đăng CH Play miễn phí. Bản **0.12.0**, Android versionCode 3. Game cầm dọc, phong cách Hắc Thạch Kim Tuyến. Tác giả Nguyễn Hải Duy (duy.luma).
 - Viễn Chinh có 5 ải, hai ải đầu AI Dễ và ba ải sau AI Vừa. Người chơi bày binh, thắng mới mở ải sau. Lưu tiến độ `btkCampaign`, ván dở từng ải `btkCampaignSave:<id>`, tách khỏi `btkSave`. Dữ liệu ải và đối thủ ở `adventure.js`. Lượt thử Viễn Chinh không tính vào ví và thành tích ván thường.
@@ -44,7 +44,7 @@
 - Mốc tiếp theo: chơi thử Viễn Chinh và Tập chơi trên điện thoại, chờ quyết định riêng về Bãi Lầy. Lệnh phát triển: `node selftest.js`, `npm run build`, `npm run android:sync`. Thêm `?debug` để hiện FPS 3D.
 
 
-## Hiện tại (cập nhật 19/12/2026, bởi Codex)
+### Mốc cũ (cập nhật 19/12/2026, bởi Codex)
 
 - Mục tiêu: đăng CH Play miễn phí. Bản **0.11.0** đồng bộ ở `index.html`, npm và Android (versionCode 2). Phong cách Hắc Thạch Kim Tuyến, chỉ cầm dọc. Tác giả Nguyễn Hải Duy (duy.luma).
 - Vừa xong: gắn ảnh đợt 2 vào màn chính, shop, bàn cờ 2D/3D và Android. 5 nền WebP (thêm Cung điện đêm), 5 ảnh địa hình/đá, ảnh đồng bạc đã bỏ chữ và ảnh rương ở `img/`. Android dùng icon thích ứng và màn chờ thủy mặc có tên game. Sáu chân dung Tướng đợt trước vẫn nằm ở `img/`.
@@ -58,7 +58,7 @@
 - Lệnh phát triển: `node selftest.js`, `npm run build`, `npm run android:sync`. Thêm `?debug` vào URL để hiện FPS 3D. Tệp dựng `dist/`, `www/` được git bỏ qua.
 
 
-## Hiện tại (cập nhật 19/12/2026, bởi Codex)
+### Mốc cũ (cập nhật 19/12/2026, bởi Codex)
 
 - Mục tiêu: đăng CH Play miễn phí. Phiên bản **0.10.0** (hằng `VERSION`/`BUILD` trong `index.html`, cùng số với `package.json` và `versionName` Android). Mỗi bản phát hành nâng số này.
 - Phong cách mặc định mới **Hắc Thạch Kim Tuyến**: bàn cẩm thạch đen vân trắng, lưới vàng; quân Đỏ ngọc trắng chữ son, quân Đen hắc thạch chữ vàng; giao diện than chì viền vàng; màn chính thủy mặc đen trắng. 2D và 3D cùng bộ vật liệu. Sương mù khói mực.
@@ -75,7 +75,7 @@
 - Lệnh: `node selftest.js`, `npm run build`, `npm run android:sync`. Thêm `?debug` vào URL để hiện FPS 3D.
 
 
-## Hiện tại (cập nhật 19/12/2026, bởi Claude)
+### Mốc cũ (cập nhật 19/12/2026, bởi Claude)
 
 - Mục tiêu: đăng CH Play miễn phí. Phiên bản **0.10.0** (hằng `VERSION`/`BUILD` trong `index.html`, cùng số với `package.json` và `versionName` Android). Mỗi bản phát hành nâng số này.
 - Phong cách mặc định mới **Hắc Thạch Kim Tuyến**: bàn cẩm thạch đen vân trắng, lưới vàng; quân Đỏ ngọc trắng chữ son, quân Đen hắc thạch chữ vàng; giao diện than chì viền vàng; màn chính thủy mặc đen trắng. 2D và 3D cùng bộ vật liệu. Sương mù khói mực.
@@ -90,7 +90,7 @@
 - Lệnh: `node selftest.js`, `npm run build`, `npm run android:sync`. Thêm `?debug` vào URL để hiện FPS 3D.
 
 
-## Hiện tại (cập nhật 19/12/2026 khuya, bởi Claude)
+### Mốc cũ (cập nhật 19/12/2026 khuya, bởi Claude)
 
 - Mục tiêu: hoàn thiện để đăng CH Play miễn phí. Kế hoạch 5 giai đoạn: 0 nền ✓ → 1 làm thử 3D ✓ → 2 quy chuẩn + cảnh mẫu ✓ → 3 sản xuất (đang) → 4 đóng gói Store → 5 thử kín. Hướng B (2.5D three.js + 2D nhẹ).
 - Vừa xong (Sếp giao "nâng UI/UX, tự lên plan rồi làm"): màn chính mới (núi sơn thủy vẽ bằng mã, menu Chơi với máy / 2 người / Viễn Chinh sắp ra mắt, độ khó dạng nút gạt, thành tích thắng-thua với máy); **Tiếp tục ván dở** (lưu ván vào máy sau mỗi nước, khóa `btkSave`); bố cục đánh mới: thanh 2 người chơi trên/dưới bàn (Tướng, chiêu còn/đã dùng, quân đã ăn, chấm "đang nghĩ"), nút Chiêu/Đi lại/Đầu hàng sát tay dưới cùng (đầu hàng bấm 2 lần mới tính); hiệu ứng Chiếu (chữ 將 bút son), chiêu Tướng (dải ấn vàng), màn kết quả ấn son 勝/敗/和 + số nước/quân ăn; mẹo hướng dẫn ván đầu (5 mẹo, tắt được); màn Cài đặt (âm thanh, nhạc nền, rung, 3D, giảm chuyển động, mẹo); nhạc nền đàn tranh ngũ cung tạo bằng mã; trang `privacy.html` (không thu thập dữ liệu); `docs/QUY-CHUAN-HINH-ANH.md`; cảnh 3D: phản chiếu môi trường, vân gỗ, chữ khắc lõm, sương thành mây, lá sen trên suối.
