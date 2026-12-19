@@ -48,6 +48,27 @@ Nhận xét: cả 3 ô mới đều có tác dụng trong khoảng một nửa s
 Lưu ý: map không có Linh Tuyền thì nội tại của Địa Sư vô dụng.
 Lỗi tìm được khi đo: hàm vẽ tia Pháo `between` lặp vô tận khi Pháo nhảy cổng (hai ô không thẳng hàng). Đã sửa trong `index.html` và `tools/terrstat.js`.
 
+## Thử Bãi Lầy (19/12) — 144 cặp ván AI
+
+Luật thử buộc Xe và Pháo dừng ở Bãi Lầy khi đi theo hàng hoặc cột. Quân vẫn rời ô bình thường. Pháo được ăn quân trên Bãi Lầy khi có đúng ngòi, nhưng không bắn xuyên qua ô. Bản đồ mặc định và Viễn Chinh chưa sinh Bãi Lầy.
+
+Mỗi seed chạy một ván đối chứng và một ván thử. Ván thử thay đúng một cặp đối xứng bằng Bãi Lầy, giữ nguyên bốn tọa độ công khai, đội hình, Tướng, bẫy và seed điều khiển AI. AI Vừa chạy độ sâu 2, đủ 36 cặp Tướng qua 4 vòng. Giới hạn 360 nửa nước. Ván còn dở khi chạm giới hạn được thống kê riêng.
+
+| Chỉ số | Đối chứng | Bãi Lầy |
+|---|---:|---:|
+| Tổng số ván | 144 | 144 |
+| Kết thúc theo luật | 142 | 142 |
+| Hòa trong số ván kết thúc | 45/142 (31,7%) | 50/142 (35,2%) |
+| Hòa do lặp thế | 35 | 38 |
+| Hòa do không ăn quân | 10 | 12 |
+| Ván có Xe hoặc Pháo đi vào Bãi Lầy | — | 87/144 (60,4%) |
+| Ván có từ hai lần vào trở lên | — | 55/144 |
+| Tổng số lần Xe hoặc Pháo đi vào | — | 210 |
+
+Chỉ tính “dùng ô” khi Xe hoặc Pháo thực sự đi vào trong ván, kể cả nước ăn quân hợp lệ. Có 140 cặp kết thúc cả hai ván. Trong đó 29 cặp chỉ ván Bãi Lầy hòa, 23 cặp chỉ ván đối chứng hòa. Mức tăng quan sát là 3,5 điểm phần trăm khi tính từng nhánh trên số ván đã kết thúc. Chênh lệch này chưa đủ để kết luận Bãi Lầy làm tăng tỷ lệ hòa.
+
+Chạy qua `gon.py --log sim/bailay-144-7201.log -- node tools/marshstat.js 144 7201 8`. Log từng cặp nằm trong `sim/` trên máy.
+
 ## Chạy lại
 ```
 node balance.js arch 36 1000 2 160     # giải đội hình mẫu (36 ván/lần chạy)

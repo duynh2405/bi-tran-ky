@@ -105,28 +105,39 @@
       for (k = 0; k < 4; k++) {
         d = ORTH[k]; r = r0 + d[0]; c = c0 + d[1];
         while (inb(r, c)) {
-          var q = b[idx(r, c)];
-          if (q === '.') add(idx(r, c));
-          else { if (isEnemy(q, side) && st.terr[idx(r, c)] !== 'fort') add(idx(r, c)); break; }
+          var square = idx(r, c), q = b[square], terrain = st.terr[square];
+          if (q === '.') add(square);
+          else { if (isEnemy(q, side) && terrain !== 'fort') add(square); break; }
+          if (terrain === 'marsh') break;
           r += d[0]; c += d[1];
         }
       }
     } else if (t === 'C') {
       var onMountain = st.terr[from] === 'mountain' || mode === 'mountain';
-      for (k = 0; k < 4; k++) {
+      cannonRay: for (k = 0; k < 4; k++) {
         d = ORTH[k]; r = r0 + d[0]; c = c0 + d[1];
-        while (inb(r, c) && b[idx(r, c)] === '.') { add(idx(r, c)); r += d[0]; c += d[1]; }
-        if (!inb(r, c)) continue;
+        while (inb(r, c) && b[idx(r, c)] === '.') {
+          add(idx(r, c));
+          if (st.terr[idx(r, c)] === 'marsh') continue cannonRay;
+          r += d[0]; c += d[1];
+        }
+        if (!inb(r, c) || st.terr[idx(r, c)] === 'marsh') continue;
         // (r,c) là ngòi thứ 1 (quân bất kỳ hoặc đá)
         r += d[0]; c += d[1];
-        while (inb(r, c) && b[idx(r, c)] === '.') { r += d[0]; c += d[1]; }
+        while (inb(r, c) && b[idx(r, c)] === '.') {
+          if (st.terr[idx(r, c)] === 'marsh') continue cannonRay;
+          r += d[0]; c += d[1];
+        }
         if (!inb(r, c)) continue;
         // quân đầu tiên sau ngòi 1: ăn được nếu là địch (đá thì không)
         if (isEnemy(b[idx(r, c)], side) && st.terr[idx(r, c)] !== 'fort') add(idx(r, c));
-        if (onMountain) {
+        if (onMountain && st.terr[idx(r, c)] !== 'marsh') {
           // quân đó (kể cả đá) làm ngòi thứ 2
           r += d[0]; c += d[1];
-          while (inb(r, c) && b[idx(r, c)] === '.') { r += d[0]; c += d[1]; }
+          while (inb(r, c) && b[idx(r, c)] === '.') {
+            if (st.terr[idx(r, c)] === 'marsh') continue cannonRay;
+            r += d[0]; c += d[1];
+          }
           if (inb(r, c) && isEnemy(b[idx(r, c)], side) && st.terr[idx(r, c)] !== 'fort') add(idx(r, c));
         }
       }
@@ -326,7 +337,7 @@
     if (st.half >= DRAW_HALFMOVES) return { over: true, winner: null, reason: 'no-capture' };
     return { over: false };
   }
-  var TCODE = { mountain: 'm', bridge: 'b', tomb: 't', tombArmed: 'T', spring: 's', springDry: 'd', fort: 'f', gate: 'g' };
+  var TCODE = { mountain: 'm', bridge: 'b', tomb: 't', tombArmed: 'T', spring: 's', springDry: 'd', fort: 'f', gate: 'g', marsh: 'w' };
   function positionKey(st) {
     return st.b.join('') + '|' + st.terr.map(function (t) { return t ? TCODE[t] || '?' : '-'; }).join('') + '|' +
       (st.stuck ? st.stuck.join('') : '') + '|' + (st.traps ? st.traps.join(',') : '') + '|' +

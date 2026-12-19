@@ -4,16 +4,15 @@
 
 ## Hiện tại (cập nhật 19/12/2026, bởi Codex)
 
-- Mục tiêu: đăng CH Play miễn phí. Bản **0.11.0** đồng bộ ở `index.html`, npm và Android (versionCode 2). Phong cách Hắc Thạch Kim Tuyến, chỉ cầm dọc. Tác giả Nguyễn Hải Duy (duy.luma).
-- Vừa xong: gắn ảnh đợt 2 vào màn chính, shop, bàn cờ 2D/3D và Android. 5 nền WebP (thêm Cung điện đêm), 5 ảnh địa hình/đá, ảnh đồng bạc đã bỏ chữ và ảnh rương ở `img/`. Android dùng icon thích ứng và màn chờ thủy mặc có tên game. Sáu chân dung Tướng đợt trước vẫn nằm ở `img/`.
-- Đã giao bìa 1024×500 có tên và 3 ảnh YC-03 chụp từ game thật ở 360×800 DPR 3. Xem [GIAO.md](nguon/store-0.11.0-20261219/GIAO.md). Nguồn ảnh gốc ở `nguon/codex-dot2-20261219/`.
-- Tiếng hiệu ứng: 10 mẫu Stable Audio 3 Small SFX sinh bằng ComfyUI trên máy, đã cắt và cân đỉnh, nhúng vào bản gộp. Nhạc nền Suno “Kỳ Đạo” ở `audio/ky-dao.mp3`. Xem [audio/SFX.md](audio/SFX.md).
-- Giao diện đã bỏ chữ Hán trang trí. Giữ chữ định danh trên quân cờ, quân mẫu, quân đã ăn và dấu 陣 của icon Android/CH Play. Nút vàng **Dùng chiêu Tướng** nằm dưới bàn, ghi tên, trạng thái và tự chọn quân nếu chỉ có một quân hợp lệ.
-- Nhiệm vụ ngày: 3 mục ở nút Nhiệm vụ, đổi 0 giờ địa phương, tiến độ tính khi kết thúc ván máy và nhận 40 lượng/mục. Rương giá 500 lượng hoặc lượt miễn phí từ ngày đăng nhập thứ 7, bảo hiểm lượt thứ 10 khi còn đồ Hiếm trở lên. Ví `btkWallet` đọc dữ liệu cũ, lịch ván dở lưu sự kiện để đi lại không tính trùng.
-- Kiểm đã chạy (qua `gon.py`): `node selftest.js` **185 đạt, 0 lỗi**. `npm run build` ra HTML gộp và `www/`. `CAP_TELEMETRY_DISABLED=1 npm run android:sync` thành công. Playwright bấm chiêu, nhận nhiệm vụ, mở rương, tải lại ví, xem nền shop và giải mã 10 MP3. Đã xem ảnh 2D 360 px, PC 2D/3D.
-- Chưa kiểm trên điện thoại thật, chưa nghe qua loa điện thoại, chưa build APK/AAB. Chưa phát hành hoặc push trong mốc này.
-- Tiếp theo: Sếp chơi thử và nghe âm trên điện thoại, rồi chuẩn bị bản Store. Cửa hàng xoay vòng và thành tích còn sau mốc này. Đề xuất thử thêm một loại địa hình trong danh sách sinh bản đồ, vẫn 4 ô công khai mỗi ván. Chưa đổi luật cờ hay AI.
-- Lệnh phát triển: `node selftest.js`, `npm run build`, `npm run android:sync`. Thêm `?debug` vào URL để hiện FPS 3D. Tệp dựng `dist/`, `www/` được git bỏ qua.
+- Mục tiêu: đăng CH Play miễn phí. Bản **0.12.0**, Android versionCode 3. Game cầm dọc, phong cách Hắc Thạch Kim Tuyến. Tác giả Nguyễn Hải Duy (duy.luma).
+- Viễn Chinh có 5 ải, hai ải đầu AI Dễ và ba ải sau AI Vừa. Người chơi bày binh, thắng mới mở ải sau. Lưu tiến độ `btkCampaign`, ván dở từng ải `btkCampaignSave:<id>`, tách khỏi `btkSave`. Dữ liệu ải và đối thủ ở `adventure.js`. Lượt thử Viễn Chinh không tính vào ví và thành tích ván thường.
+- Nút Tập chơi mở 5 bài tương tác: bày binh, đi/ăn quân, ngòi Pháo, Truyền Tống và chiêu Dời Núi. Tập luyện chạy luật thật và không đụng ván dở. Luật đầy đủ vẫn mở được từ Tập chơi hoặc dấu hỏi khi đánh.
+- Bãi Lầy chỉ có trong engine và công cụ thử, chưa sinh trong bản mặc định hay Viễn Chinh. Xe/Pháo dừng tại ô, Pháo không bắn xuyên qua. So 144 cặp ván AI với đúng 4 ô công khai mỗi ván. Hòa **45/142 (31,7%)** đối chứng và **50/142 (35,2%)** Bãi Lầy. Mỗi nhóm có 2 ván hết giới hạn 360 nửa nước. Xe/Pháo vào Bãi Lầy trong **87/144 ván (60,4%)**, tổng 210 lượt. Xem [BALANCE.md](BALANCE.md).
+- Lệnh mô phỏng đã chạy: `gon.py --log sim/bailay-144-7201.log -- node tools/marshstat.js 144 7201 8`. Chờ Sếp duyệt trước khi đưa Bãi Lầy vào danh sách địa hình thường.
+- Kiểm qua `gon.py`: `node selftest.js` đạt **199/199**. `npm run build` tạo bản gộp, `npm run android:sync` đã thử với `CAP_TELEMETRY_DISABLED=1`. Playwright ở 360 px và PC 1280 px kiểm đủ 5 bài, thua giữ khóa, thắng mở ải, tiếp tục ván sau tải lại và ván thường còn nguyên. Chưa chơi đủ 5 ải trên máy thật.
+- Bản 0.11.0 có 3 nhiệm vụ ngày, rương, ảnh đợt 2, 10 SFX Stable Audio 3, tiếng Việt cho phần trang trí và nút chiêu Tướng rõ hơn. Bộ ảnh Store đã có ở [GIAO.md](nguon/store-0.11.0-20261219/GIAO.md), chụp từ 0.11.0.
+- Chưa build APK/AAB, chưa kiểm hoặc nghe trên điện thoại thật. Chưa phát hành. Nhật ký sao lưu SSD về ổ D chưa đọc được.
+- Mốc tiếp theo: chơi thử Viễn Chinh và Tập chơi trên điện thoại, chờ quyết định riêng về Bãi Lầy. Lệnh phát triển: `node selftest.js`, `npm run build`, `npm run android:sync`. Thêm `?debug` để hiện FPS 3D.
 
 ## Quyết định còn hiệu lực
 
@@ -30,6 +29,20 @@
 
 <!-- LICH-SU -->
 ## Lịch sử (không nạp tự động; chỉ tra khi cần)
+
+## Hiện tại (cập nhật 19/12/2026, bởi Codex)
+
+- Mục tiêu: đăng CH Play miễn phí. Bản **0.11.0** đồng bộ ở `index.html`, npm và Android (versionCode 2). Phong cách Hắc Thạch Kim Tuyến, chỉ cầm dọc. Tác giả Nguyễn Hải Duy (duy.luma).
+- Vừa xong: gắn ảnh đợt 2 vào màn chính, shop, bàn cờ 2D/3D và Android. 5 nền WebP (thêm Cung điện đêm), 5 ảnh địa hình/đá, ảnh đồng bạc đã bỏ chữ và ảnh rương ở `img/`. Android dùng icon thích ứng và màn chờ thủy mặc có tên game. Sáu chân dung Tướng đợt trước vẫn nằm ở `img/`.
+- Đã giao bìa 1024×500 có tên và 3 ảnh YC-03 chụp từ game thật ở 360×800 DPR 3. Xem [GIAO.md](nguon/store-0.11.0-20261219/GIAO.md). Nguồn ảnh gốc ở `nguon/codex-dot2-20261219/`.
+- Tiếng hiệu ứng: 10 mẫu Stable Audio 3 Small SFX sinh bằng ComfyUI trên máy, đã cắt và cân đỉnh, nhúng vào bản gộp. Nhạc nền Suno “Kỳ Đạo” ở `audio/ky-dao.mp3`. Xem [audio/SFX.md](audio/SFX.md).
+- Giao diện đã bỏ chữ Hán trang trí. Giữ chữ định danh trên quân cờ, quân mẫu, quân đã ăn và dấu 陣 của icon Android/CH Play. Nút vàng **Dùng chiêu Tướng** nằm dưới bàn, ghi tên, trạng thái và tự chọn quân nếu chỉ có một quân hợp lệ.
+- Nhiệm vụ ngày: 3 mục ở nút Nhiệm vụ, đổi 0 giờ địa phương, tiến độ tính khi kết thúc ván máy và nhận 40 lượng/mục. Rương giá 500 lượng hoặc lượt miễn phí từ ngày đăng nhập thứ 7, bảo hiểm lượt thứ 10 khi còn đồ Hiếm trở lên. Ví `btkWallet` đọc dữ liệu cũ, lịch ván dở lưu sự kiện để đi lại không tính trùng.
+- Kiểm đã chạy (qua `gon.py`): `node selftest.js` **185 đạt, 0 lỗi**. `npm run build` ra HTML gộp và `www/`. `CAP_TELEMETRY_DISABLED=1 npm run android:sync` thành công. Playwright bấm chiêu, nhận nhiệm vụ, mở rương, tải lại ví, xem nền shop và giải mã 10 MP3. Đã xem ảnh 2D 360 px, PC 2D/3D.
+- Chưa kiểm trên điện thoại thật, chưa nghe qua loa điện thoại, chưa build APK/AAB. Chưa phát hành hoặc push trong mốc này.
+- Tiếp theo: Sếp chơi thử và nghe âm trên điện thoại, rồi chuẩn bị bản Store. Cửa hàng xoay vòng và thành tích còn sau mốc này. Đề xuất thử thêm một loại địa hình trong danh sách sinh bản đồ, vẫn 4 ô công khai mỗi ván. Chưa đổi luật cờ hay AI.
+- Lệnh phát triển: `node selftest.js`, `npm run build`, `npm run android:sync`. Thêm `?debug` vào URL để hiện FPS 3D. Tệp dựng `dist/`, `www/` được git bỏ qua.
+
 
 ## Hiện tại (cập nhật 19/12/2026, bởi Codex)
 

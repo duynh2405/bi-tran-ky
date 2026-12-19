@@ -571,5 +571,55 @@ group('16. Địa hình mới (19/12): Linh Tuyền cạn · Thành Lũy · Truy
   ok(W.openChest(s, () => 0).refund === 300 && s.coins === 300, 'Đủ bộ thì rương trả lại 300 trên 500 lượng');
 }
 
+group('Bãi Lầy thử nghiệm và nội dung Viễn Chinh');
+{
+  const SU = require('./setup.js'), AD = require('./adventure.js');
+  const mud = [{ r: 5, c: 3, type: 'marsh' }];
+  let st = pos([['R', 5, 0]], mud, 0, { n: 1 });
+  ok(targets(st, 5, 0).includes(at(5, 3)) && !targets(st, 5, 0).includes(at(5, 4)), 'Xe đến Bãi Lầy rồi dừng');
+  st = pos([['R', 5, 3]], mud, 0, { n: 1 });
+  ok(targets(st, 5, 3).includes(at(5, 8)), 'Xe rời Bãi Lầy bình thường');
+  st = pos([['C', 5, 0], ['p', 5, 6]], mud, 0, { n: 1 });
+  ok(targets(st, 5, 0).includes(at(5, 3)) && !targets(st, 5, 0).includes(at(5, 4)), 'Pháo đi thường đến Bãi Lầy rồi dừng');
+  st = pos([['C', 5, 0], ['P', 5, 1], ['p', 5, 6]], mud, 0, { n: 1 });
+  ok(!targets(st, 5, 0).includes(at(5, 6)), 'Pháo không bắn qua Bãi Lầy sau ngòi');
+  st = pos([['C', 5, 0], ['P', 5, 1], ['p', 5, 3]], mud, 0, { n: 1 });
+  ok(targets(st, 5, 0).includes(at(5, 3)), 'Pháo có đúng ngòi vẫn ăn được quân trên Bãi Lầy');
+  st = pos([['C', 5, 0], ['P', 5, 3], ['p', 5, 6]], mud, 0, { n: 1 });
+  ok(!targets(st, 5, 0).includes(at(5, 6)), 'Quân đứng trên Bãi Lầy không làm ngòi để bắn xuyên qua');
+  st = pos([['C', 5, 0], ['P', 5, 1], ['p', 5, 2], ['p', 5, 6]], mud, 0, { n: 1 });
+  st.gen = ['thanxa', null];
+  ok(!E.skillMoves(st).some(m => m.to === at(5, 6)), 'Xuyên Sơn không xuyên qua Bãi Lầy');
+  st = pos([['H', 6, 1], ['R', 5, 0]], mud, 0, { n: 1 });
+  st.gen = ['manh', null];
+  ok(targets(st, 6, 1).includes(at(5, 3)) && !E.skillMoves(st).some(m => m.from === at(5, 0) && m.to === at(5, 4)), 'Mã đi như thường và Xung Phong vẫn phải dừng ở Bãi Lầy');
+  st = pos([['K', 9, 4], ['r', 3, 4]], [{r:5,c:4,type:'marsh'}], 0, { n:1 });
+  ok(!E.inCheck(st,0) && E.inCheck(E.fromRows(E.toRows(st),0),0), 'Bãi Lầy chắn cả đường Xe chiếu Tướng');
+  ok(E.positionKey(st)!==E.positionKey(E.fromRows(E.toRows(st),0,[{r:5,c:4,type:'gate'}])), 'Khóa lặp thế phân biệt Bãi Lầy');
+  ok(Array.from({length:100},(_,seed)=>{
+    const base=SU.generateMap(seed), trial=SU.generateMarshTrial(seed), cells=m=>m.map(t=>E.idx(t.r,t.c));
+    const pair=trial.filter(t=>t.type==='marsh');
+    return base.every(t=>t.type!=='marsh') && base.length===4 && trial.length===4 &&
+      cells(base).join()===cells(trial).join() && pair.length===2 && cells(pair).reduce((a,b)=>a+b)===89;
+  }).every(Boolean), '100 seed thử luôn có 4 tọa độ đối chứng, đúng một cặp Bãi Lầy đối xứng');
+  ok(AD.CHAPTERS.every(c=>{
+    const ter=SU.generateMap(c.seed), foe=AD.enemy(c,ter);
+    return SU.validate(1,foe.items,c.foe).ok && SU.validTrap(1,foe.trap,ter);
+  }), '5 ải có đội hình địch và bẫy hợp lệ');
+  ok(AD.unlocked([],AD.CHAPTERS[0].id) && !AD.unlocked([],AD.CHAPTERS[1].id) &&
+     AD.unlocked([AD.CHAPTERS[0].id],AD.CHAPTERS[1].id) && !AD.unlocked([], 'missing'), 'Chỉ mở ải sau khi đã vượt ải liền trước');
+  ok(AD.LESSONS.every(l=>{
+    const board=AD.lessonBoard(l);
+    if(l.id==='setup'){
+      const items=SU.defaultItems(0);
+      l.pieces.forEach(([ch,r,c])=>{ items[at(r,c)]=ch; });
+      items[l.target]='A';
+      return SU.validate(0,items).ok;
+    }
+    const moves=l.id==='skill'?E.skillMoves(board):E.legalMoves(board);
+    return moves.some(m=>m.from===(l.from??l.target) && m.to===l.target);
+  }), '5 bài hướng dẫn có thao tác giải hợp lệ qua luật game');
+}
+
 console.log('\n==== ' + pass + ' đạt, ' + fail + ' lỗi ====');
 if (fail) { console.log('Lỗi: ' + failures.join(' | ')); process.exit(1); }

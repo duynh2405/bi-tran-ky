@@ -84,6 +84,13 @@
     });
     return out;
   }
+  // Chỉ dùng trong phép đo: thay một cặp, giữ nguyên cả bốn tọa độ của bản đối chứng.
+  function generateMarshTrial(seed) {
+    var out = generateMap(seed), rand = rng(seed ^ 0x50a1e);
+    var replaced = out[rand() < 0.5 ? 0 : 2].type;
+    out.forEach(function (tile) { if (tile.type === replaced) tile.type = 'marsh'; });
+    return out;
+  }
   function randomSeed() { return (Math.random() * 4294967296) >>> 0; }
 
   // ---------- M2: Vùng đặt & hợp lệ ----------
@@ -215,7 +222,7 @@
   return {
     BUDGET: BUDGET, CFG: CFG, budgetFor: budgetFor, GENERALS: GENERALS, general: general, priceOf: priceOf, PRICE: PRICE, LIMIT: LIMIT, NAME: NAME, BUYABLE: BUYABLE, PRESETS: PRESETS,
     MAP_TYPES: MAP_TYPES, trapRow: trapRow, validTrap: validTrap, trapCells: trapCells, randomTrap: randomTrap,
-    rng: rng, mirror: mirror, mirrorItems: mirrorItems, generateMap: generateMap, randomSeed: randomSeed,
+    rng: rng, mirror: mirror, mirrorItems: mirrorItems, generateMap: generateMap, generateMarshTrial: generateMarshTrial, randomSeed: randomSeed,
     inZone: inZone, validCell: validCell, counts: counts, cost: cost, remaining: remaining,
     defaultItems: defaultItems, whyNot: whyNot, validate: validate, allCells: allCells,
     presetItems: presetItems, randomSetup: randomSetup, buildState: buildState
