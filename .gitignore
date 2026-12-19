@@ -3,3 +3,10 @@ dist/
 .claude/
 node_modules/
 .env
+www/
+android/app/build/
+android/.gradle/
+android/build/
+android/local.properties
+*.keystore
+*.jks

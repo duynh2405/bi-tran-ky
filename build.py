@@ -4,8 +4,20 @@ root = pathlib.Path(__file__).parent
 html = (root / 'index.html').read_text(encoding='utf8')
 for name in ['engine.js', 'setup.js', 'ai.js']:
     js = (root / name).read_text(encoding='utf8').replace('</script>', '<\\/script>')
-    html = html.replace('<script src="%s"></script>' % name, '<script>\n' + js + '\n</script>')
-assert 'src="engine.js"' not in html
+    sid = 'src-' + name[:-3]
+    html = html.replace('<script src="%s" id="%s"></script>' % (name, sid), '<script id="%s">\n' % sid + js + '\n</script>')
+# nhúng font (base64) để tệp gộp chạy offline một mình
+import base64, re as _re
+def _font(m):
+    data = (root / m.group(1)).read_bytes()
+    return 'url(data:font/woff2;base64,' + base64.b64encode(data).decode() + ')'
+html = _re.sub(r'url\((fonts/[^)]+\.woff2)\)', _font, html)
+assert 'src="engine.js"' not in html and 'url(fonts/' not in html
 (root / 'dist').mkdir(exist_ok=True)
 (root / 'dist' / 'bi-tran-ky.html').write_text(html, encoding='utf8')
 print('OK dist/bi-tran-ky.html', len(html) // 1024, 'KB')
+
+# www/ cho Capacitor (app Android): dùng đúng tệp gộp
+(root / 'www').mkdir(exist_ok=True)
+(root / 'www' / 'index.html').write_text(html, encoding='utf8')
+print('OK www/index.html (Capacitor)')

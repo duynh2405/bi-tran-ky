@@ -1,0 +1,19 @@
+{
+  "name": "bi-tran-ky",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Bí Trận Kỳ — Cờ Tướng xếp mù + địa hình",
+  "scripts": {
+    "test": "node selftest.js",
+    "build": "python build.py",
+    "android:sync": "python build.py && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/haptics": "^9.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0"
+  }
+}
