@@ -2,18 +2,27 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 19/12/2026, bởi Codex)
+## Hiện tại (cập nhật 19/12/2026, bởi Claude)
 
-- Bản **0.12.1**, Android versionCode 4. Mục tiêu phát hành miễn phí trên CH Play. Game chỉ cầm dọc, tác giả Nguyễn Hải Duy (duy.luma).
-- Sếp đã duyệt Bãi Lầy cho ván thường. `setup.js` chọn 2 trong 4 loại, mỗi loại một cặp đối xứng, tổng 4 ô công khai. Bãi Lầy nằm ở hai bờ sông, chặn đường đi thẳng của Xe/Pháo. Viễn Chinh vẫn sinh bản đồ cố định của 5 ải qua `generateClassicMap`.
-- Bãi Lầy có ảnh [terr-bailay.webp](img/terr-bailay.webp) dùng chung 2D/3D, thẻ luật và dấu nhỏ trên quân đứng ở ô. Ảnh tạo bằng ImageGen theo góc nhìn địa hình Linh Tuyền, với nền bùn ô-liu, vũng nâu và cụm lau nhỏ.
-- Cân bằng đã chạy qua `gon.py --log sim/bailay-macdinh-288-9001.log -- node tools/marshstat.js 288 9001 8 default`. AI Vừa độ sâu 2. Bộ mới hòa **95/280 (33,9%)**, bộ cũ **101/286 (35,3%)**. Bộ mới Đỏ thắng 94, Đen thắng 91, điểm Đỏ **50,5%** (bộ cũ 54,4%). Bộ mới chạm trần 8 ván, bộ cũ 2 ván. Có **65/154 (42,2%)** bản đồ Bãi Lầy mà Xe/Pháo thực sự vào ô. Xem [BALANCE.md](BALANCE.md).
-- Đã kiểm qua `gon.py`: `node selftest.js` **201 đạt, 0 lỗi**, `npm run build` và `npm run android:sync` (tắt telemetry) đều đạt. Playwright ở 360 và 1280 px kiểm hiện hình, thẻ luật, Xe dừng đúng ô, tiếp tục ván lưu và bản đồ Viễn Chinh. Đã xem ảnh 2D/3D. Công cụ `terrstat.js` và `terrsum.js` cũng nhận đủ dữ liệu Bãi Lầy.
-- Các mốc đã làm gồm 5 ải Viễn Chinh, 5 bài Tập chơi, nhiệm vụ ngày, rương, ảnh đợt 2 và 10 SFX Stable Audio 3. Ảnh CH Play cũ tại [GIAO.md](nguon/store-0.11.0-20261219/GIAO.md).
-- Chưa build APK/AAB, chưa chơi trên điện thoại thật, chưa phát hành. Nhật ký sao lưu SSD về ổ D chưa đọc được.
-- Việc tiếp theo là kiểm trải nghiệm trên thiết bị thật. Có thể theo dõi thêm cặp Thành Lũy + Bãi Lầy sau khi chơi thử. Các lệnh thường dùng gồm `node selftest.js`, `npm run build`, `npm run android:sync`.
+- **Mục tiêu**: đăng CH Play miễn phí. Bản **1.0.0**, versionCode **6**, gói `com.lumalab.bitranky`. Web: https://duynh2405.github.io/bi-tran-ky/
+- **Vừa xong (đã push, commit 560fccb)**:
+  - Viễn Chinh 15 ải dàn sẵn / 3 chương (`adventure.js`; giải thế bằng `tools/stagelab.js`, cân bằng bằng `tools/stagesim.js`).
+  - Menu chính mới (thanh trên Nhiệm vụ/ví, Chơi với máy, thẻ Viễn Chinh + Đấu với bạn, thanh dưới Cửa hàng/Tập chơi/Cài đặt).
+  - Chơi online 2 điện thoại: máy chủ `server/` (Cloudflare Worker + Durable Object, chỉ chuyển tin) đã deploy tại `wss://bi-tran-ky.haiduy2405.workers.dev` (hằng `NET_URL` trong `index.html`). Mã phòng 4 số, người tạo cầm Đỏ, người cầm Đen thấy bàn lật (2D: CSS `#boardWrap.flip`; 3D: `V3.setFlip`). Tự nối lại khi rớt mạng.
+  - Chuẩn bị Store: nút Back Android (`@capacitor/app`), privacy.html có phần online, cấu hình ký trong `android/app/build.gradle` đọc `android/keystore.properties`, ảnh Store 1080×1920 ở `nguon/store-1.0.0-20261219/`, hồ sơ đăng [docs/CH-PLAY.md](docs/CH-PLAY.md).
+- **Đã kiểm**: `node selftest.js` 204 đạt 0 lỗi; `npm run build`; `npx cap sync android`; gradle `bundleRelease` + `assembleDebug` BUILD SUCCESSFUL (JDK `C:\Android\jdk21`); AAB chứa bản 1.0.0. Online thử bằng 2 tab trình duyệt qua máy chủ thật: vào phòng, bày binh, đi quân, rớt mạng nối lại, đầu hàng, đấu lại đều đúng.
+- **Chưa kiểm**: chưa chạy trên điện thoại thật (không có máy ảo/điện thoại cắm vào); nút Back và rung chỉ kiểm được trên máy thật. Ảnh 3D không chụp được bằng Chrome chạy ngầm nên ảnh Store chỉ có 2D.
+- **Chờ Sếp**:
+  1. Cài thử APK `dist/bi-tran-ky-1.0.0-thu.apk` (bản debug) lên điện thoại, chơi thử cả online.
+  2. Tạo khóa ký: chạy `tools\tao-khoa-ky.ps1` (tự đặt mật khẩu), sao lưu `android\upload-key.jks` + `android\keystore.properties`.
+  3. Tài khoản Google Play Console (25 USD). Tài khoản cá nhân mới phải thử kín ≥12 người × 14 ngày trước khi lên chính thức. Các bước và câu trả lời khai báo: [docs/CH-PLAY.md](docs/CH-PLAY.md).
+- **Tiếp theo**: sau khi có khóa → `npm run android:sync` rồi `android\gradlew.bat -p android bundleRelease` (đặt `JAVA_HOME=C:\Android\jdk21`) → tải AAB lên Thử nghiệm kín. Sửa lỗi Sếp gặp trên máy thật.
+- **Lệnh**: `node selftest.js`; `npm run build`; `python -m http.server 8731`; máy chủ: `cd server; npx wrangler deploy` (đã đăng nhập Cloudflare), thử cục bộ `npx wrangler dev --port 8787` + mở game với `?ws=ws://127.0.0.1:8787`.
+- **Đừng vấp**: gradle qua `gon.py` phải dùng đường dẫn tuyệt đối tới `gradlew.bat`. Ảnh Store phải tỉ lệ ≤2:1 (ảnh cũ 1080×2400 sai). Hai tab cùng máy dùng chung khóa ghế `btkNetId` → khi thử đặt `__btk.NET.tok` khác nhau. Không commit `keystore.properties`/`*.jks` (đã gitignore).
 
 ## Quyết định còn hiệu lực
+
+- 19/12: Viễn Chinh = 15 ải dàn sẵn (trộn trận đánh và thế chiếu hết), 3 chương. Online 2 máy dùng máy chủ Cloudflare miễn phí, mã phòng 4 số, máy chủ không chứa luật.
 
 - Sếp duyệt Bãi Lầy cho ván thường, giữ 4 ô công khai đối xứng. Viễn Chinh dùng bản đồ cố định của từng ải.
 
@@ -30,6 +39,18 @@
 
 <!-- LICH-SU -->
 ## Lịch sử (không nạp tự động; chỉ tra khi cần)
+
+### Mốc cũ 0.12.1 (19/12/2026, Codex)
+
+- Bản **0.12.1**, Android versionCode 4. Mục tiêu phát hành miễn phí trên CH Play. Game chỉ cầm dọc, tác giả Nguyễn Hải Duy (duy.luma).
+- Sếp đã duyệt Bãi Lầy cho ván thường. `setup.js` chọn 2 trong 4 loại, mỗi loại một cặp đối xứng, tổng 4 ô công khai. Bãi Lầy nằm ở hai bờ sông, chặn đường đi thẳng của Xe/Pháo. Viễn Chinh vẫn sinh bản đồ cố định của 5 ải qua `generateClassicMap`.
+- Bãi Lầy có ảnh [terr-bailay.webp](img/terr-bailay.webp) dùng chung 2D/3D, thẻ luật và dấu nhỏ trên quân đứng ở ô. Ảnh tạo bằng ImageGen theo góc nhìn địa hình Linh Tuyền, với nền bùn ô-liu, vũng nâu và cụm lau nhỏ.
+- Cân bằng đã chạy qua `gon.py --log sim/bailay-macdinh-288-9001.log -- node tools/marshstat.js 288 9001 8 default`. AI Vừa độ sâu 2. Bộ mới hòa **95/280 (33,9%)**, bộ cũ **101/286 (35,3%)**. Bộ mới Đỏ thắng 94, Đen thắng 91, điểm Đỏ **50,5%** (bộ cũ 54,4%). Bộ mới chạm trần 8 ván, bộ cũ 2 ván. Có **65/154 (42,2%)** bản đồ Bãi Lầy mà Xe/Pháo thực sự vào ô. Xem [BALANCE.md](BALANCE.md).
+- Đã kiểm qua `gon.py`: `node selftest.js` **201 đạt, 0 lỗi**, `npm run build` và `npm run android:sync` (tắt telemetry) đều đạt. Playwright ở 360 và 1280 px kiểm hiện hình, thẻ luật, Xe dừng đúng ô, tiếp tục ván lưu và bản đồ Viễn Chinh. Đã xem ảnh 2D/3D. Công cụ `terrstat.js` và `terrsum.js` cũng nhận đủ dữ liệu Bãi Lầy.
+- Các mốc đã làm gồm 5 ải Viễn Chinh, 5 bài Tập chơi, nhiệm vụ ngày, rương, ảnh đợt 2 và 10 SFX Stable Audio 3. Ảnh CH Play cũ tại [GIAO.md](nguon/store-0.11.0-20261219/GIAO.md).
+- Chưa build APK/AAB, chưa chơi trên điện thoại thật, chưa phát hành. Nhật ký sao lưu SSD về ổ D chưa đọc được.
+- Việc tiếp theo là kiểm trải nghiệm trên thiết bị thật. Có thể theo dõi thêm cặp Thành Lũy + Bãi Lầy sau khi chơi thử. Các lệnh thường dùng gồm `node selftest.js`, `npm run build`, `npm run android:sync`.
+
 
 ### Mốc cũ (cập nhật 19/12/2026, bởi Codex)
 
