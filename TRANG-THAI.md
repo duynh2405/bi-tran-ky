@@ -2,19 +2,19 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 19/12/2026 buổi tối, bởi Claude)
+## Hiện tại (cập nhật 19/12/2026 khuya, bởi Claude)
 
-- Mục tiêu đang theo: game web Cờ Tướng + mua quân xếp mù + 4 ô địa hình, một tệp HTML chạy offline; sau này nối WebSocket làm `.io` 1v1. Sếp muốn vừa hay vừa ĐẸP (mực tàu + ngọc).
-- Vừa xong: M1–M4 đủ, giao diện đẹp, VÀ cân bằng bằng AI (xem `BALANCE.md`): đo khoảng 2.700 ván AI-vs-AI. Chốt giá mới Xe 30, Pháo 16, Mã 13, Tượng 4, Sĩ 4, Tốt 3 (đội tấn công chênh còn 3,6 điểm); Đen đi sau được +8 điểm (Đỏ từ 57,5% xuống 52,1%). `node selftest.js` 115 đạt, 0 lỗi; perft(4) khớp chuẩn. Đã chạy lại trình duyệt: ngân sách Đen hiện 108, ván vs AI chạy đến chiếu bí, không lỗi console.
-- Đang dở / chưa kiểm: chưa ai chơi bằng tay. Số đo cân bằng chỉ do AI sâu 2 nước, sai số ±5%, và hệ số `evaluate` do em đặt. Đội "Rùa" (nhiều Sĩ/Tượng/Tốt) vẫn yếu ~34%. Chưa kéo-thả quân; ô cảm ứng 360px ~38px; chưa nghe thử âm thanh; đã là repo git, đẩy lên GitHub công khai.
-- Chờ Sếp: chơi thử `dist\bi-tran-ky.html`, nói đội hình nào thấy quá mạnh/yếu và có thích Đen +8 điểm không (đổi ở `setup.js`, `CFG.blackBonus`).
-- Việc tiếp theo: 1. Sếp chơi thử rồi chỉnh giá (`PRICE`) và bù (`CFG.blackBonus`), chạy lại `balance.js` để đo. 2. Đẹp hơn: kéo-thả quân, hiệu ứng Pháo bắn 2 ngòi, nhạc nền. 3. Mỗi lần sửa: commit + `git push` là link điện thoại tự cập nhật sau ~1 phút. 4. Mốc `.io`: WebSocket, commit-reveal đội hình, máy chủ giữ luật.
-- Lệnh chạy và kiểm (từ `C:\LUMALab\games\BI-TRAN-KY`): test `node selftest.js` (`--deep` cho perft 4). Chơi dev: `python -m http.server 8731` rồi mở `http://localhost:8731/`. Gộp một tệp: `python build.py` → `dist\bi-tran-ky.html` (71 KB). Mô phỏng cân bằng: xem cuối `BALANCE.md`.
-- Đừng vấp: luật ở `engine.js` (pure), `setup.js` bản đồ + mua quân (giá, giới hạn, `CFG.blackBonus`), `ai.js` AI, `index.html` chỉ UI. AI không đọc đội hình đối thủ lúc bày binh. Cổ Mộ: quân ăn ĐỨNG lên ô, khi nó RỜI ô thì ô thành Khối Đá. Nước thưởng Linh Tuyền không ăn Tướng. Cột Tướng phải có ≥1 quân nhà chắn lúc xếp. Tốt chỉ hàng 6 (Đỏ)/hàng 3 (Đen). `balance.js` đọc giá thử từ biến môi trường `BTK_PRICE`, `BTK_BONUS` mà không sửa `setup.js`. Thư mục `sim\` là dữ liệu thô đo cân bằng (có thể xóa, tái tạo được).
-- Link chơi (GitHub Pages, nhánh main, thư mục gốc): https://duynh2405.github.io/bi-tran-ky/ — repo https://github.com/duynh2405/bi-tran-ky (công khai). `sim/`, `dist/`, `.claude/` không đưa lên git.
-- Đọc thêm khi cần: `CLAUDE.md` (luật chốt, tiêu chuẩn đẹp), `BALANCE.md` (số đo).
+- Mục tiêu đang theo: làm luật hay hơn, content cuốn hơn. Thứ tự Sếp chốt: Chọn Tướng (XONG) → nghiên cứu lại địa hình (ĐANG LÀM) → Viễn Chinh (roguelike).
+- Vừa xong: Chọn Tướng, 6 vị có nội tại + chiêu 1 lần (xem `CLAUDE.md`, `BALANCE.md`). Đo 576 ván: cả 6 Tướng thắng 46,7–54,2%. AI biết dùng chiêu. `node selftest.js` 139 đạt. Đã chụp PC + 360px, không lỗi console. Đã push, link chơi tự cập nhật.
+- Đang dở: đo địa hình (288 ván, `tools/terrstat.js`): Cao Sơn kích hoạt 4% số ván, Cầu 13%, Cổ Mộ 16% (gần như ô chết); Linh Tuyền 93%, mỗi ván 5,5 lần, bên dùng nhiều hơn thắng 92% (quá mạnh). Đã gửi Sếp đề xuất địa hình mới, CHƯA sửa luật (luật địa hình đã chốt, phải hỏi).
+- Chờ Sếp: 1) duyệt bộ địa hình mới; 2) cách sửa lỗi có sẵn: ~7% ván ngẫu nhiên kết thúc ở nước 1–2 vì Pháo một bên ngắm thẳng Tướng bên kia qua đúng 1 ngòi lúc khai màn.
+- Việc tiếp theo: làm địa hình Sếp duyệt + đo lại bằng `tools/terrstat.js`; sửa lỗi Pháo khai màn; rồi Viễn Chinh.
+- Lệnh: test `node selftest.js`; chơi dev `python -m http.server 8731`; gộp `python build.py`; đo Tướng `node balance.js gen 36 1 2 160 > sim/gen_0.jsonl` rồi `node tools/gensum.js gen_`; đo địa hình xem cuối `BALANCE.md`. Push lên `main` là link https://duynh2405.github.io/bi-tran-ky/ tự cập nhật sau ~1 phút.
+- Đừng vấp: chiêu Tướng là nước có `mv.skill`; `legalMoves(st, true)` bỏ chiêu (AI dùng ở nút sâu). `movesFrom` chỉ trả nước thường. `sim/` không vào git; công cụ đo ở `tools/`.
 
 ## Quyết định còn hiệu lực
+
+- 19/12: thêm Chọn Tướng (6 vị), số liệu chốt sau 576 ván: Mưu Sĩ +8, Mãnh Tướng Xe 28, Thần Xạ Pháo 13, Kỵ Tướng Mã 11, Thiết Bích Sĩ/Tượng 2, Địa Sư Linh Tuyền 2 lượt.
 
 - 19/12: giá mới Xe 30, Pháo 16, Mã 13, Tượng 4, Sĩ 4, Tốt 3 và Đen +8 điểm (108) do đo bằng AI, xem `BALANCE.md`.
 - 19/12: tự viết engine (không dùng engine tải sẵn: Pikafish GPL + NNUE cấm thương mại, không hiểu luật địa hình). Kiểm engine gốc bằng perft chuẩn.

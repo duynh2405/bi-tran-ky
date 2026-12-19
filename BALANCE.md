@@ -26,11 +26,21 @@ Kết luận: Xe rẻ so với sức mạnh; Sĩ/Tượng/Mã đắt.
 - AI dùng chiêu ~25–35% số ván (Mãnh Tướng 99% vì Xung Phong lúc nào cũng dùng được).
 - Phát hiện lỗi có sẵn từ trước: khoảng 7% ván ngẫu nhiên kết thúc ở nước 1–2 vì Pháo một bên đã ngắm thẳng Tướng bên kia qua đúng 1 ngòi lúc khai màn (bày binh mù không thấy nhau). Các ván này bị loại khỏi số đo. Chờ Sếp quyết cách sửa.
 
+## Địa hình được dùng bao nhiêu (19/12, `tools/terrstat.js`, 288 ván AI, không Tướng)
+| Ô | Ván có kích hoạt | Lần/ván | Bên dùng nhiều hơn thắng |
+|---|---|---|---|
+| Cao Sơn (Pháo qua 2 ngòi) | 4% | 0,04 | (5 ván, không đủ đo) |
+| Cầu (Mã qua chân cản) | 13% | 0,14 | 92% (12 ván) |
+| Cổ Mộ (hóa Khối Đá) | 16% | 0,17 | 71% (14 ván) |
+| Linh Tuyền (nước thưởng) | 93% | 5,47 | 92% (131 ván) |
+Kết luận: Cao Sơn, Cầu, Cổ Mộ gần như "ô chết" (chỉ có tác dụng với 1 loại quân hoặc cần trùng hợp hiếm). Linh Tuyền ngược lại quá mạnh: ai đậu nhiều thì thắng, ván thành cuộc thi đậu quân. Lưu ý: AI cộng điểm cho ô Linh Tuyền nên có thể phóng đại phần này.
+Chạy lại: `node tools/terrstat.js 25 5001 > sim/terr_0.jsonl` (chạy nhiều tệp song song), rồi `node tools/terrsum.js`.
+
 ## Chạy lại
 ```
 node balance.js arch 36 1000 2 160     # giải đội hình mẫu (36 ván/lần chạy)
 node balance.js rand 50 9000 2 160     # ngẫu nhiên
 BTK_PRICE='{"R":30,"C":16,"H":13,"E":4,"A":4,"P":3}' BTK_BONUS=8 node balance.js rand 50 9000
 node analyze.js <tiền tố tệp trong sim>
-node balance.js gen 36 1 2 160 > sim/gen_0.jsonl   # Tướng; tổng hợp: node sim/gensum.js gen_
+node balance.js gen 36 1 2 160 > sim/gen_0.jsonl   # Tướng; tổng hợp: node tools/gensum.js gen_
 ```
