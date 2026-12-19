@@ -1,0 +1,286 @@
+/* Bí Trận Kỳ — Engine thuần (không đụng DOM). Chạy được ở Node và trình duyệt.
+ *
+ * Bàn cờ: 9 cột x 10 hàng, ô = r*9 + c. Hàng 0 là đáy của Đen, hàng 9 là đáy của Đỏ.
+ * Ký tự quân: Đỏ = CHỮ HOA, Đen = chữ thường.
+ *   K Tướng · A Sĩ · E Tượng · R Xe · C Pháo · H Mã · P Tốt.   '.' = ô trống, 'X' = Khối Đá.
+ * Bên 0 = Đỏ (đi trước, nằm dưới), bên 1 = Đen (nằm trên).
+ *
+ * Địa hình (terr[i]): 'mountain' Cao Sơn · 'bridge' Cầu · 'tomb' Cổ Mộ · 'tombArmed' Cổ Mộ đã có quân bị ăn
+ *   (khi quân ăn rời ô thì ô thành Khối Đá) · 'spring' Linh Tuyền.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.BTK = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var W = 9, H = 10, N = 90;
+  var SPRING_TURNS = 3;
+  var DRAW_HALFMOVES = 120; // 60 nước mỗi bên không ăn quân
+
+  // ---------- tiện ích ----------
+  function rc(i) { return [(i / W) | 0, i % W]; }
+  function idx(r, c) { return r * W + c; }
+  function inb(r, c) { return r >= 0 && r < H && c >= 0 && c < W; }
+  function sideOf(p) { if (p === '.' || p === 'X') return -1; return p === p.toUpperCase() ? 0 : 1; }
+  function typeOf(p) { return p.toUpperCase(); }
+  function isPiece(p) { return p !== '.' && p !== 'X'; }
+  function isEnemy(p, side) { return isPiece(p) && sideOf(p) !== side; }
+  function inPalace(side, r, c) {
+    if (c < 3 || c > 5) return false;
+    return side === 0 ? (r >= 7 && r <= 9) : (r >= 0 && r <= 2);
+  }
+  function ownHalf(side, r) { return side === 0 ? r >= 5 : r <= 4; }
+
+  var START_ROWS = [
+    'rheakaehr',
+    '.........',
+    '.c.....c.',
+    'p.p.p.p.p',
+    '.........',
+    '.........',
+    'P.P.P.P.P',
+    '.C.....C.',
+    '.........',
+    'RHEAKAEHR'
+  ];
+
+  // ---------- trạng thái ----------
+  // rows: 10 chuỗi dài 9. terrain: mảng [{r,c,type}] hoặc {idx:type}.
+  function fromRows(rows, turn, terrain, opts) {
+    var b = [], terr = [], sp = [];
+    for (var i = 0; i < N; i++) { terr.push(null); sp.push(0); }
+    for (var r = 0; r < H; r++) for (var c = 0; c < W; c++) b.push(rows[r][c]);
+    if (Array.isArray(terrain)) terrain.forEach(function (t) { terr[idx(t.r, t.c)] = t.type; });
+    else if (terrain) Object.keys(terrain).forEach(function (k) { terr[+k] = terrain[k]; });
+    var st = { b: b, terr: terr, sp: sp, turn: turn || 0, bonus: false, half: 0 };
+    if (opts) for (var k in opts) st[k] = opts[k];
+    return st;
+  }
+  function newGame(terrain) { return fromRows(START_ROWS, 0, terrain); }
+  function clone(st) {
+    return { b: st.b.slice(), terr: st.terr.slice(), sp: st.sp.slice(), turn: st.turn, bonus: st.bonus, half: st.half };
+  }
+  function findKing(b, side) {
+    var ch = side === 0 ? 'K' : 'k';
+    for (var i = 0; i < N; i++) if (b[i] === ch) return i;
+    return -1;
+  }
+
+  // ---------- sinh nước đi giả (chưa lọc tự chiếu) ----------
+  var ORTH = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+  var DIAG = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+  var HORSE = [[-2, -1, -1, 0], [-2, 1, -1, 0], [2, -1, 1, 0], [2, 1, 1, 0],
+               [-1, -2, 0, -1], [1, -2, 0, -1], [-1, 2, 0, 1], [1, 2, 0, 1]];
+
+  function pseudoFrom(st, from, out) {
+    var b = st.b, p = b[from], side = sideOf(p), t = typeOf(p);
+    var r0 = (from / W) | 0, c0 = from % W, r, c, k, d;
+    function add(to) { out.push({ from: from, to: to }); }
+    if (t === 'R') {
+      for (k = 0; k < 4; k++) {
+        d = ORTH[k]; r = r0 + d[0]; c = c0 + d[1];
+        while (inb(r, c)) {
+          var q = b[idx(r, c)];
+          if (q === '.') add(idx(r, c));
+          else { if (isEnemy(q, side)) add(idx(r, c)); break; }
+          r += d[0]; c += d[1];
+        }
+      }
+    } else if (t === 'C') {
+      var onMountain = st.terr[from] === 'mountain';
+      for (k = 0; k < 4; k++) {
+        d = ORTH[k]; r = r0 + d[0]; c = c0 + d[1];
+        while (inb(r, c) && b[idx(r, c)] === '.') { add(idx(r, c)); r += d[0]; c += d[1]; }
+        if (!inb(r, c)) continue;
+        // (r,c) là ngòi thứ 1 (quân bất kỳ hoặc đá)
+        r += d[0]; c += d[1];
+        while (inb(r, c) && b[idx(r, c)] === '.') { r += d[0]; c += d[1]; }
+        if (!inb(r, c)) continue;
+        // quân đầu tiên sau ngòi 1: ăn được nếu là địch (đá thì không)
+        if (isEnemy(b[idx(r, c)], side)) add(idx(r, c));
+        if (onMountain) {
+          // quân đó (kể cả đá) làm ngòi thứ 2
+          r += d[0]; c += d[1];
+          while (inb(r, c) && b[idx(r, c)] === '.') { r += d[0]; c += d[1]; }
+          if (inb(r, c) && isEnemy(b[idx(r, c)], side)) add(idx(r, c));
+        }
+      }
+    } else if (t === 'H') {
+      var onBridge = st.terr[from] === 'bridge';
+      for (k = 0; k < 8; k++) {
+        d = HORSE[k]; r = r0 + d[0]; c = c0 + d[1];
+        if (!inb(r, c)) continue;
+        if (!onBridge && b[idx(r0 + d[2], c0 + d[3])] !== '.') continue; // cản chân (kể cả đá)
+        var q2 = b[idx(r, c)];
+        if (q2 === '.' || isEnemy(q2, side)) add(idx(r, c));
+      }
+    } else if (t === 'E') {
+      for (k = 0; k < 4; k++) {
+        d = DIAG[k]; r = r0 + 2 * d[0]; c = c0 + 2 * d[1];
+        if (!inb(r, c) || !ownHalf(side, r)) continue;
+        if (b[idx(r0 + d[0], c0 + d[1])] !== '.') continue; // mắt tượng
+        var q3 = b[idx(r, c)];
+        if (q3 === '.' || isEnemy(q3, side)) add(idx(r, c));
+      }
+    } else if (t === 'A') {
+      for (k = 0; k < 4; k++) {
+        d = DIAG[k]; r = r0 + d[0]; c = c0 + d[1];
+        if (!inPalace(side, r, c)) continue;
+        var q4 = b[idx(r, c)];
+        if (q4 === '.' || isEnemy(q4, side)) add(idx(r, c));
+      }
+    } else if (t === 'K') {
+      for (k = 0; k < 4; k++) {
+        d = ORTH[k]; r = r0 + d[0]; c = c0 + d[1];
+        if (!inPalace(side, r, c)) continue;
+        var q5 = b[idx(r, c)];
+        if (q5 === '.' || isEnemy(q5, side)) add(idx(r, c));
+      }
+    } else if (t === 'P') {
+      var fwd = side === 0 ? -1 : 1;
+      var crossed = side === 0 ? r0 <= 4 : r0 >= 5;
+      var steps = crossed ? [[fwd, 0], [0, -1], [0, 1]] : [[fwd, 0]];
+      for (k = 0; k < steps.length; k++) {
+        r = r0 + steps[k][0]; c = c0 + steps[k][1];
+        if (!inb(r, c)) continue;
+        var q6 = b[idx(r, c)];
+        if (q6 === '.' || isEnemy(q6, side)) add(idx(r, c));
+      }
+    }
+  }
+
+  function pseudoMoves(st, side) {
+    var out = [];
+    for (var i = 0; i < N; i++) if (sideOf(st.b[i]) === side) pseudoFrom(st, i, out);
+    return out;
+  }
+
+  // ---------- chiếu / lộ mặt ----------
+  function kingsFacing(b) {
+    var a = findKing(b, 0), d = findKing(b, 1);
+    if (a < 0 || d < 0 || a % W !== d % W) return false;
+    for (var i = d + W; i < a; i += W) if (b[i] !== '.') return false;
+    return true;
+  }
+  // `side` đang bị chiếu (hoặc đã mất Tướng, hoặc hai Tướng lộ mặt)
+  function inCheck(st, side) {
+    var k = findKing(st.b, side);
+    if (k < 0) return true;
+    if (kingsFacing(st.b)) return true;
+    var ms = pseudoMoves(st, 1 - side);
+    for (var i = 0; i < ms.length; i++) if (ms[i].to === k) return true;
+    return false;
+  }
+
+  // ---------- đi quân ----------
+  function applyMove(st, mv) {
+    var ns = clone(st), from = mv.from, to = mv.to;
+    var piece = ns.b[from], captured = ns.b[to], side = sideOf(piece);
+    ns.b[to] = piece; ns.b[from] = '.';
+    // Cổ Mộ: quân ăn rời ô → thành Khối Đá
+    if (st.terr[from] === 'tombArmed') { ns.b[from] = 'X'; ns.terr[from] = null; }
+    // Cổ Mộ: có quân (không phải Tướng) bị ăn tại ô
+    if (isPiece(captured) && typeOf(captured) !== 'K' && ns.terr[to] === 'tomb') ns.terr[to] = 'tombArmed';
+    ns.half = isPiece(captured) ? 0 : st.half + 1;
+
+    var wasBonus = st.bonus, gotBonus = false, i;
+    // Linh Tuyền
+    for (i = 0; i < N; i++) {
+      if (ns.terr[i] !== 'spring') continue;
+      if (to === i || from === i) { ns.sp[i] = 0; continue; }
+      if (!wasBonus && sideOf(ns.b[i]) === side && typeOf(ns.b[i]) !== 'K') {
+        ns.sp[i]++;
+        if (ns.sp[i] >= SPRING_TURNS) { ns.sp[i] = 0; gotBonus = true; }
+      }
+    }
+    ns.bonus = false;
+    if (gotBonus && findKing(ns.b, 1 - side) >= 0) {
+      ns.bonus = true; ns.turn = side;
+      if (legalMoves(ns).length === 0) { ns.bonus = false; ns.turn = 1 - side; }
+    } else ns.turn = 1 - side;
+    return ns;
+  }
+
+  function legalMoves(st) {
+    var side = st.turn, ms = pseudoMoves(st, side), out = [];
+    for (var i = 0; i < ms.length; i++) {
+      var m = ms[i];
+      if (st.bonus && typeOf(st.b[m.to]) === 'K' && isPiece(st.b[m.to])) continue; // nước thưởng không ăn Tướng
+      var ns = applyMove(st, m);
+      if (!inCheck(ns, side)) out.push(m);
+    }
+    return out;
+  }
+  function isLegal(st, mv) {
+    var ms = legalMoves(st);
+    for (var i = 0; i < ms.length; i++) if (ms[i].from === mv.from && ms[i].to === mv.to) return true;
+    return false;
+  }
+  function play(st, mv) {
+    if (!isLegal(st, mv)) throw new Error('Nước đi không hợp lệ: ' + mv.from + '->' + mv.to);
+    return applyMove(st, mv);
+  }
+
+  // ---------- kết quả ----------
+  // {over:false} hoặc {over:true, winner:0|1|null, reason}
+  function status(st) {
+    if (findKing(st.b, 0) < 0) return { over: true, winner: 1, reason: 'king-captured' };
+    if (findKing(st.b, 1) < 0) return { over: true, winner: 0, reason: 'king-captured' };
+    if (legalMoves(st).length === 0)
+      return { over: true, winner: 1 - st.turn, reason: inCheck(st, st.turn) ? 'checkmate' : 'stalemate' };
+    if (st.half >= DRAW_HALFMOVES) return { over: true, winner: null, reason: 'no-capture' };
+    return { over: false };
+  }
+  function positionKey(st) {
+    return st.b.join('') + '|' + st.terr.map(function (t) { return t ? t[0] : '-'; }).join('') + '|' +
+      st.sp.join('') + '|' + st.turn + (st.bonus ? 'b' : '');
+  }
+
+  // Game: bọc state + lịch sử để bắt lặp thế (3 lần = hòa)
+  function Game(state) {
+    this.state = state || newGame();
+    this.keys = {}; this.keys[positionKey(this.state)] = 1;
+    this.over = null;
+  }
+  Game.prototype.play = function (mv) {
+    this.state = play(this.state, mv);
+    var k = positionKey(this.state);
+    this.keys[k] = (this.keys[k] || 0) + 1;
+    var s = status(this.state);
+    if (!s.over && this.keys[k] >= 3) s = { over: true, winner: null, reason: 'repetition' };
+    this.over = s.over ? s : null;
+    return this.over;
+  };
+
+  // ---------- tiện ích hiển thị / serialize ----------
+  function serialize(st) { return JSON.stringify(st); }
+  function deserialize(s) { return JSON.parse(s); }
+  function toRows(st) {
+    var rows = [];
+    for (var r = 0; r < H; r++) rows.push(st.b.slice(r * W, r * W + W).join(''));
+    return rows;
+  }
+  // Nước đi từ một ô, kèm loại: 'move' | 'capture'
+  function movesFrom(st, from) {
+    return legalMoves(st).filter(function (m) { return m.from === from; }).map(function (m) {
+      return { from: m.from, to: m.to, capture: isPiece(st.b[m.to]) };
+    });
+  }
+  function perft(st, depth) {
+    if (depth === 0) return 1;
+    var ms = legalMoves(st), n = 0;
+    for (var i = 0; i < ms.length; i++) n += depth === 1 ? 1 : perft(applyMove(st, ms[i]), depth - 1);
+    return n;
+  }
+
+  return {
+    W: W, H: H, N: N, START_ROWS: START_ROWS, SPRING_TURNS: SPRING_TURNS,
+    rc: rc, idx: idx, inPalaceCell: inPalace, sideOf: sideOf, typeOf: typeOf, isPiece: isPiece,
+    fromRows: fromRows, newGame: newGame, clone: clone, findKing: findKing,
+    pseudoMoves: pseudoMoves, legalMoves: legalMoves, isLegal: isLegal, movesFrom: movesFrom,
+    applyMove: applyMove, play: play, inCheck: inCheck, kingsFacing: kingsFacing,
+    status: status, positionKey: positionKey, Game: Game,
+    serialize: serialize, deserialize: deserialize, toRows: toRows, perft: perft
+  };
+});

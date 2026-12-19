@@ -1,0 +1,387 @@
+/* Bộ kiểm tra engine Bí Trận Kỳ. Chạy: node selftest.js   (thêm --deep để chạy perft độ sâu 4) */
+'use strict';
+const E = require('./engine.js');
+const at = E.idx;
+let pass = 0, fail = 0;
+const failures = [];
+
+function ok(cond, name, detail) {
+  if (cond) { pass++; console.log('  ok   ' + name); }
+  else { fail++; failures.push(name); console.log('  LỖI  ' + name + (detail ? '  → ' + detail : '')); }
+}
+function eq(a, b, name) {
+  const sa = JSON.stringify(a), sb = JSON.stringify(b);
+  ok(sa === sb, name, 'được ' + sa + ', cần ' + sb);
+}
+function group(t) { console.log('\n' + t); }
+
+// Dựng thế cờ: list = [[ch,r,c],...]. Tự thêm 2 Tướng nếu không nêu (Đỏ K ở 9,4 — Đen k ở 0,3).
+function pos(list, terrain, turn, opts) {
+  const g = [];
+  for (let r = 0; r < 10; r++) g.push('.'.repeat(9).split(''));
+  const has = ch => list.some(x => x[0] === ch);
+  const all = list.slice();
+  if (!has('K')) all.push(['K', 9, 4]);
+  if (!has('k')) all.push(['k', 0, 3]);
+  all.forEach(([ch, r, c]) => { g[r][c] = ch; });
+  return E.fromRows(g.map(x => x.join('')), turn || 0, terrain || [], opts);
+}
+function targets(st, r, c) { return E.movesFrom(st, at(r, c)).map(m => m.to).sort((a, b) => a - b); }
+function ids(...rcs) { return rcs.map(([r, c]) => at(r, c)).sort((a, b) => a - b); }
+function mv(r1, c1, r2, c2) { return { from: at(r1, c1), to: at(r2, c2) }; }
+
+// ---------------------------------------------------------------
+group('1. Cờ Tướng gốc (không địa hình) — perft chuẩn');
+{
+  const st = E.newGame();
+  eq(E.perft(st, 1), 44, 'perft(1) = 44');
+  eq(E.perft(st, 2), 1920, 'perft(2) = 1920');
+  eq(E.perft(st, 3), 79666, 'perft(3) = 79666');
+  if (process.argv.includes('--deep')) eq(E.perft(st, 4), 3290240, 'perft(4) = 3290240');
+  eq(E.status(st), { over: false }, 'ván mới chưa kết thúc');
+}
+
+group('2. Quân cơ bản');
+{
+  // Tượng: không qua sông, bị cản mắt
+  let st = pos([['E', 7, 2]]);
+  eq(targets(st, 7, 2), ids([5, 0], [5, 4], [9, 0]), 'Tượng đi chéo 2 ô (ô (9,4) có Tướng nhà nên loại)');
+  st = pos([['E', 5, 2]]);
+  ok(!targets(st, 5, 2).some(t => (t / 9 | 0) < 5), 'Tượng không qua sông');
+  st = pos([['E', 7, 2], ['P', 6, 3]]);
+  ok(!targets(st, 7, 2).includes(at(5, 4)), 'Tượng bị cản mắt');
+  // Sĩ / Tướng trong cung
+  st = pos([['A', 8, 4]]);
+  eq(targets(st, 8, 4), ids([7, 3], [7, 5], [9, 3], [9, 5]), 'Sĩ ở giữa cung đi 4 góc');
+  st = pos([['K', 9, 4]]);
+  ok(targets(st, 9, 4).every(t => (t / 9 | 0) >= 7 && t % 9 >= 3 && t % 9 <= 5), 'Tướng không ra khỏi cung');
+  // Tốt: chưa qua sông chỉ tiến; qua sông thì đi ngang
+  st = pos([['P', 6, 4]]);
+  eq(targets(st, 6, 4), ids([5, 4]), 'Tốt chưa qua sông chỉ tiến');
+  st = pos([['P', 4, 4]]);
+  eq(targets(st, 4, 4), ids([3, 4], [4, 3], [4, 5]), 'Tốt qua sông đi tiến + ngang');
+  st = pos([['P', 0, 6]]);
+  eq(targets(st, 0, 6), ids([0, 5], [0, 7]), 'Tốt ở đáy không đi ra ngoài bàn');
+  // Mã cản chân
+  st = pos([['H', 6, 2], ['p', 5, 2]]);
+  ok(!targets(st, 6, 2).includes(at(4, 1)) && !targets(st, 6, 2).includes(at(4, 3)), 'Mã bị cản chân (không có Cầu)');
+  // Pháo thường: cần đúng 1 ngòi
+  st = pos([['C', 9, 0], ['P', 6, 0], ['r', 3, 0], ['h', 1, 0]]);
+  ok(targets(st, 9, 0).includes(at(3, 0)) && !targets(st, 9, 0).includes(at(1, 0)), 'Pháo thường: ăn qua 1 ngòi, không ăn qua 2 ngòi');
+  st = pos([['C', 9, 0], ['r', 3, 0]]);
+  ok(!targets(st, 9, 0).includes(at(3, 0)), 'Pháo thường: không ngòi thì không ăn');
+}
+
+group('3. Cao Sơn — Pháo bắn 1 hoặc 2 ngòi');
+{
+  const base = [['C', 9, 0], ['P', 6, 0], ['r', 3, 0], ['r', 2, 0], ['h', 1, 0]];
+  let st = pos(base, [{ r: 9, c: 0, type: 'mountain' }]);
+  let t = targets(st, 9, 0);
+  ok(t.includes(at(3, 0)), 'Cao Sơn: ăn được sau ngòi thứ 1');
+  ok(t.includes(at(2, 0)), 'Cao Sơn: ăn được sau ngòi thứ 2');
+  ok(!t.includes(at(1, 0)), 'Cao Sơn: KHÔNG ăn qua 3 ngòi');
+  ok(t.includes(at(8, 0)) && t.includes(at(7, 0)), 'Cao Sơn: vẫn đi thường trước ngòi');
+  st = pos(base, []);
+  t = targets(st, 9, 0);
+  ok(t.includes(at(3, 0)) && !t.includes(at(2, 0)), 'Không có Cao Sơn: chỉ 1 ngòi');
+  // Pháo không đứng trên Cao Sơn thì không hưởng luật
+  st = pos(base, [{ r: 8, c: 0, type: 'mountain' }]);
+  ok(!targets(st, 9, 0).includes(at(2, 0)), 'Cao Sơn chỉ có tác dụng khi Pháo đứng ngay trên ô');
+  // Chiếu bằng 2 ngòi
+  st = pos([['C', 7, 3], ['P', 4, 3], ['a', 2, 3], ['k', 0, 3]], [{ r: 7, c: 3, type: 'mountain' }], 1);
+  ok(E.inCheck(st, 1), 'Pháo Cao Sơn chiếu Tướng qua 2 ngòi');
+  st = pos([['C', 7, 3], ['P', 4, 3], ['a', 2, 3], ['k', 0, 3]], [], 1);
+  ok(!E.inCheck(st, 1), 'Cùng thế nhưng không có Cao Sơn: không chiếu');
+}
+
+group('4. Cầu — Mã không bị cản chân');
+{
+  // Mã ở góc dưới: chỉ có 3 đích trong bàn, mọi chân đều bị chặn
+  const legs = [['H', 9, 1], ['P', 8, 1], ['E', 9, 2]];
+  let st = pos(legs, [{ r: 9, c: 1, type: 'bridge' }]);
+  eq(targets(st, 9, 1), ids([7, 0], [7, 2], [8, 3]), 'Mã trên Cầu: nhảy được dù chân bị cản, không ra ngoài bàn');
+  st = pos(legs, []);
+  eq(targets(st, 9, 1), [], 'Cùng thế không có Cầu: Mã bị cản hết');
+  st = pos([['H', 6, 2], ['p', 5, 2], ['p', 6, 1]], [{ r: 6, c: 2, type: 'bridge' }]);
+  ok(targets(st, 6, 2).includes(at(4, 1)) && targets(st, 6, 2).includes(at(4, 3)) && targets(st, 6, 2).includes(at(5, 0)) , 'Mã trên Cầu: cản chân cả hai hướng đều vô hiệu');
+  // Mã đứng ngoài Cầu, nhảy vào Cầu: vẫn bị cản như thường
+  st = pos([['H', 6, 2], ['p', 5, 2]], [{ r: 4, c: 1, type: 'bridge' }]);
+  ok(!targets(st, 6, 2).includes(at(4, 1)), 'Ô đích là Cầu: Mã vẫn bị cản chân');
+  // Cầu không cho Mã ăn/đi vào đá
+  st = pos([['H', 6, 2]], [{ r: 6, c: 2, type: 'bridge' }]);
+  st.b[at(4, 1)] = 'X';
+  ok(!targets(st, 6, 2).includes(at(4, 1)), 'Mã không nhảy vào Khối Đá');
+}
+
+group('5. Khối Đá');
+{
+  let st = pos([['R', 5, 0], ['r', 2, 0]]);
+  st.b[at(3, 0)] = 'X';
+  let t = targets(st, 5, 0);
+  ok(t.includes(at(4, 0)) && !t.includes(at(3, 0)) && !t.includes(at(2, 0)), 'Xe: đá chặn đường, không ăn được đá, không ăn quân sau đá');
+  st = pos([['P', 4, 2]]); st.b[at(3, 2)] = 'X';
+  eq(targets(st, 4, 2), ids([4, 1], [4, 3]), 'Tốt: đá chặn phía trước, vẫn đi ngang');
+  st = pos([['H', 6, 2]]); st.b[at(5, 2)] = 'X';
+  ok(!targets(st, 6, 2).includes(at(4, 1)) && !targets(st, 6, 2).includes(at(4, 3)), 'Đá cản chân Mã');
+  st = pos([['E', 7, 2]]); st.b[at(6, 3)] = 'X';
+  ok(!targets(st, 7, 2).includes(at(5, 4)), 'Đá chặn mắt Tượng');
+  // Pháo
+  st = pos([['C', 9, 0], ['r', 3, 0]]); st.b[at(6, 0)] = 'X';
+  ok(targets(st, 9, 0).includes(at(3, 0)), 'Đá làm ngòi cho Pháo');
+  ok(!targets(st, 9, 0).includes(at(6, 0)), 'Pháo không ăn đá');
+  st = pos([['C', 7, 0], ['P', 6, 0]]); st.b[at(5, 0)] = 'X';
+  ok(!targets(st, 7, 0).includes(at(5, 0)), 'Pháo không ăn đá dù có ngòi');
+  // Cao Sơn: đá là ngòi thứ 2
+  st = pos([['C', 9, 0], ['P', 7, 0], ['r', 3, 0]], [{ r: 9, c: 0, type: 'mountain' }]); st.b[at(6, 0)] = 'X';
+  ok(targets(st, 9, 0).includes(at(3, 0)), 'Cao Sơn: ngòi 1 là quân, ngòi 2 là đá → ăn được quân sau đá');
+}
+
+group('6. Lộ mặt Tướng');
+{
+  // K đỏ (9,4), k đen (0,4), Xe chắn ở (5,4)
+  let st = pos([['K', 9, 4], ['k', 0, 4], ['R', 5, 4]]);
+  ok(!E.kingsFacing(st.b), 'Có quân chắn giữa hai Tướng: không lộ mặt');
+  ok(!E.isLegal(st, mv(5, 4, 5, 3)) , 'Xe chắn rời cột → lộ mặt → bất hợp lệ');
+  ok(E.isLegal(st, mv(5, 4, 4, 4)), 'Xe chắn đi dọc cột vẫn chắn → hợp lệ');
+  st = pos([['K', 9, 4], ['k', 0, 4], ['R', 8, 0]]);
+  ok(E.kingsFacing(st.b), 'Không có gì chắn: lộ mặt');
+  // Đá chắn
+  st = pos([['K', 9, 4], ['k', 0, 4], ['R', 8, 0]]); st.b[at(5, 4)] = 'X';
+  ok(!E.kingsFacing(st.b), 'Khối Đá chắn giữa hai Tướng: không lộ mặt');
+  ok(E.isLegal(st, mv(8, 0, 8, 1)), 'Có đá chắn: quân khác tự do đi');
+  // Tướng bước sang cột đối diện
+  st = pos([['K', 9, 3], ['k', 0, 4]]);
+  ok(!E.isLegal(st, mv(9, 3, 9, 4)), 'Tướng không được bước vào cột đối diện Tướng địch khi trống');
+}
+
+group('7. Cổ Mộ — Khối Đá xuất hiện khi quân ăn rời ô');
+{
+  let st = pos([['R', 5, 0], ['h', 5, 2]], [{ r: 5, c: 2, type: 'tomb' }]);
+  let s1 = E.play(st, mv(5, 0, 5, 2));
+  eq(s1.b[at(5, 2)], 'R', 'Quân ăn đứng lên ô Cổ Mộ (chưa có đá)');
+  eq(s1.terr[at(5, 2)], 'tombArmed', 'Cổ Mộ chuyển sang trạng thái đã kích hoạt');
+  let s2 = E.play(s1, mv(0, 3, 1, 3));
+  let s3 = E.play(s2, mv(5, 2, 5, 3));
+  eq(s3.b[at(5, 2)], 'X', 'Quân rời ô → ô thành Khối Đá');
+  eq(s3.terr[at(5, 2)], null, 'Ô Cổ Mộ đã dùng xong');
+  ok(!E.movesFrom(s3, at(5, 3)).some(m => m.to === at(5, 2)), 'Không đi/ăn được vào đá');
+  // Di chuyển thường lên Cổ Mộ rồi rời: không đá
+  st = pos([['R', 5, 0]], [{ r: 5, c: 2, type: 'tomb' }]);
+  let a = E.play(st, mv(5, 0, 5, 2));
+  eq(a.terr[at(5, 2)], 'tomb', 'Đi thường lên Cổ Mộ: chưa kích hoạt');
+  a = E.play(a, mv(0, 3, 1, 3)); a = E.play(a, mv(5, 2, 5, 3));
+  eq(a.b[at(5, 2)], '.', 'Rời Cổ Mộ chưa kích hoạt: không đá');
+  // Đá sinh ra lúc rời ô phải được tính khi xét hợp lệ: Xe đứng trên mộ đã kích hoạt, rời ngang cột
+  // → đá mọc ngay trên cột giữa hai Tướng → vẫn chắn, nên nước đi hợp lệ
+  st = pos([['K', 9, 4], ['k', 0, 4], ['R', 5, 4]], [{ r: 5, c: 4, type: 'tombArmed' }]);
+  ok(E.isLegal(st, mv(5, 4, 5, 3)), 'Rời mộ đã kích hoạt: đá mới mọc ra chắn cột, nước đi hợp lệ');
+}
+
+group('8. Linh Tuyền — nước đi thưởng');
+{
+  let st = pos([['R', 5, 4], ['R', 9, 0]], [{ r: 5, c: 4, type: 'spring' }]);
+  st = E.play(st, mv(9, 0, 8, 0));
+  eq(st.sp[at(5, 4)], 1, 'Đỏ đi lượt 1: bộ đếm 1/3');
+  st = E.play(st, mv(0, 3, 1, 3));
+  eq(st.sp[at(5, 4)], 1, 'Lượt Đen không làm tăng bộ đếm của Đỏ');
+  st = E.play(st, mv(8, 0, 7, 0));
+  eq(st.sp[at(5, 4)], 2, 'Đỏ lượt 2: 2/3');
+  st = E.play(st, mv(1, 3, 0, 3));
+  st = E.play(st, mv(7, 0, 6, 0));
+  ok(st.bonus === true && st.turn === 0, 'Đủ 3 lượt: Đỏ nhận nước thưởng, vẫn tới lượt Đỏ');
+  eq(st.sp[at(5, 4)], 0, 'Bộ đếm reset sau khi thưởng');
+  st = E.play(st, mv(6, 0, 7, 0));
+  ok(st.bonus === false && st.turn === 1, 'Đi xong nước thưởng: sang lượt Đen');
+  // Rời ô thì reset
+  let s = pos([['R', 5, 4], ['R', 9, 0]], [{ r: 5, c: 4, type: 'spring' }]);
+  s = E.play(s, mv(9, 0, 8, 0)); s = E.play(s, mv(0, 3, 1, 3));
+  s = E.play(s, mv(5, 4, 5, 5));
+  eq(s.sp[at(5, 4)], 0, 'Quân rời Linh Tuyền: bộ đếm về 0');
+  // Quân địch đứng trên ô không tính cho mình
+  s = pos([['r', 5, 5], ['R', 9, 0]], [{ r: 5, c: 5, type: 'spring' }]);
+  s = E.play(s, mv(9, 0, 8, 0));
+  eq(s.sp[at(5, 5)], 0, 'Quân địch trên ô: lượt của mình không tăng đếm');
+  // Nước thưởng không ăn Tướng
+  const bst = pos([['R', 5, 3], ['k', 0, 3]], [], 0, { bonus: true });
+  ok(!E.legalMoves(bst).some(m => m.to === at(0, 3)), 'Nước thưởng không được ăn Tướng');
+  const nst = pos([['R', 5, 3], ['k', 0, 3]], [], 0);
+  ok(E.legalMoves(nst).some(m => m.to === at(0, 3)), 'Nước thường vẫn ăn được Tướng');
+}
+
+group('9. Chiếu bí / bí / hòa');
+{
+  let st = pos([['K', 9, 3], ['k', 0, 4], ['R', 0, 0], ['R', 1, 1]], [], 1);
+  eq(E.status(st), { over: true, winner: 0, reason: 'checkmate' }, 'Chiếu bí: Đỏ thắng');
+  st = pos([['K', 9, 5], ['k', 0, 3], ['R', 1, 4]], [], 1);
+  eq(E.status(st), { over: true, winner: 0, reason: 'stalemate' }, 'Hết nước đi (bí): bên bị bí thua');
+  st = pos([['R', 9, 0], ['r', 0, 8]]); st.half = 120;
+  eq(E.status(st), { over: true, winner: null, reason: 'no-capture' }, '60 nước không ăn quân: hòa');
+  // Lặp thế 3 lần
+  const g = new E.Game(pos([['R', 9, 0], ['r', 0, 8]]));
+  const seq = [mv(9, 0, 8, 0), mv(0, 8, 1, 8), mv(8, 0, 9, 0), mv(1, 8, 0, 8)];
+  let res = null;
+  for (let i = 0; i < 8 && !res; i++) res = g.play(seq[i % 4]);
+  eq(res && res.reason, 'repetition', 'Lặp thế 3 lần: hòa');
+  eq(res && res.winner, null, 'Lặp thế: không có người thắng');
+}
+
+group('10. Serialize / bất biến');
+{
+  const st = pos([['R', 5, 4]], [{ r: 5, c: 4, type: 'spring' }]);
+  eq(E.deserialize(E.serialize(st)), st, 'serialize → deserialize giữ nguyên trạng thái');
+  const before = E.serialize(st);
+  E.legalMoves(st); E.applyMove(st, mv(5, 4, 5, 5));
+  eq(E.serialize(st), before, 'applyMove / legalMoves không sửa trạng thái gốc');
+}
+
+
+// ===============================================================
+const SU = require('./setup.js');
+const AI = require('./ai.js');
+
+group('11. M3 — Bản đồ địa hình');
+{
+  let allOk = true, symOk = true, zoneOk = true, cntOk = true, detOk = true, typesSeen = {};
+  for (let seed = 1; seed <= 500; seed++) {
+    const m = SU.generateMap(seed), m2 = SU.generateMap(seed);
+    if (JSON.stringify(m) !== JSON.stringify(m2)) detOk = false;
+    if (m.length !== 4) cntOk = false;
+    const cells = new Set(m.map(t => t.r * 9 + t.c));
+    if (cells.size !== 4) allOk = false;
+    m.forEach(t => {
+      const i = t.r * 9 + t.c, mt = m.find(x => x.r * 9 + x.c === 89 - i);
+      if (!mt || mt.type !== t.type) symOk = false;
+      if (t.r < 2 || t.r > 7) zoneOk = false;                       // không ở hàng đáy
+      if (E.inPalaceCell(0, t.r, t.c) || E.inPalaceCell(1, t.r, t.c)) zoneOk = false; // không trong Cửu cung
+      if (t.type === 'bridge' && t.r !== 4 && t.r !== 5) zoneOk = false;
+      if (t.type === 'spring' && (t.c < 2 || t.c > 6)) zoneOk = false;
+      typesSeen[t.type] = true;
+    });
+  }
+  ok(detOk, 'Cùng seed → cùng bản đồ');
+  ok(cntOk, 'Luôn đúng 4 ô');
+  ok(allOk, 'Các ô không trùng nhau');
+  ok(symOk, 'Đối xứng tâm: mỗi ô có ô cùng loại ở vị trí lật 180°');
+  ok(zoneOk, 'Ô nằm đúng vùng (hàng 2-7, ngoài Cửu cung, Cầu sát sông, Tuyền ở giữa)');
+  eq(Object.keys(typesSeen).sort(), ['bridge', 'mountain', 'spring', 'tomb'], 'Cả 4 loại địa hình đều xuất hiện qua 500 seed');
+  ok(JSON.stringify(SU.generateMap(1)) !== JSON.stringify(SU.generateMap(2)), 'Seed khác nhau cho bản đồ khác nhau');
+}
+
+group('12. M2 — Mua quân & bày binh');
+{
+  eq(SU.PRICE, { K: 0, R: 30, C: 16, H: 13, E: 4, A: 4, P: 3 }, 'Bảng giá đúng bản đã cân bằng 19/12');
+  eq(SU.LIMIT, { K: 1, R: 2, C: 4, H: 3, E: 2, A: 2, P: 5 }, 'Giới hạn số lượng đúng đặc tả');
+  [0, 1].forEach(side => {
+    SU.PRESETS.forEach(p => {
+      const items = SU.presetItems(side, p.id), v = SU.validate(side, items);
+      ok(v.ok && v.cost <= 100, 'Mẫu "' + p.name + '" hợp lệ cho ' + (side ? 'Đen' : 'Đỏ') + ' (' + v.cost + ' điểm)', v.errors.join('; '));
+    });
+  });
+  let bad = 0;
+  for (let i = 0; i < 300; i++) { [0, 1].forEach(side => { const it = SU.randomSetup(side, SU.rng(i * 7 + side)); if (!SU.validate(side, it).ok) bad++; }); }
+  eq(bad, 0, 'Ngẫu nhiên: 600 đội hình đều hợp lệ');
+  // Luật từng ô
+  const d = SU.defaultItems(0);
+  ok(SU.whyNot(0, d, 'R', E.idx(5, 0)) !== null, 'Không đặt quân ngoài 4 hàng nhà (hàng 5)');
+  ok(SU.whyNot(0, d, 'R', E.idx(6, 0)) === null, 'Đặt Xe ở hàng 6 được');
+  ok(SU.whyNot(0, d, 'P', E.idx(7, 0)) !== null, 'Tốt chỉ ở hàng 6');
+  ok(SU.whyNot(0, d, 'P', E.idx(6, 0)) === null, 'Tốt đặt hàng 6 được');
+  ok(SU.whyNot(0, d, 'A', E.idx(9, 0)) !== null, 'Sĩ chỉ trong Cửu cung');
+  ok(SU.whyNot(0, d, 'E', E.idx(9, 3)) !== null && SU.whyNot(0, d, 'E', E.idx(9, 2)) === null, 'Tượng chỉ ở vị trí Tượng hợp lệ');
+  ok(SU.whyNot(1, SU.defaultItems(1), 'R', E.idx(5, 0)) !== null && SU.whyNot(1, SU.defaultItems(1), 'R', E.idx(3, 0)) === null, 'Đen: vùng hàng 0-3');
+  ok(SU.whyNot(0, d, 'R', E.idx(9, 4)) !== null, 'Không đặt chồng lên Tướng');
+  // Giới hạn & ngân sách
+  let it = SU.defaultItems(0);
+  it[E.idx(9, 0)] = 'R'; it[E.idx(9, 8)] = 'R';
+  ok(SU.whyNot(0, it, 'R', E.idx(8, 0)) !== null, 'Tối đa 2 Xe');
+  it = SU.defaultItems(0); [[9, 0], [9, 8]].forEach(a => { it[E.idx(...a)] = 'R'; }); [[8, 0], [8, 1], [8, 2]].forEach(a => { it[E.idx(...a)] = 'C'; });
+  eq(SU.remaining(it), 100 - 60 - 48, 'Tính điểm: 2 Xe + 3 Pháo = 108 → còn -8');
+  ok(SU.validate(0, it).errors.some(e => /ngân sách/i.test(e)), 'Validate báo vượt ngân sách');
+  it = SU.defaultItems(0); it[E.idx(9, 0)] = 'R'; it[E.idx(9, 8)] = 'R'; it[E.idx(8, 0)] = 'C'; it[E.idx(8, 1)] = 'C';
+  ok(SU.whyNot(0, it, 'H', E.idx(8, 2)) !== null, 'Hết điểm: không mua thêm (60+32=92, Mã 13 > 8)');
+  ok(SU.whyNot(0, it, 'A', E.idx(8, 4)) === null, 'Còn 8 điểm: vẫn mua được Sĩ (4)');
+  // Ràng buộc tối thiểu
+  it = SU.defaultItems(0); it[E.idx(6, 4)] = 'P';
+  ok(SU.validate(0, it).errors.some(e => /Sĩ hoặc 1 Tượng/.test(e)), 'Bắt buộc có ít nhất 1 Sĩ hoặc Tượng');
+  it = SU.defaultItems(0); it[E.idx(9, 3)] = 'A';
+  ok(SU.validate(0, it).errors.some(e => /chắn/.test(e)), 'Cột Tướng không có quân chắn → báo lỗi (tránh lộ mặt đầu ván)');
+  it[E.idx(6, 4)] = 'P';
+  ok(SU.validate(0, it).ok, 'Thêm Tốt chắn cột Tướng → hợp lệ');
+  // Dựng ván: hai bên khớp, Đỏ đi trước
+  const gs = SU.buildState(SU.presetItems(0, 'balanced'), SU.presetItems(1, 'cannons'), SU.generateMap(3));
+  eq([gs.turn, E.findKing(gs.b, 0) >= 0, E.findKing(gs.b, 1) >= 0, E.kingsFacing(gs.b)], [0, true, true, false], 'Dựng ván từ hai đội hình: đủ Tướng, không lộ mặt, Đỏ đi trước');
+  ok(E.legalMoves(gs).length > 0, 'Thế khai cuộc có nước đi');
+  // Không có quân Đen ở nửa Đỏ và ngược lại
+  ok(gs.b.every((ch, i) => ch === '.' || ch === 'X' || (E.sideOf(ch) === 0 ? ((i / 9) | 0) >= 6 : ((i / 9) | 0) <= 3)), 'Quân mỗi bên nằm đúng nửa sân sau khi dựng');
+}
+
+group('13. M4 — AI');
+{
+  // Ăn quân miễn phí
+  let st = pos([['R', 5, 0], ['r', 5, 6]], [], 0);
+  let m = AI.chooseMove(st, 'medium', SU.rng(1));
+  eq([m.from, m.to], [at(5, 0), at(5, 6)], 'Vừa: ăn Xe địch đứng không (không bị bảo vệ)');
+  // Chiếu hết 1 nước
+  st = pos([['K', 9, 3], ['k', 0, 4], ['R', 5, 0], ['R', 1, 1]], [], 0);
+  m = AI.chooseMove(st, 'medium', SU.rng(2));
+  eq(E.status(E.applyMove(st, m)), { over: true, winner: 0, reason: E.status(E.applyMove(st, m)).reason }, 'Vừa: tìm ra nước thắng ngay (chiếu hết hoặc bí) trong 1 nước');
+  // Không để mất Xe: Xe bị Pháo địch nhìn — AI nên không đi nước làm mất quân vô ích
+  st = pos([['R', 5, 0], ['c', 5, 8], ['p', 5, 6]], [], 0);
+  m = AI.chooseMove(st, 'medium', SU.rng(3));
+  const after = E.applyMove(st, m);
+  ok(after.b.includes('R'), 'Vừa: không đi nước làm mất Xe ngay');
+  // Dễ trả về nước hợp lệ
+  st = E.newGame(SU.generateMap(5));
+  let legalAll = true;
+  for (let i = 0; i < 40; i++) { const mm = AI.chooseMove(st, 'easy', SU.rng(i)); if (!E.isLegal(st, mm)) legalAll = false; }
+  ok(legalAll, 'Dễ: luôn trả nước hợp lệ');
+  // Thời gian
+  st = SU.buildState(SU.presetItems(0, 'balanced'), SU.presetItems(1, 'beasts'), SU.generateMap(9));
+  let t0 = Date.now(); m = AI.chooseMove(st, 'medium', SU.rng(4)); const dt = Date.now() - t0;
+  ok(E.isLegal(st, m) && dt < 2500, 'Vừa: nghĩ xong dưới 2.5s ở thế khai cuộc (' + dt + 'ms)');
+  // Tự chơi trọn ván: Vừa (Đỏ) vs Dễ (Đen), có địa hình, đến khi kết thúc hoặc 200 nước
+  const rnd = SU.rng(42);
+  let game = new E.Game(SU.buildState(AI.chooseSetup(0, 'medium', rnd), AI.chooseSetup(1, 'easy', rnd), SU.generateMap(77)));
+  let plies = 0, res = null, illegal = 0;
+  while (!res && plies < 200) {
+    const s = game.state, level = s.turn === 0 ? 'medium' : 'easy';
+    const mm = AI.chooseMove(s, level, rnd, { ms: 300, depth: 2 });
+    if (!mm || !E.isLegal(s, mm)) { illegal++; break; }
+    res = game.play(mm); plies++;
+  }
+  ok(illegal === 0, 'Tự chơi: AI luôn đi nước hợp lệ (' + plies + ' nước, kết quả: ' + (res ? res.reason + ' ' + res.winner : 'chưa xong') + ')');
+  // Nhiều ván ngắn với địa hình ngẫu nhiên để dò lỗi engine (Linh Tuyền, Cổ Mộ...)
+  let crash = 0, springs = 0, stones = 0;
+  for (let g = 0; g < 12; g++) {
+    const r2 = SU.rng(1000 + g);
+    const gm = new E.Game(SU.buildState(SU.randomSetup(0, r2), SU.randomSetup(1, r2), SU.generateMap(2000 + g)));
+    let rs = null, n = 0;
+    try {
+      while (!rs && n < 160) {
+        const ms = E.legalMoves(gm.state);
+        const pickm = AI.chooseMove(gm.state, 'easy', r2);
+        if (gm.state.bonus) springs++;
+        rs = gm.play(pickm); n++;
+      }
+      stones += gm.state.b.filter(x => x === 'X').length;
+    } catch (e) { crash++; console.log(e.stack); }
+  }
+  eq(crash, 0, '12 ván ngẫu nhiên có địa hình chạy không lỗi (nước thưởng: ' + springs + ', đá: ' + stones + ')');
+}
+
+
+group('14. Cân bằng đã chốt (bảng giá 19/12, Đen +8 điểm)');
+{
+  eq([SU.budgetFor(0), SU.budgetFor(1)], [100, 108], 'Ngân sách: Đỏ 100, Đen 108 (bù đi sau)');
+  let it = SU.defaultItems(1); it[E.idx(1, 4)] = 'A';
+  ok(SU.remaining(it, 1) === 104 && SU.remaining(SU.defaultItems(0), 0) === 100, 'Điểm còn lại tính theo ngân sách từng phe');
+  ok(SU.validate(1, SU.presetItems(1, 'cannons')).left >= 0, 'Mẫu của Đen không vượt 108');
+  let over = 0;
+  for (let i = 0; i < 200; i++) { const x = SU.randomSetup(1, SU.rng(i)); if (SU.cost(x) > 108 || !SU.validate(1, x).ok) over++; }
+  eq(over, 0, 'Ngẫu nhiên cho Đen: 200 đội hình hợp lệ, không quá 108');
+  const rs = []; for (let i = 0; i < 200; i++) rs.push(SU.cost(SU.randomSetup(1, SU.rng(i))));
+  ok(rs.some(c => c > 100), 'Đen thật sự tận dụng phần điểm bù');
+}
+
+console.log('\n==== ' + pass + ' đạt, ' + fail + ' lỗi ====');
+if (fail) { console.log('Lỗi: ' + failures.join(' | ')); process.exit(1); }

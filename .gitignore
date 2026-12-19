@@ -1,0 +1,5 @@
+sim/
+dist/
+.claude/
+node_modules/
+.env
