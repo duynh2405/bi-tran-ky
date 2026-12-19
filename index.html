@@ -529,6 +529,13 @@ button.skill{background:linear-gradient(180deg,#342c18,#141109) padding-box,line
 .loot .tot .coin{width:28px;height:28px;font-size:15px}
 .loot small{display:block;margin-top:5px;font-size:11.5px;color:var(--mut)}
 @media (max-width:420px){.lrow{gap:6px;flex-wrap:nowrap}.lrow button{padding:5px 11px 5px 5px;font-size:12.5px;gap:5px;white-space:nowrap}.lrow button .ico{width:20px;height:20px}.lrow .coin.sm{width:22px;height:22px}}
+/* tiêu đề: không cắt đuôi chữ (vùng tô vàng rộng hơn chữ), ánh kim nhiều tầng, chỉ vàng bên dưới */
+.lbox h1{padding:.06em .22em .2em;margin:-.06em -.22em -.12em;line-height:1.12;overflow:visible;
+  background:linear-gradient(180deg,#fffbe6 0%,#f6e0a0 30%,#d9ad52 52%,#9a6d22 66%,#e9c877 84%,#fff1c0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-stroke:.6px rgba(70,44,10,.45);filter:drop-shadow(0 1px 0 rgba(255,240,200,.25)) drop-shadow(0 2px 0 #2a1a06) drop-shadow(0 10px 22px rgba(0,0,0,.65))}
+.lbox h1+.tag{position:relative;padding-top:12px}
+.lbox h1+.tag::before{content:'';position:absolute;top:0;left:50%;width:min(62%,240px);height:7px;transform:translateX(-50%);
+  background:radial-gradient(circle,#f6e3a6 0 2.2px,transparent 2.6px) center/7px 7px no-repeat,linear-gradient(90deg,transparent,rgba(216,182,101,.8) 30%,rgba(216,182,101,.8) 70%,transparent) center/100% 1px no-repeat}
 /* chỉ cầm dọc trên điện thoại */
 #rotate{display:none}
 @media (orientation:landscape) and (max-height:520px) and (pointer:coarse){
