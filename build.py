@@ -30,3 +30,8 @@ import shutil
 shutil.copy(root / 'privacy.html', root / 'www' / 'privacy.html')
 shutil.copy(root / 'privacy.html', root / 'dist' / 'privacy.html')
 print('OK privacy.html')
+# nhạc: để tệp rời (không nhúng base64 cho nhẹ trang)
+for dst in ['www', 'dist']:
+    (root / dst / 'audio').mkdir(exist_ok=True)
+    for f in (root / 'audio').glob('*.mp3'): shutil.copy(f, root / dst / 'audio' / f.name)
+print('OK audio/')

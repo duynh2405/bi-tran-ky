@@ -708,7 +708,7 @@ button.skill{background:linear-gradient(180deg,#342c18,#141109) padding-box,line
 <div class="modal" id="settings"><div class="box">
   <h2>Cài đặt</h2>
   <label class="orow"><span>Âm thanh hiệu ứng</span><input type="checkbox" class="sw" id="oSfx"></label>
-  <label class="orow"><span>Nhạc nền<small>Đàn tranh ngũ cung, tạo bằng mã</small></span><input type="checkbox" class="sw" id="oMusic"></label>
+  <label class="orow"><span>Nhạc nền<small>“Kỳ Đạo” — đàn tranh, sáo trúc</small></span><input type="checkbox" class="sw" id="oMusic"></label>
   <label class="orow"><span>Rung phản hồi</span><input type="checkbox" class="sw" id="oHap"></label>
   <label class="orow"><span>Bàn cờ 3D<small>Tắt nếu máy nóng hoặc giật</small></span><input type="checkbox" class="sw" id="o3d"></label>
   <label class="orow"><span>Giảm chuyển động<small>Bỏ rung màn hình, hiệu ứng nhẹ hơn</small></span><input type="checkbox" class="sw" id="oCalm"></label>
@@ -736,13 +736,13 @@ button.skill{background:linear-gradient(180deg,#342c18,#141109) padding-box,line
     <dd>Ý tưởng, luật chơi, thiết kế, chỉ đạo nghệ thuật</dd>
     <dt>Lập trình</dt><dd>Tác giả cùng Claude (Anthropic)</dd>
     <dt>Minh họa Tướng và biểu tượng</dt><dd>Tác giả chỉ đạo, vẽ bằng công cụ ảnh OpenAI</dd>
-    <dt>Âm nhạc và âm thanh</dt><dd>Đàn tranh ngũ cung, tổng hợp bằng mã</dd>
+    <dt>Nhạc nền</dt><dd>“Kỳ Đạo” — tác giả tạo bằng Suno</dd><dt>Âm thanh</dt><dd>Tổng hợp bằng mã</dd>
     <dt>Phông chữ</dt><dd>LXGW WenKai TC · Be Vietnam Pro<small>SIL Open Font License 1.1</small></dd>
     <dt>Thư viện</dt><dd>three.js · Capacitor<small>Giấy phép MIT</small></dd>
     <dt>Dựa trên</dt><dd>Cờ Tướng, trò chơi dân gian ngàn năm</dd>
   </dl>
   <p class="cthanks">Cảm ơn bạn đã chơi.</p>
-  <p class="ccopy">© <span class="yr"></span> Nguyễn Hải Duy. Bảo lưu mọi quyền.<br>Phát hành dưới nhãn LUMA Lab.</p>
+  <p class="ccopy">© <span class="yr"></span> Nguyễn Hải Duy. Bảo lưu mọi quyền.</p>
   <div class="btns"><button class="pri" id="credClose" style="flex:1">Đóng</button></div>
 </div></div>
 
@@ -1449,7 +1449,7 @@ $('overView').onclick=()=>$('over').classList.remove('on');
 $('overHome').onclick=()=>{ $('over').classList.remove('on'); toLanding(); };
 $('resumeB').onclick=()=>{ ac(); resumeGame(); };
 $('tipOk').onclick=tipDone; $('tipOff').onclick=()=>{ P.tips=false; savePrefs(); tipReset(); toast('Đã tắt mẹo (bật lại trong Cài đặt)'); };
-document.addEventListener('visibilitychange',()=>{ if(!actx) return; if(document.hidden) actx.suspend(); else actx.resume(); });
+document.addEventListener('visibilitychange',()=>{ if(bgm&&mus&&mus.el){ if(document.hidden) bgm.pause(); else bgm.play().catch(()=>{}); } if(!actx) return; if(document.hidden) actx.suspend(); else actx.resume(); });
 // ván đang đánh mà bấm Menu: vẫn lưu, vào lại bấm "Tiếp tục"
 function confirmResign(){ if(G.mode!=='ai') return true; if(confirmResign.t&&Date.now()-confirmResign.t<2500) return true; confirmResign.t=Date.now(); toast('Bấm Đầu hàng lần nữa để xác nhận'); return false; }
 
@@ -1551,9 +1551,21 @@ function showTip(){ const k=tipQ[0]; if(!k) return $('tip').classList.remove('on
 function tipDone(){ const k=tipQ.shift(), seen=tipSeen(); seen[k]=1; try{ localStorage.setItem('btkTut',JSON.stringify(seen)); }catch(e){} $('tip').classList.remove('on'); setTimeout(showTip,280); }
 function tipReset(){ tipQ=[]; $('tip').classList.remove('on'); }
 
-// ---------- nhạc nền: đàn tranh ngũ cung (Karplus-Strong), tạo bằng mã ----------
-let mus=null;
+// ---------- nhạc nền: "Kỳ Đạo" (Suno, tác giả tạo) — dự phòng: đàn tranh tạo bằng mã ----------
+let mus=null, bgm=null, bgmBad=false; const BGM_VOL=.5;
+function fadeVol(el,to,ms,done){ const from=el.volume, t0=performance.now(); clearInterval(el._f);
+  el._f=setInterval(()=>{ const k=Math.min(1,(performance.now()-t0)/ms); el.volume=Math.max(0,Math.min(1,from+(to-from)*k)); if(k>=1){ clearInterval(el._f); done&&done(); } },40); }
 function musicStart(){
+  if(mus||!P.music) return;
+  if(!bgmBad){
+    if(!bgm){ bgm=new Audio('audio/ky-dao.mp3'); bgm.loop=true; bgm.preload='auto'; bgm.addEventListener('error',()=>{ bgmBad=true; if(mus&&mus.el){ mus=null; musicStart(); } }); }
+    bgm.volume=0; const pr=bgm.play(); mus={el:bgm,stop(){ fadeVol(bgm,0,600,()=>bgm.pause()); }};
+    if(pr&&pr.catch) pr.catch(()=>{ mus=null; });   // chưa có thao tác người dùng: ac() gọi lại sau
+    fadeVol(bgm,BGM_VOL,2500); return;
+  }
+  musicSynth();
+}
+function musicSynth(){
   if(mus||!P.music||!actx) return; const a=actx, sr=a.sampleRate;
   const F=[146.83,174.61,196,220,261.63,293.66,349.23,392,440,523.25,587.33];
   const bufs=F.map(f=>{ const len=sr*2.8|0, N=Math.max(2,Math.round(sr/f)), b=a.createBuffer(1,len,sr), d=b.getChannelData(0), ring=new Float32Array(N);
@@ -1705,7 +1717,7 @@ holdable($('boardWrap'),e=>{ const i=boardCellAt(e.clientX,e.clientY); if(i>=0) 
 [0,1].forEach(s=>{ const el=$('ps'+s); el.style.cursor='pointer'; el.onclick=()=>{ const g=G.st&&G.st.gen&&SU.general(G.st.gen[s]); if(g) showInfo(genInfo(g),el); }; });
 holdable($('skillB'),()=>{ const me=G.mode==='ai'?0:G.st.turn, g=G.st&&G.st.gen&&SU.general(G.st.gen[me]); if(g) showInfo(genInfo(g),$('skillB')); });
 let scT; addEventListener('resize',()=>{ clearTimeout(scT); scT=setTimeout(()=>{ if(!$('landing').hidden) paintScape(); },200); });
-window.__btk={G,onCell,newMatch,beginPlay,undo,E,SU,AI,set3D,get V3(){return V3;},fxCheck,fxSkill,finish,resumeGame,toLanding};
+window.__btk={G,onCell,newMatch,beginPlay,undo,E,SU,AI,set3D,get V3(){return V3;},get bgm(){return bgm;},fxCheck,fxSkill,finish,resumeGame,toLanding};
 })();
 </script>
 </body>

@@ -12,7 +12,8 @@
 - Ảnh Store của Codex (icon, bìa, splash) vẽ theo phong cách cũ, chưa dùng. Đã gửi phiếu YC-01b để vẽ lại.
 - **Shop trang trí đã chạy** (Sếp duyệt 19/12): ví Ngân Lượng, 4 ô phối đồ (mặt bàn, bộ quân, nền, hiệu ứng ăn quân), 21 món, quà đăng nhập, thưởng cuối ván (mỗi ván 1 lần, kể cả khi bấm Đi lại). Dữ liệu ở `themes.js`, logic ví ở `wallet.js` (có test), giao diện trong `index.html` (`applyTheme`, `renderShop`). Ví lưu `btkWallet` có kiểm tổng. Chưa làm: nhiệm vụ ngày, rương, shop xoay vòng (xem `docs/SHOP-TRANG-TRI.md`).
 - Đã kiểm: selftest 174/174 (thêm 11 test ví); chụp 360px (màn chính, ghi công, bày binh, đánh, tung chiêu, thẻ Tướng) và PC 3D. Chưa kiểm trên điện thoại thật, chưa build APK.
-- Tiếp theo: tạo nhạc nền bằng Suno (Sếp có Pro, đăng nhập ở Chrome; chỉ dùng 1 lượt tải). Làm lại tiếng hiệu ứng tinh tế bằng công cụ AI âm thanh có trong máy (xem thư mục Wishbrawl). Rồi nhiệm vụ ngày + rương. Gắn ảnh YC-01b khi Codex giao. Soát tiếp màn kết quả, Cách chơi, mẹo theo phong cách mới.
+- Nhạc nền đã thay bằng bài Suno "Kỳ Đạo" (bản 3:05, `audio/ky-dao.mp3`, xem `nguon/suno-nhac-20261219/GIAO.md`). Nhạc đàn tranh tạo bằng mã giữ làm dự phòng khi tệp lỗi. Thư mục tải về của Chrome trên máy Sếp là `D:\DOWNLOADS`.
+- Tiếp theo: Làm lại tiếng hiệu ứng tinh tế bằng công cụ AI âm thanh có trong máy (xem thư mục Wishbrawl). Rồi nhiệm vụ ngày + rương. Gắn ảnh YC-01b khi Codex giao. Soát tiếp màn kết quả, Cách chơi, mẹo theo phong cách mới.
 - Lệnh: `node selftest.js`, `npm run build`, `npm run android:sync`. Thêm `?debug` vào URL để hiện FPS 3D.
 
 ## Quyết định còn hiệu lực
