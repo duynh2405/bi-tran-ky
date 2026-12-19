@@ -675,6 +675,50 @@ button.skill{background:linear-gradient(180deg,#342c18,#141109) padding-box,line
 .practice-board .guide-piece{position:relative}.practice-board button.guide-target{border:1px solid #ffdb7c;box-shadow:0 0 7px #e5b95f7f;background:#56432c}
 .practice-board button.guide-selected{outline:2px solid #56cca2;outline-offset:-2px}
 #practiceSkill{margin:7px auto 0;display:block;min-height:40px}#practiceSkill[hidden]{display:none}
+
+/* ===== Menu chính mới (0.13) ===== */
+#landing{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;padding:max(10px,env(safe-area-inset-top)) 14px max(10px,env(safe-area-inset-bottom));place-items:unset}
+#landing .ltop{position:relative;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:8px}
+#landing .lver{position:static;font-size:10.5px;letter-spacing:.08em;color:rgba(236,235,230,.45)}
+#landing .purse,#landing .ltab-quest{position:relative;top:auto;right:auto;left:auto}
+.ltab-quest{display:flex;align-items:center;gap:7px;min-height:40px;padding:5px 14px 5px 6px;border-radius:999px;font-size:13.5px}
+.ltab-quest svg,.ldock svg,.lm-ico svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ltab-quest svg{width:28px;height:28px;padding:5px;border-radius:50%;color:#f6e3a6;background:radial-gradient(circle,#3a2a1d,#140e0a);box-shadow:0 0 0 1.5px #d8b665}
+.ltab-quest .dot{position:absolute;top:4px;left:28px;width:9px;height:9px;border-radius:50%;background:#e0644f;box-shadow:0 0 0 2px #120d0a}
+#landing .lbox{position:relative;z-index:2;margin:auto 0;max-width:430px;align-self:center;width:100%}
+#landing .emblem{height:min(30vw,138px);width:min(62vw,270px)}
+#landing .lbox h1{font-size:clamp(40px,12vw,72px);margin-top:2px}
+#landing .lbox .tag{margin:2px 0 18px;font-size:12.5px}
+.lplay{display:grid;gap:8px;margin-bottom:12px}
+.lplay .big{margin:0!important}
+.lplay .lvrow{margin:0}
+.lmodes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lmode{position:relative;display:grid;justify-items:start;align-content:end;gap:1px;min-height:112px;padding:12px;border-radius:16px;text-align:left;overflow:hidden;
+  border:1px solid #d8b66566;background:linear-gradient(160deg,#241c15,#120e0b)}
+.lmode::before{content:"";position:absolute;inset:0;background:var(--art,none) center/cover;opacity:.55;z-index:0}
+.lmode::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 20%,#0d0a08e6 85%);z-index:0}
+.lmode>*{position:relative;z-index:1}
+.lmode b{font-size:17px;color:#fbf0d2}
+.lmode small{font-size:12px;color:#d9ceb6;font-weight:600}
+.lm-ico{position:absolute!important;top:10px;left:10px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;color:#f6e3a6;background:#0d0a08b3;box-shadow:0 0 0 1.5px #d8b66599}
+.lm-ico svg{width:19px;height:19px}
+.lmode.duel{--art:radial-gradient(circle at 70% 25%,#9e1b1455,transparent 60%)}
+#landing .rec{margin-top:10px;font-size:11.5px;min-height:14px}
+#landing .lbox .sign{margin:6px auto 0}
+.ldock{position:relative;z-index:3;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-items:center;max-width:430px;width:100%;align-self:center;
+  padding:6px;border:1px solid #d8b66540;border-radius:18px;background:#0e0b09d9;backdrop-filter:blur(6px)}
+.ldock>button:not(.sign){all:unset;cursor:pointer;display:grid;justify-items:center;gap:3px;padding:6px 2px;border-radius:12px;color:#d9ceb6;font-size:11.5px;font-weight:600}
+.ldock>button:not(.sign):active{background:#ffffff10}
+.ldock>button:not(.sign):focus-visible{outline:2px solid #e9c46a}
+.ldock svg{width:24px;height:24px;color:#f6e3a6}
+.ldock .sign{margin:0;padding:4px 8px 4px 4px;font-size:11px;gap:6px}
+.ldock .sign .aseal{width:26px;height:26px;font-size:13px}
+.fsheet{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;background:#000a}
+.fcard{width:min(100%,480px);display:grid;gap:10px;padding:18px 16px calc(16px + env(safe-area-inset-bottom));border-top:1px solid #d8b66599;border-radius:20px 20px 0 0;background:linear-gradient(#1d1712,#110d0a)}
+.fcard h3{margin:0 0 2px;font-size:21px;color:#fbf0d2}
+.fopt{display:grid;gap:2px;text-align:left;padding:13px 14px;border-radius:14px;min-height:64px}
+.fopt b{font-size:16px;color:#fbf0d2}.fopt small{font-size:12.5px;color:#ad9f86;font-weight:400}
+@media (max-height:700px){#landing .emblem{display:none}#landing .lbox .tag{margin-bottom:12px}.lmode{min-height:92px}}
 </style>
 </head>
 <body>
@@ -685,25 +729,39 @@ button.skill{background:linear-gradient(180deg,#342c18,#141109) padding-box,line
   <div class="sun"></div>
   <svg class="scape" id="scape" preserveAspectRatio="xMidYMax slice" viewBox="0 0 400 700" aria-hidden="true"></svg>
   <div class="mist"></div>
-  <div class="lver" id="lver"></div>
-  <button class="lquests" id="rewardsL">Nhiệm vụ <i class="dot" id="rewardsDot" hidden></i></button>
-  <button class="purse" id="purseL" aria-label="Ngân Lượng, mở cửa hàng"><i class="coin art" aria-hidden="true"></i><b id="coinsL">0</b></button>
+  <div class="ltop">
+    <button class="ltab-quest" id="rewardsL" aria-label="Nhiệm vụ ngày"><svg viewBox="0 0 24 24"><path d="M6 3h10a2 2 0 0 1 2 2v14l-3-2-3 2-3-2-3 2V5a2 2 0 0 1 2-2z"/><path d="M9 8h6M9 12h4"/></svg><span>Nhiệm vụ</span><i class="dot" id="rewardsDot" hidden></i></button>
+    <div class="lver" id="lver"></div>
+    <button class="purse" id="purseL" aria-label="Ngân Lượng, mở cửa hàng"><i class="coin art" aria-hidden="true"></i><b id="coinsL">0</b></button>
+  </div>
   <div class="lbox">
     <div class="emblem" aria-hidden="true"><span class="halo"></span><i class="bp r">帥</i><i class="bp b">將</i></div>
     <h1>Bí Trận Kỳ</h1>
     <p class="tag">Cờ Tướng · Bày binh mù · Địa hình chiến thuật</p>
-    <button class="gold big" id="resumeB" hidden><span class="gh" aria-hidden="true">↻</span>Tiếp tục ván dở</button>
-    <button class="gold big" id="goAI"><span class="gh" aria-hidden="true">▶</span>Chơi với máy</button>
-    <div class="lvrow">Độ khó <div class="seg"><button id="lvEasy">Dễ</button><button id="lvMed" class="on">Vừa</button></div></div>
-    <button class="big" id="goLocal"><span class="gh" aria-hidden="true">◈</span>2 người cùng máy</button>
-    <button class="big" id="goCampaign"><span class="gh" aria-hidden="true">✦</span>Viễn Chinh</button>
-    <div class="lrow">
-      <button id="shopL"><i class="coin art sm" aria-hidden="true"></i>Cửa hàng</button>
-      <button id="helpL"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.6M12 17.2v.1"/></svg>Tập chơi</button>
-      <button id="setL"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Cài đặt</button>
+    <div class="lplay">
+      <button class="gold big" id="resumeB" hidden><span class="gh" aria-hidden="true">↻</span>Tiếp tục ván dở</button>
+      <button class="gold big" id="goAI"><span class="gh" aria-hidden="true">▶</span>Chơi với máy</button>
+      <div class="lvrow">Độ khó <div class="seg"><button id="lvEasy">Dễ</button><button id="lvMed" class="on">Vừa</button></div></div>
+    </div>
+    <div class="lmodes">
+      <button class="lmode campaign" id="goCampaign"><span class="lm-ico"><svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span><b>Viễn Chinh</b><small id="vcProg">15 ải dàn sẵn</small></button>
+      <button class="lmode duel" id="goFriend"><span class="lm-ico"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2.5 19c.6-3 2.8-5 5.5-5s4.9 2 5.5 5M10.5 19c.6-3 2.8-5 5.5-5s4.9 2 5.5 5"/></svg></span><b>Đấu với bạn</b><small>Cùng máy · Online</small></button>
     </div>
     <div class="rec" id="rec"></div>
     <button class="sign" id="creditsL"><span class="aseal">D</span><span>from <b class="handle">duy.luma</b><small>Ghi công</small></span></button>
+  </div>
+  <nav class="ldock" aria-label="Mục khác">
+    <button id="shopL"><svg viewBox="0 0 24 24"><path d="M4 9h16l-1.2 10.2A2 2 0 0 1 16.8 21H7.2a2 2 0 0 1-2-1.8z"/><path d="M8.5 9V7a3.5 3.5 0 0 1 7 0v2"/></svg><span>Cửa hàng</span></button>
+    <button id="helpL"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4z"/><path d="M7 9v5c0 1.7 2.2 3 5 3s5-1.3 5-3V9"/><path d="M21 7v6"/></svg><span>Tập chơi</span></button>
+    <button id="setL"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg><span>Cài đặt</span></button>
+  </nav>
+  <div class="fsheet" id="friendSheet" hidden>
+    <div class="fcard">
+      <h3>Đấu với bạn</h3>
+      <button class="fopt" id="goLocal"><b>Cùng một máy</b><small>Hai người chuyền tay nhau, có màn che khi bày binh.</small></button>
+      <button class="fopt" id="goOnline"><b>Hai điện thoại</b><small>Một người tạo phòng, người kia nhập mã.</small></button>
+      <button id="friendX">Đóng</button>
+    </div>
   </div>
 </div>
 
@@ -1731,7 +1789,11 @@ function finishCampaign(r){
 }
 
 $('goAI').onclick=()=>{ ac(); newMatch('ai'); };
-$('goLocal').onclick=()=>{ ac(); newMatch('local'); };
+$('goLocal').onclick=()=>{ ac(); $('friendSheet').hidden=true; newMatch('local'); };
+$('goFriend').onclick=()=>{ ac(); $('friendSheet').hidden=false; };
+$('friendX').onclick=()=>$('friendSheet').hidden=true;
+$('friendSheet').onclick=e=>{ if(e.target===$('friendSheet')) $('friendSheet').hidden=true; };
+$('goOnline').onclick=()=>{ ac(); $('friendSheet').hidden=true; if(typeof openOnline==='function') openOnline(); else toast('Chơi online sắp có.'); };
 $('goCampaign').onclick=()=>{ ac(); openCampaign(); };
 $('campaignClose').onclick=()=>$('campaign').close();
 $('lvEasy').onclick=()=>{ G.level=casualLevel='easy'; $('lvEasy').className='on'; $('lvMed').className=''; };
@@ -1782,7 +1844,10 @@ function paintScape(){
   [[.11,560],[.175,572],[.825,566],[.88,580]].map(([f,y])=>[f*W,y]).forEach(([x,y],i)=>{ const s=.8+((i*37)%5)/10; h+=`<g transform="translate(${x} ${y}) scale(${s})" fill="${BG.tree}"><rect x="-1.5" y="-4" width="3" height="16"/><path d="M0 -40 L-12 -18 L-5 -18 L-15 -2 L15 -2 L5 -18 L12 -18 Z"/></g>`; });
   $('scape').innerHTML=h;
 }
-function refreshLanding(){ $('rec').textContent=recText(); $('resumeB').hidden=!loadSave(); $('goAI').classList.toggle('gold',$('resumeB').hidden); }
+function refreshLanding(){ $('rec').textContent=recText();
+  { const st=vcStars(), tot=AD.STAGES.reduce((a,x)=>a+(st[x.id]||0),0), nx=AD.STAGES.find(x=>!st[x.id]&&AD.stageUnlocked(st,x.id));
+    $('vcProg').textContent=nx?'★ '+tot+'/45 · '+nx.name:'★ '+tot+'/45 · Đã vượt hết';
+    $('goCampaign').style.setProperty('--art',`url('${TH.get('bg',AD.CHAPTERS[nx?nx.ch:2].art).art}')`); } $('resumeB').hidden=!loadSave(); $('goAI').classList.toggle('gold',$('resumeB').hidden); }
 
 // ---------- lưu / tiếp tục ván dở ----------
 const saveKey=chapter=>chapter?'btkCampaignSave:'+chapter:'btkSave';
