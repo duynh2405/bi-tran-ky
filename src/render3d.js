@@ -4,6 +4,7 @@
  * Tọa độ: 1 ô = 1 đơn vị. Cột c → x = c-4. Hàng r → z = r-4.5 (Đỏ ở hàng 9, gần camera).
  */
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 const HAN = { K: ['帥', '將'], A: ['仕', '士'], E: ['相', '象'], R: ['俥', '車'], C: ['炮', '砲'], H: ['傌', '馬'], P: ['兵', '卒'] };
 const FONT = '"BTK Han", KaiTi, STKaiti, serif';
@@ -52,11 +53,34 @@ function faceTexture(ch, maxAniso) {
   rg.addColorStop(0, '#fdf6e1'); rg.addColorStop(0.65, '#ecd8a8'); rg.addColorStop(1, '#c9a96d');
   g.fillStyle = rg; g.fillRect(0, 0, S, S);
   g.strokeStyle = col; g.lineWidth = 7; g.beginPath(); g.arc(S / 2, S / 2, S * 0.4, 0, Math.PI * 2); g.stroke();
-  g.fillStyle = col; g.font = `700 ${S * 0.52}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText(HAN[ch.toUpperCase()][side], S / 2, S / 2 + S * 0.02);
+  g.font = `700 ${S * 0.52}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const t = HAN[ch.toUpperCase()][side], ty = S / 2 + S * 0.02;
+  g.fillStyle = 'rgba(255,250,235,.85)'; g.fillText(t, S / 2 + 2.5, ty + 2.5);   // mép sáng (rãnh khắc hứng sáng)
+  g.fillStyle = 'rgba(60,35,10,.55)'; g.fillText(t, S / 2 - 1.5, ty - 1.5);      // bóng trong rãnh
+  g.fillStyle = col; g.fillText(t, S / 2, ty);
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = maxAniso;
   return tex;
+}
+
+function woodTexture(w, h, base, dark, lines, aniso) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const g = cv.getContext('2d'); g.fillStyle = base; g.fillRect(0, 0, w, h);
+  for (let k = 0; k < lines; k++) {
+    const y = Math.random() * h, a = 0.05 + Math.random() * 0.12, amp = 2 + Math.random() * 6, f = 0.004 + Math.random() * 0.01, ph = Math.random() * 6;
+    g.strokeStyle = dark.replace('A', a.toFixed(3)); g.lineWidth = 0.6 + Math.random() * 2.2; g.beginPath();
+    for (let x = 0; x <= w; x += 8) { const yy = y + Math.sin(x * f + ph) * amp; x ? g.lineTo(x, yy) : g.moveTo(x, yy); }
+    g.stroke();
+  }
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = aniso;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; return tex;
+}
+function puffTexture() {
+  const S = 128, cv = document.createElement('canvas'); cv.width = cv.height = S;
+  const g = cv.getContext('2d'), rg = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+  rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(0.45, 'rgba(240,246,242,.65)'); rg.addColorStop(1, 'rgba(230,240,235,0)');
+  g.fillStyle = rg; g.fillRect(0, 0, S, S);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; return tex;
 }
 
 export function create(container, opts) {
@@ -72,6 +96,7 @@ export function create(container, opts) {
   const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
   const scene = new THREE.Scene();
+  try { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.35; pm.dispose(); } catch (e) { /* máy yếu: bỏ qua */ }
   const camera = new THREE.PerspectiveCamera(20, 1, 0.1, 200); // góc hẹp: phối cảnh nhẹ, hàng xa không bé đi nhiều
   scene.add(new THREE.HemisphereLight(0xfff4dc, 0x3a2a14, 1.15));
   const sun = new THREE.DirectionalLight(0xfff0d0, 2.1);
@@ -83,8 +108,13 @@ export function create(container, opts) {
 
   // ---------- bàn ----------
   const BW = 9.1, BD = 10.1; // giấy sát lưới hơn để quân to hơn trên điện thoại
+  const tableTex = woodTexture(1024, 1024, '#2a1810', 'rgba(8,3,1,A)', 260, aniso); tableTex.repeat.set(2, 2);
+  const table = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ map: tableTex, roughness: 0.55, color: 0x9a7a66 }));
+  table.rotation.x = -Math.PI / 2; table.position.y = -0.52; table.receiveShadow = true; scene.add(table);
+  const frameTex = woodTexture(512, 512, '#7a4b26', 'rgba(40,18,4,A)', 140, aniso);
   const wood = new THREE.Mesh(new THREE.BoxGeometry(BW + 0.3, 0.5, BD + 0.3),
-    new THREE.MeshStandardMaterial({ color: 0x6b4423, roughness: 0.7 }));
+    new THREE.MeshStandardMaterial({ map: frameTex, roughness: 0.5, color: 0xd8b494 }));
+  wood.castShadow = true;
   wood.position.y = -0.27; wood.receiveShadow = true; scene.add(wood);
   const paper = new THREE.Mesh(new THREE.PlaneGeometry(BW, BD),
     new THREE.MeshStandardMaterial({ map: boardTexture(aniso), roughness: 0.92 }));
@@ -94,8 +124,9 @@ export function create(container, opts) {
   const sideGeo = new THREE.CylinderGeometry(PR, PR * 1.04, PH, 40, 1, true);
   const capGeo = new THREE.CircleGeometry(PR * 0.985, 40);
   const bevelGeo = new THREE.TorusGeometry(PR * 0.985, 0.022, 8, 40);
-  const sideMat = [new THREE.MeshStandardMaterial({ color: 0xc9a160, roughness: 0.55 }), new THREE.MeshStandardMaterial({ color: 0xb8925a, roughness: 0.55 })];
-  const rimMat = [new THREE.MeshStandardMaterial({ color: 0xa3261c, roughness: 0.5 }), new THREE.MeshStandardMaterial({ color: 0x223230, roughness: 0.5 })];
+  const pieceWood = woodTexture(256, 64, '#d6b07a', 'rgba(110,70,30,A)', 40, aniso); pieceWood.repeat.set(2, 1);
+  const sideMat = [new THREE.MeshStandardMaterial({ map: pieceWood, color: 0xf0d9b5, roughness: 0.48 }), new THREE.MeshStandardMaterial({ map: pieceWood, color: 0xdcc39c, roughness: 0.48 })];
+  const rimMat = [new THREE.MeshStandardMaterial({ color: 0xa3261c, roughness: 0.28 }), new THREE.MeshStandardMaterial({ color: 0x1f2e2c, roughness: 0.28 })];
   const faceMats = {};
   const faceMat = ch => faceMats[ch] || (faceMats[ch] = new THREE.MeshStandardMaterial({ map: faceTexture(ch, aniso), roughness: 0.6 }));
   const stoneGeo = new THREE.DodecahedronGeometry(0.4, 0);
@@ -134,6 +165,12 @@ export function create(container, opts) {
         const ring = new THREE.Mesh(new THREE.RingGeometry(0.2, 0.25, 40), new THREE.MeshBasicMaterial({ color: 0x9ff7ee, transparent: true, opacity: 0.8 }));
         ring.rotation.x = -Math.PI / 2; ring.position.set(p.x, 0.006, p.z); terrGroup.add(ring);
         anim.push(tm => { const k = (tm * 0.0006) % 1; ring.scale.setScalar(0.6 + k * 1.3); ring.material.opacity = 0.85 * (1 - k); });
+        const leafMat = new THREE.MeshStandardMaterial({ color: 0x4f9a5a, roughness: 0.6, side: THREE.DoubleSide });
+        [[0.26, -0.2, 0.15, 0.6], [-0.27, 0.18, 0.11, 2.4]].forEach(([dx, dz, r, rot]) => {
+          const leaf = new THREE.Mesh(new THREE.CircleGeometry(r, 20, 0.35, Math.PI * 2 - 0.35), leafMat);
+          leaf.rotation.x = -Math.PI / 2; leaf.rotation.z = rot; leaf.position.set(p.x + dx, 0.008, p.z + dz); terrGroup.add(leaf);
+          anim.push(tm => { leaf.rotation.z = rot + Math.sin(tm * 0.0009 + rot) * 0.12; });
+        });
         const n = (sp && sp[i]) || 0; // vạch đếm lượt
         for (let k = 0; k < 3; k++) {
           const a = new THREE.Mesh(new THREE.RingGeometry(0.47, 0.53, 24, 1, Math.PI / 2 + k * 2.094 + 0.15, 1.8),
@@ -186,8 +223,17 @@ export function create(container, opts) {
   }
 
   // ---------- sương mù bày binh ----------
-  const fog = new THREE.Mesh(new THREE.BoxGeometry(BW + 0.2, 1.4, BD / 2 + 0.1), new THREE.MeshStandardMaterial({ color: 0xdfe8e2, transparent: true, opacity: 0.9, roughness: 1 }));
-  fog.visible = false; scene.add(fog);
+  const fog = new THREE.Group(); fog.visible = false; scene.add(fog);
+  const puffMat = new THREE.SpriteMaterial({ map: puffTexture(), transparent: true, depthWrite: false, opacity: 0.9, color: 0xf2f6f3 });
+  const puffs = [];
+  for (let k = 0; k < 64; k++) {
+    const sp = new THREE.Sprite(puffMat); const sz = 2.2 + Math.random() * 2.8;
+    sp.scale.set(sz, sz * 0.75, 1); sp.userData = { x: (Math.random() - 0.5) * (BW + 1), z: (Math.random() - 0.5) * (BD / 2), y: 0.3 + Math.random() * 1.3, ph: Math.random() * 6, sp: 0.2 + Math.random() * 0.4 };
+    fog.add(sp); puffs.push(sp);
+  }
+  const base = new THREE.Mesh(new THREE.PlaneGeometry(BW + 3, BD / 2 + 2.5), new THREE.MeshBasicMaterial({ map: puffMat.map, color: 0xe4ece7, transparent: true, opacity: 0.7, depthWrite: false }));
+  base.rotation.x = -Math.PI / 2; base.position.y = 0.3; fog.add(base);
+  anim.fog = tm => puffs.forEach(p => { const u = p.userData; p.position.set(u.x + Math.sin(tm * 0.0003 * u.sp + u.ph) * 0.5, u.y, u.z + Math.cos(tm * 0.00025 * u.sp + u.ph) * 0.25); });
   let fogSide = null, fogT = 0;
 
   // ---------- quân & hoạt cảnh ----------
@@ -235,7 +281,7 @@ export function create(container, opts) {
       if (seen.has(id)) return;
       pieces.delete(id);
       const g = p.g, start = g.position.clone(), dir = new THREE.Vector3((Math.random() - 0.5) * 2, 0, (Math.random() - 0.5) * 2);
-      burst(start, sideOf(p.ch) === 0 ? 0xc0392b : 0x243a36); shake = 1;
+      burst(start, sideOf(p.ch) === 0 ? 0xc0392b : 0x243a36); if (!(opts.calm && opts.calm())) shake = 1;
       if (opts.onImpact) opts.onImpact('capture');
       tween(520, k => {
         g.position.set(start.x + dir.x * k, start.y + Math.sin(Math.PI * k) * 1.4, start.z + dir.z * k);
@@ -278,7 +324,7 @@ export function create(container, opts) {
   function kick() { if (!raf) raf = requestAnimationFrame(loop); }
   function loop(tm) {
     raf = 0;
-    const idleAnim = anim.length > 0;
+    const idleAnim = anim.length > 0 || fog.visible;
     // tween
     for (let k = tweens.length - 1; k >= 0; k--) {
       const tw = tweens[k], t = Math.min(1, (tm - tw.t0) / tw.dur);
@@ -287,14 +333,14 @@ export function create(container, opts) {
     // sương
     if (fogSide !== null || fogT > 0) {
       fogT = fogSide !== null ? 1 : Math.max(0, fogT - 0.03);
-      fog.visible = fogT > 0; fog.material.opacity = 0.9 * fogT; fog.position.y = 0.7 + (1 - fogT) * 2;
+      fog.visible = fogT > 0; puffMat.opacity = 0.9 * fogT; base.material.opacity = 0.7 * fogT; fog.position.y = (1 - fogT) * 2.5;
     }
     // rung
     if (shake > 0) { camera.position.x = (Math.random() - 0.5) * 0.06 * shake; shake = Math.max(0, shake - 0.08); if (!shake) camera.position.x = 0; }
     const busy = tweens.length > 0 || shake > 0 || (fogSide === null && fogT > 0);
     // cảnh tĩnh có suối/cổng: 30 hình/giây; đang hoạt cảnh: tối đa
     if (busy || dirty || (idleAnim && tm - lastFrame > 33)) {
-      anim.forEach(f => f(tm));
+      anim.forEach(f => f(tm)); if (fog.visible) anim.fog(tm);
       renderer.render(scene, camera); dirty = false; lastFrame = tm; frames++;
     }
     if (tm - fpsT > 1000) { fps = Math.round(frames * 1000 / (tm - fpsT)); frames = 0; fpsT = tm; if (opts.onFps) opts.onFps(fps, busy); }

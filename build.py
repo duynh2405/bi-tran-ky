@@ -21,3 +21,7 @@ print('OK dist/bi-tran-ky.html', len(html) // 1024, 'KB')
 (root / 'www').mkdir(exist_ok=True)
 (root / 'www' / 'index.html').write_text(html, encoding='utf8')
 print('OK www/index.html (Capacitor)')
+import shutil
+shutil.copy(root / 'privacy.html', root / 'www' / 'privacy.html')
+shutil.copy(root / 'privacy.html', root / 'dist' / 'privacy.html')
+print('OK privacy.html')
