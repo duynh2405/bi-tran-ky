@@ -13,17 +13,17 @@
   // ---------- Tướng: nội tại (đổi giá/ngân sách) + chiêu 1 lần (luật chiêu ở engine.js) ----------
   // price: giá riêng khi chọn Tướng này. budget: cộng thêm ngân sách. Chỉnh cân bằng tại đây.
   var GENERALS = [
-    { id: 'muusi', name: 'Mưu Sĩ', han: '謀', passive: '+8 điểm ngân sách', skill: 'Hoán Vị',
+    { id: 'muusi', name: 'Mưu Sĩ', han: '謀', passive: '+8 quân lương', skill: 'Hoán Vị',
       skillText: 'Đổi chỗ 2 quân nhà khác loại (Xe, Pháo, Mã).', budget: 8 },
-    { id: 'manh', name: 'Mãnh Tướng', han: '猛', passive: 'Xe chỉ 28 điểm', skill: 'Xung Phong',
+    { id: 'manh', name: 'Mãnh Tướng', han: '猛', passive: 'Xe chỉ 28 quân lương', skill: 'Xung Phong',
       skillText: 'Đi 1 nước không ăn quân, rồi đi thêm 1 nước nữa (không ăn Tướng).', price: { R: 28 } },
     { id: 'diasu', name: 'Địa Sư', han: '地', passive: 'Linh Tuyền chỉ cần giữ 2 lượt', skill: 'Dời Núi',
       skillText: 'Đặt 1 Khối Đá vào ô trống ở 4 hàng giữa.' },
-    { id: 'thanxa', name: 'Thần Xạ', han: '射', passive: 'Pháo chỉ 13 điểm', skill: 'Xuyên Sơn',
+    { id: 'thanxa', name: 'Thần Xạ', han: '射', passive: 'Pháo chỉ 13 quân lương', skill: 'Xuyên Sơn',
       skillText: '1 Pháo bắn qua 2 ngòi để ăn quân.', price: { C: 13 } },
-    { id: 'ky', name: 'Kỵ Tướng', han: '騎', passive: 'Mã chỉ 11 điểm', skill: 'Phi Mã',
+    { id: 'ky', name: 'Kỵ Tướng', han: '騎', passive: 'Mã chỉ 11 quân lương', skill: 'Phi Mã',
       skillText: '1 Mã đi một nước không bị cản chân.', price: { H: 11 } },
-    { id: 'thietbich', name: 'Thiết Bích', han: '盾', passive: 'Sĩ, Tượng chỉ 2 điểm', skill: 'Kim Thiền',
+    { id: 'thietbich', name: 'Thiết Bích', han: '盾', passive: 'Sĩ, Tượng chỉ 2 quân lương', skill: 'Kim Thiền',
       skillText: 'Tướng đổi chỗ với 1 Sĩ nhà để thoát hiểm.', price: { A: 2, E: 2 } }
   ];
   function general(id) { for (var i = 0; i < GENERALS.length; i++) if (GENERALS[i].id === id) return GENERALS[i]; return null; }
@@ -128,14 +128,14 @@
     if (!validCell(side, type, i)) return 'Không đặt được ' + NAME[type] + ' ở ô này';
     if (ignore === undefined || ignore === null || items[ignore] !== type) {
       if (counts(it)[type] >= LIMIT[type]) return 'Tối đa ' + LIMIT[type] + ' ' + NAME[type];
-      if (remaining(it, side, gen) < priceOf(type, gen)) return 'Không đủ điểm';
+      if (remaining(it, side, gen) < priceOf(type, gen)) return 'Không đủ quân lương';
     }
     return null;
   }
   function validate(side, items, gen) {
     var errs = [], n = counts(items), c;
     if (n.K !== 1) errs.push('Cần đúng 1 Tướng trong Cửu cung');
-    if (cost(items, gen) > budgetFor(side, gen)) errs.push('Vượt ngân sách ' + budgetFor(side, gen) + ' điểm');
+    if (cost(items, gen) > budgetFor(side, gen)) errs.push('Vượt ngân sách ' + budgetFor(side, gen) + ' quân lương');
     Object.keys(LIMIT).forEach(function (t) { if (n[t] > LIMIT[t]) errs.push('Quá số lượng ' + NAME[t]); });
     Object.keys(items).forEach(function (k) { if (!validCell(side, items[k], +k)) errs.push('Quân ' + NAME[items[k]] + ' đặt sai ô'); });
     if (n.A + n.E < 1) errs.push('Cần mua ít nhất 1 Sĩ hoặc 1 Tượng');

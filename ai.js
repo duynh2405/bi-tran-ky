@@ -46,13 +46,44 @@
   }
 
   function Timeout() {}
+  // Khó: hết độ sâu thì xét tiếp các nước ăn quân tới khi thế cờ yên, tránh "nhìn sót" khi đang đổi quân
+  function quiesce(st, alpha, beta, ai, ctx, qd) {
+    if (ctx.deadline && ((++ctx.nodes & 255) === 0) && Date.now() > ctx.deadline) throw new Timeout();
+    var stand = evaluate(st, ai), max = st.turn === ai;
+    if (qd === 0) return stand;
+    if (max) { if (stand >= beta) return stand; if (stand > alpha) alpha = stand; }
+    else { if (stand <= alpha) return stand; if (stand < beta) beta = stand; }
+    var ms = E.legalMoves(st, true).filter(function (m) { return E.isPiece(st.b[m.to]); });
+    if (!ms.length) return stand;
+    ms = orderMoves(st, ms);
+    var best = stand;
+    for (var i = 0; i < ms.length; i++) {
+      var ns = E.applyMove(st, ms[i]), v;
+      if (E.findKing(ns.b, 1 - st.turn) < 0) v = max ? WIN : -WIN;
+      else v = quiesce(ns, alpha, beta, ai, ctx, qd - 1);
+      if (max) { if (v > best) best = v; if (best > alpha) alpha = best; }
+      else { if (v < best) best = v; if (best < beta) beta = best; }
+      if (alpha >= beta) break;
+    }
+    return best;
+  }
   function search(st, depth, alpha, beta, ai, ctx) {
     if (ctx.deadline && ((++ctx.nodes & 255) === 0) && Date.now() > ctx.deadline) throw new Timeout();
     var ms = E.legalMoves(st, true); // nút sâu: bỏ chiêu cho nhanh (chiêu chỉ xét ở gốc)
     if (!ms.length && E.skillReady(st, st.turn)) ms = E.legalMoves(st);
     if (!ms.length) return st.turn === ai ? -WIN - depth : WIN + depth;
-    if (depth === 0) return evaluate(st, ai);
+    if (depth === 0) return ctx.qs ? quiesce(st, alpha, beta, ai, ctx, 6) : evaluate(st, ai);
     ms = orderMoves(st, ms);
+    // Khó: "nước sát thủ" — nước yên đã gây cắt tỉa ở cùng độ sâu được thử ngay sau các nước ăn quân
+    var kl = ctx.killers && ctx.killers[depth];
+    if (kl && kl.length) {
+      var caps = [], kil = [], rest = [];
+      for (var j = 0; j < ms.length; j++) {
+        var mk = ms[j].from * 100 + ms[j].to;
+        if (E.isPiece(st.b[ms[j].to])) caps.push(ms[j]); else if (kl.indexOf(mk) >= 0) kil.push(ms[j]); else rest.push(ms[j]);
+      }
+      ms = caps.concat(kil, rest);
+    }
     var max = st.turn === ai, best = max ? -Infinity : Infinity;
     for (var i = 0; i < ms.length; i++) {
       var ns = E.applyMove(st, ms[i]), v;
@@ -60,7 +91,13 @@
       else v = search(ns, depth - 1, alpha, beta, ai, ctx);
       if (max) { if (v > best) best = v; if (best > alpha) alpha = best; }
       else { if (v < best) best = v; if (best < beta) beta = best; }
-      if (alpha >= beta) break;
+      if (alpha >= beta) {
+        if (ctx.killers && !E.isPiece(st.b[ms[i].to])) {
+          var key = ms[i].from * 100 + ms[i].to, arr = ctx.killers[depth] || (ctx.killers[depth] = []);
+          if (arr[0] !== key) { arr.unshift(key); if (arr.length > 2) arr.pop(); }
+        }
+        break;
+      }
     }
     return best;
   }
@@ -83,7 +120,7 @@
     opts = opts || {};
     var ai = st.turn, ms = E.legalMoves(st);
     if (!ms.length) return null;
-    var maxDepth = opts.depth || 3, ctx = { nodes: 0, deadline: Date.now() + (opts.ms || 1500) };
+    var maxDepth = opts.depth || 3, ctx = { nodes: 0, deadline: Date.now() + (opts.ms || 1500), qs: !!opts.qs, killers: opts.qs ? {} : null };
     var best = ms[0], order = orderMoves(st, ms);
     for (var d = 1; d <= maxDepth; d++) {
       var iterBest = null, iterScore = -Infinity, alpha = -Infinity, scored = [];
@@ -97,16 +134,24 @@
           // nước đi thưởng: lượt vẫn của AI → search đã xử lý bằng st.turn
           scored.push({ m: order[i], v: v });
           if (v > iterScore) { iterScore = v; iterBest = order[i]; }
-          if (v - 4 > alpha) alpha = v - 4; // cửa sổ rộng 4 điểm để các nước gần bằng nhau có điểm chính xác
+          var win = opts.near == null ? 4 : opts.near + 0.5;
+          if (v - win > alpha) alpha = v - win; // cửa sổ: các nước gần bằng nhau có điểm chính xác để chọn ngẫu nhiên
         }
-      } catch (e) { if (e instanceof Timeout) break; throw e; }
+      } catch (e) {
+        // Khó: nước tốt nhất cũ luôn được xét trước, nên nước tốt nhất tìm được dở dang ở độ sâu mới vẫn dùng được
+        if (e instanceof Timeout) { if (ctx.qs && iterBest) best = iterBest; break; }
+        throw e;
+      }
       best = iterBest;
       // chọn ngẫu nhiên trong các nước gần bằng nhau (chỉ khi không có chiếu hết)
       if (iterScore < WIN - 100 && d === maxDepth) {
-        var near = scored.filter(function (x) { return x.v >= iterScore - 3; });
+        var near = scored.filter(function (x) { return x.v >= iterScore - (opts.near == null ? 3 : opts.near); });
         if (near.length > 1) best = near[(rand() * near.length) | 0].m;
       }
-      order = [best].concat(order.filter(function (m) { return m !== best; }));
+      if (ctx.qs) { // Khó: xếp gốc theo điểm của độ sâu vừa xong → cắt tỉa sớm hơn ở độ sâu kế
+        scored.sort(function (a, b) { return b.v - a.v; });
+        order = [best].concat(scored.map(function (x) { return x.m; }).filter(function (m) { return m !== best; }));
+      } else order = [best].concat(order.filter(function (m) { return m !== best; }));
       if (iterScore >= WIN - 100) break;
     }
     return best;
@@ -117,13 +162,16 @@
     // AI không được biết bẫy bí mật của đối thủ: tìm nước trên bản sao đã xóa bẫy đó
     var foe = 1 - st.turn;
     if (st.traps && st.traps[foe] >= 0) { st = E.clone(st); st.traps[foe] = -1; }
-    return level === 'easy' ? easyMove(st, rand) : mediumMove(st, rand, opts);
+    if (level === 'easy') return easyMove(st, rand);
+    // Khó: sâu 4 nước, nghĩ lâu hơn, gần như luôn chọn nước tốt nhất
+    if (level === 'hard') opts = Object.assign({ depth: 5, ms: 2800, near: 0.5, qs: true }, opts || {});
+    return mediumMove(st, rand, opts);
   }
 
   // AI bày binh: chọn mẫu hoặc ngẫu nhiên, không biết gì về đối thủ.
   function chooseSetup(side, level, rand, gen) {
     rand = rand || Math.random;
-    if (level !== 'easy' && rand() < 0.5) {
+    if (level !== 'easy' && rand() < (level === 'hard' ? 1 : 0.5)) {
       var p = SU.PRESETS[(rand() * SU.PRESETS.length) | 0], it = SU.presetItems(side, p.id);
       if (SU.validate(side, it, gen).ok) return it;
     }

@@ -8,7 +8,7 @@ Gọi chủ là **Sếp**, trả lời tiếng Việt dễ hiểu. Đọc phần
 - Tách rạch ròi: UI không chứa luật; muốn nối WebSocket thì thay `AI` bằng máy chủ gọi `engine.js`.
 
 ## Luật đã chốt (đừng đổi khi chưa hỏi Sếp)
-- Bàn 9x10, Đỏ dưới đi trước. Vùng xếp: Đỏ hàng 6-9, Đen hàng 0-3. Giá (đã cân bằng bằng AI 19/12, xem `BALANCE.md`): Xe 30 (≤2), Pháo 16 (≤4), Mã 13 (≤3), Tượng 4 (≤2), Sĩ 4 (≤2), Tốt 3 (≤5, chỉ hàng 3/6), Tướng 0. Ngân sách Đỏ 100, Đen 108 (bù đi sau). Bắt buộc ≥1 Sĩ hoặc Tượng.
+- Bàn 9x10, Đỏ dưới đi trước. Vùng xếp: Đỏ hàng 6-9, Đen hàng 0-3. Giá (đã cân bằng bằng AI 19/12, xem `BALANCE.md`): Xe 30 (≤2), Pháo 16 (≤4), Mã 13 (≤3), Tượng 4 (≤2), Sĩ 4 (≤2), Tốt 3 (≤5, chỉ hàng 3/6), Tướng 0. Ngân sách Đỏ 100, Đen 108 (bù đi sau). Đơn vị ngân sách bày binh gọi là **quân lương** (Sếp chốt 19/12, không dùng "điểm"; Ngân Lượng là tiền cửa hàng). Bắt buộc ≥1 Sĩ hoặc Tượng.
 - Ván thường có 2 cặp ô đối xứng, chọn 2 trong 4 loại công khai. Linh Tuyền cạn sau khi cho một nước thưởng (giữ yên 3 lượt và không ăn Tướng). Thành Lũy (hàng 3–6) bảo vệ quân đứng trên ô khỏi Xe và Pháo. Truyền Tống (hàng 2–3 và 6–7) cho Xe, Pháo, Mã và Tốt nhảy giữa cặp cổng, trừ cổng có quân nhà hoặc Tướng địch. Tốt chỉ nhảy để tiến. Bãi Lầy ở hai bờ sông buộc Xe, Pháo dừng ở ô lầy, kể cả đường bắn của Pháo. Pháo có đúng ngòi vẫn ăn được quân trên ô lầy. Viễn Chinh giữ bản đồ thiết kế cho từng ải.
 - Phục Địa (mọi ván): mỗi bên giấu 1 bẫy ở hàng sát sông phía địch (Đỏ hàng 4, Đen hàng 5, không trên ô địa hình). Quân địch ≠ Tướng giẫm vào bị giữ chân 2 lượt của nó, bẫy lộ rồi mất. AI không được biết bẫy của đối thủ.
 - Nước đầu tiên của ván không được ăn Tướng (bày binh mù có thể để Pháo ngắm Tướng từ đầu).

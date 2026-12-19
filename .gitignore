@@ -11,3 +11,6 @@ android/local.properties
 *.keystore
 *.jks
 android/keystore.properties
+
+# âm thanh gốc do AI tạo (nặng, tái tạo được bằng tools/am-thanh/sinh.py)
+nguon/am-thanh-*/goc/*.flac

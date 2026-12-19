@@ -2,5 +2,15 @@
   "appId": "com.lumalab.bitranky",
   "appName": "Bí Trận Kỳ",
   "webDir": "www",
-  "android": { "backgroundColor": "#101012" }
+  "android": {
+    "backgroundColor": "#101012",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover",
+      "style": "DARK"
+    }
+  }
 }

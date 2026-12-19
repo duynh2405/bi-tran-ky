@@ -344,6 +344,7 @@ group('13. M4 — AI');
   ok(legalAll, 'Dễ: luôn trả nước hợp lệ');
   // Thời gian
   st = SU.buildState(SU.presetItems(0, 'balanced'), SU.presetItems(1, 'beasts'), SU.generateMap(9));
+  { const mh = AI.chooseMove(st, 'hard', SU.rng(5), { ms: 600 }); ok(!!mh && E.legalMoves(st).some(x => x.from === mh.from && x.to === mh.to), 'AI Khó trả nước hợp lệ'); }
   let t0 = Date.now(); m = AI.chooseMove(st, 'medium', SU.rng(4)); const dt = Date.now() - t0;
   ok(E.isLegal(st, m) && dt < 2500, 'Vừa: nghĩ xong dưới 2.5s ở thế khai cuộc (' + dt + 'ms)');
   // Tự chơi trọn ván: Vừa (Đỏ) vs Dễ (Đen), có địa hình, đến khi kết thúc hoặc 200 nước
@@ -539,6 +540,7 @@ group('16. Địa hình mới (19/12): Linh Tuyền cạn · Thành Lũy · Truy
   eq(r.total, 75, 'Thắng máy Vừa bằng chiếu bí, có dùng chiêu = 60+10+5');
   eq([W.reward(s, { mode: 'ai', level: 'easy', result: 'w', plies: 10 }).total, W.reward(s, { mode: 'ai', result: 'd' }).total,
       W.reward(s, { mode: 'ai', result: 'l', plies: 19 }).total, W.reward(s, { mode: 'ai', result: 'l', plies: 20 }).total], [30, 15, 0, 10], 'Thưởng Dễ/hòa/thua sớm/thua có đánh');
+  eq(W.reward(s, { mode: 'ai', level: 'hard', result: 'w', plies: 40 }).total, 100, 'Thắng máy Khó được 100');
   for (let k = 0; k < 7; k++) { const info = { mode: 'local', plies: 30, day: '2026-12-22' }; W.applyReward(s, info, W.reward(s, info)); }
   eq(s.pp.n, 5, 'Ván 2 người chỉ thưởng 5 ván/ngày');
   s.coins = 2000; ok(W.buy(s, 'sonmai') === null && s.coins === 200 && W.equip(s, 'sonmai') === null && s.eq.board === 'sonmai', 'Mua Hiếm 1800 rồi dùng được');

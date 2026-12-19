@@ -17,13 +17,13 @@
   function dayNum(d) { var p = String(d).split('-'); return Math.round(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 864e5); }
   function owns(s, id) { var it = T.item(id); return !!it && (it.price === 0 || !!s.owned[id]); }
 
-  // Thưởng cuối ván. info: {mode:'ai'|'local', level:'easy'|'medium', result:'w'|'l'|'d' (với chế độ máy: góc nhìn người chơi),
+  // Thưởng cuối ván. info: {mode:'ai'|'local', level:'easy'|'medium'|'hard', result:'w'|'l'|'d' (với chế độ máy: góc nhìn người chơi),
   //   plies, mate (thắng bằng chiếu bí), skill (người thắng có dùng chiêu), day}
   function reward(s, info) {
     var lines = [], plies = info.plies || 0;
     if (info.mode === 'ai') {
       if (info.result === 'w') {
-        lines.push(['Thắng máy ' + (info.level === 'easy' ? 'Dễ' : 'Vừa'), info.level === 'easy' ? 30 : 60]);
+        lines.push(['Thắng máy ' + ({ easy: 'Dễ', hard: 'Khó' }[info.level] || 'Vừa'), { easy: 30, hard: 100 }[info.level] || 60]);
         if (info.mate) lines.push(['Chiếu bí', 10]);
         if (info.skill) lines.push(['Dùng chiêu Tướng', 5]);
       } else if (info.result === 'd') lines.push(['Hòa', 15]);

@@ -1,0 +1,136 @@
+[
+ {
+  "ten": "bgm-bay-binh",
+  "loai": "nhac",
+  "giay": 110,
+  "bpm": 72,
+  "giong": "D minor",
+  "so_ban": 2,
+  "loi": "ancient east asian strategy game soundtrack, mysterious and calm, guzheng plucks, bamboo flute, soft low drone, warm ambient pads, sparse, contemplative, cinematic, gentle, no drums, instrumental"
+ },
+ {
+  "ten": "bgm-tran-1",
+  "loai": "nhac",
+  "giay": 120,
+  "bpm": 104,
+  "giong": "A minor",
+  "so_ban": 2,
+  "loi": "epic ancient east asian battle strategy game music, taiko drums, erhu melody, guzheng ostinato, tense, driving rhythm, cinematic orchestral strings, war drums, instrumental"
+ },
+ {
+  "ten": "bgm-tran-2",
+  "loai": "nhac",
+  "giay": 120,
+  "bpm": 96,
+  "giong": "E minor",
+  "so_ban": 2,
+  "loi": "tense tactical board game music, east asian, pipa tremolo, low strings, frame drum pulse, suspenseful, focused, steady build, cinematic, instrumental"
+ },
+ {
+  "ten": "bgm-quyet-chien",
+  "loai": "nhac",
+  "giay": 100,
+  "bpm": 128,
+  "giong": "D minor",
+  "so_ban": 2,
+  "loi": "intense climactic final battle music, big taiko ensemble, bronze gongs, erhu and strings, heroic, fast, ancient east asian war epic, cinematic, instrumental"
+ },
+ {
+  "ten": "ui-tap",
+  "loai": "sfx",
+  "giay": 1.0,
+  "so_ban": 3,
+  "loi": "soft wooden button click, small bamboo tap, crisp, short, clean UI sound"
+ },
+ {
+  "ten": "ui-open",
+  "loai": "sfx",
+  "giay": 1.0,
+  "so_ban": 3,
+  "loi": "soft silk cloth whoosh, gentle paper scroll unrolling, short, clean"
+ },
+ {
+  "ten": "select",
+  "loai": "sfx",
+  "giay": 1.0,
+  "so_ban": 3,
+  "loi": "small jade game piece lifted from a wooden board, light delicate tick, short"
+ },
+ {
+  "ten": "deny",
+  "loai": "sfx",
+  "giay": 1.0,
+  "so_ban": 3,
+  "loi": "muted dull wooden knock, soft low thud, short"
+ },
+ {
+  "ten": "coin",
+  "loai": "sfx",
+  "giay": 1.3,
+  "so_ban": 3,
+  "loi": "a few silver coins dropping into a small pile, bright metallic clink"
+ },
+ {
+  "ten": "star",
+  "loai": "sfx",
+  "giay": 1.3,
+  "so_ban": 3,
+  "loi": "bright magical chime sparkle, single small bell ping, shimmering, clean"
+ },
+ {
+  "ten": "trap",
+  "loai": "sfx",
+  "giay": 1.0,
+  "so_ban": 3,
+  "loi": "wooden snare trap snapping shut, rope tightening, sharp snap"
+ },
+ {
+  "ten": "gate",
+  "loai": "sfx",
+  "giay": 1.3,
+  "so_ban": 3,
+  "loi": "magical teleport whoosh, airy shimmering swoosh, mystical portal"
+ },
+ {
+  "ten": "marsh",
+  "loai": "sfx",
+  "giay": 1.0,
+  "so_ban": 3,
+  "loi": "foot stepping into thick mud, wet squelch, short"
+ },
+ {
+  "ten": "fort",
+  "loai": "sfx",
+  "giay": 1.0,
+  "so_ban": 3,
+  "loi": "metal shield block, heavy armored clank, impact"
+ },
+ {
+  "ten": "skill",
+  "loai": "sfx",
+  "giay": 2.5,
+  "so_ban": 3,
+  "loi": "deep bronze gong hit with a swelling magical whoosh, powerful"
+ },
+ {
+  "ten": "drum",
+  "loai": "sfx",
+  "giay": 1.6,
+  "so_ban": 3,
+  "loi": "single deep taiko drum hit, powerful boom, war drum, reverberant hall"
+ },
+ {
+  "ten": "fog",
+  "loai": "sfx",
+  "giay": 2.2,
+  "so_ban": 3,
+  "loi": "gentle wind gust sweeping across a valley, mist clearing, airy whoosh"
+ },
+ {
+  "ten": "cap2",
+  "loai": "sfx",
+  "giay": 1.0,
+  "so_ban": 3,
+  "loi": "two heavy polished stone game pieces clacking together hard, sharp impact"
+ }
+]

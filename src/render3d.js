@@ -52,6 +52,14 @@ function boardTexture(maxAniso, B, flip) {
     else { line(X(c), Y(0), X(c), Y(4), w); line(X(c), Y(5), X(c), Y(9), w); }
   }
   [[0, 2], [7, 9]].forEach(([a, b]) => { line(X(3), Y(a), X(5), Y(b), 2.2); line(X(5), Y(a), X(3), Y(b), 2.2); });
+  // dấu góc vị trí Pháo/Tốt, cùng kích thước tỉ lệ với bàn 2D (d=5, a=6 trên ô 62)
+  const dd = s * 5 / 62, aa = s * 6 / 62; g.lineWidth = 2.2;
+  [[2, 1], [2, 7], [7, 1], [7, 7], [3, 0], [3, 2], [3, 4], [3, 6], [3, 8], [6, 0], [6, 2], [6, 4], [6, 6], [6, 8]].forEach(([r, c]) => {
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+      if (c === 0 && sx < 0 || c === 8 && sx > 0) continue;
+      const x = X(c), y = Y(r); g.beginPath(); g.moveTo(x + sx * dd, y + sy * (dd + aa)); g.lineTo(x + sx * dd, y + sy * dd); g.lineTo(x + sx * (dd + aa), y + sy * dd); g.stroke();
+    }
+  });
   g.lineWidth = 7; g.strokeRect(X(0) - s * 0.2, Y(0) - s * 0.2, s * 8.4, s * 9.4);
   g.fillStyle = `rgba(${hexRgb(B.ink)},.55)`; g.font = `700 ${s * 0.24}px "Be Vietnam Pro", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
   if (flip) { g.save(); g.translate(X(4), Y(4.5)); g.rotate(Math.PI); g.fillText('SÔNG', 0, 0); g.restore(); } // người cầm Đen nhìn ngược bàn
@@ -195,6 +203,33 @@ export function create(container, opts) {
     return (medalCache[k] = tex);
   }
   const spriteMaterials = {}, spritePlane = new THREE.PlaneGeometry(1, 1);
+  // Huy hiệu địa hình y hệt 2D (hàm medal trong index.html): khung -34..34, đĩa đen r31, viền màu 2.2, chỉ vàng r27.2, ảnh 54
+  const medalPlane = new THREE.PlaneGeometry(68 / 62, 68 / 62);
+  function medalFullTex(k) {
+    const key = 'm:' + k; if (medalCache[key]) return medalCache[key];
+    const url = window.BTK_BOARD_ART?.[k]; if (!url) return null;
+    const N = 512, u = N / 68, cv = document.createElement('canvas'); cv.width = cv.height = N;
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+    const g = cv.getContext('2d'), C = N / 2, col = window.BTK_TCOL ? window.BTK_TCOL(k) : '#999';
+    const ring = (r, w, c, a) => { g.globalAlpha = a; g.strokeStyle = c; g.lineWidth = w * u; g.beginPath(); g.arc(C, C, r * u, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1; };
+    const draw = img => {
+      g.clearRect(0, 0, N, N);
+      g.fillStyle = '#0f1112'; g.beginPath(); g.arc(C, C, 31 * u, 0, Math.PI * 2); g.fill();
+      ring(31, 2.2, col, .85); ring(27.2, .9, '#e6c375', .75);
+      g.globalAlpha = .12; g.strokeStyle = '#fff'; g.lineWidth = 1.4 * u; g.lineCap = 'round';
+      g.beginPath(); g.arc(C, C, 28 * u, Math.atan2(-19, -21), Math.atan2(-21, 19)); g.stroke(); g.globalAlpha = 1;
+      if (img) g.drawImage(img, C - 27 * u, C - 27 * u, 54 * u, 54 * u);
+      tex.needsUpdate = true; dirty = true; if (!disposed) kick();
+    };
+    draw(null);
+    const img = new Image(); img.onload = () => draw(img); img.src = url;
+    return (medalCache[key] = tex);
+  }
+  function medalMesh(k) {
+    const tex = medalFullTex(k); if (!tex) return null;
+    const material = spriteMaterials['m:' + k] || (spriteMaterials['m:' + k] = new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.03, depthWrite: false, toneMapped: false }));
+    const mesh = new THREE.Mesh(medalPlane, material); mesh.rotation.x = -Math.PI / 2; return mesh;
+  }
   function artMesh(k, size) {
     if (!window.BTK_BOARD_ART?.[k]) return null;
     const material = spriteMaterials[k] || (spriteMaterials[k] = new THREE.MeshBasicMaterial({
@@ -213,13 +248,13 @@ export function create(container, opts) {
         const m = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.42, 32), new THREE.MeshBasicMaterial({ color: 0x7c8a80, transparent: true, opacity: 0.45 }));
         m.rotation.x = -Math.PI / 2; m.position.set(p.x, 0.004, p.z); terrGroup.add(m); return;
       }
-      const art = artMesh(t, 1.02);
+      const art = medalMesh(t);
       if (art) { art.position.set(p.x, 0.012, p.z); terrGroup.add(art); }
       const mt = art ? null : medalTex(t === 'tombArmed' ? 'tomb' : t);
       const disc = new THREE.Mesh(new THREE.CircleGeometry(0.47, 48), mt
         ? new THREE.MeshStandardMaterial({ map: mt, transparent: true, roughness: 0.35, metalness: 0.15 })
         : new THREE.MeshStandardMaterial({ color: col, transparent: true, opacity: art ? 0.14 : 0.32, roughness: 0.4 }));
-      disc.rotation.x = -Math.PI / 2; disc.position.set(p.x, 0.003, p.z); disc.receiveShadow = true; terrGroup.add(disc);
+      disc.rotation.x = -Math.PI / 2; disc.position.set(p.x, 0.003, p.z); disc.receiveShadow = true; if (!art) terrGroup.add(disc);
       const old = !art && !mt;
       if (t === 'spring') {
         if (old) {
@@ -235,7 +270,7 @@ export function create(container, opts) {
         }
         const n = (sp && sp[i]) || 0; // vạch đếm lượt
         for (let k = 0; k < 3; k++) {
-          const a = new THREE.Mesh(new THREE.RingGeometry(0.47, 0.53, 24, 1, Math.PI / 2 + k * 2.094 + 0.15, 1.8),
+          const a = new THREE.Mesh(new THREE.RingGeometry(34 / 62, 38 / 62, 24, 1, Math.PI / 2 + k * 2.094 + 0.18, 2.094 - 0.36),
             new THREE.MeshBasicMaterial({ color: k < n ? 0x38d6c8 : 0x55604f, transparent: true, opacity: k < n ? 1 : 0.35 }));
           a.rotation.x = -Math.PI / 2; a.position.set(p.x, 0.007, p.z); terrGroup.add(a);
         }
@@ -439,7 +474,25 @@ export function create(container, opts) {
       fogSide = snap.fogSide;
       if (fogSide !== null) { fog.position.z = fogSide === 0 ? -BD / 4 : BD / 4; fogT = 1; }
     }
+    overFog();
     dirty = true; kick();
+  }
+  // Địa hình là công khai, bẫy là của mình: khi sương che nửa sân địch thì vẫn vẽ chúng nổi trên sương (giống bàn 2D).
+  // Sương tan thì trả về vẽ thường để quân đứng trên ô che được biểu tượng.
+  function overFog() {
+    const lift = o => fogSide !== null && (fogSide === 0 ? o.position.z < 0 : o.position.z > 0);
+    [terrGroup, markGroup].forEach(g => g.children.forEach(top => {
+      const on = lift(top);
+      top.traverse(o => {
+        if (!o.isMesh && !o.isSprite) return;
+        if (on && !o.userData.mat0) {
+          o.userData.mat0 = o.material; o.material = o.material.clone();
+          o.material.depthTest = false; o.material.transparent = true; o.renderOrder = 5;
+        } else if (!on && o.userData.mat0) {
+          o.material.dispose(); o.material = o.userData.mat0; o.userData.mat0 = null; o.renderOrder = 0;
+        }
+      });
+    }));
   }
   function setTilt(t) { tilt = t; fitCamera(); }
   function dispose() {
