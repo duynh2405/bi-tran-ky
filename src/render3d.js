@@ -171,6 +171,19 @@ export function create(container, opts) {
   const terrGroup = new THREE.Group(), markGroup = new THREE.Group(), pieceGroup = new THREE.Group(), fxGroup = new THREE.Group();
   scene.add(terrGroup, markGroup, pieceGroup, fxGroup);
   const anim = []; // vật có chuyển động liên tục (suối, cổng)
+  // huy hiệu địa hình: vẽ từ đúng SVG của bản 2D (window.BTK_MEDAL) thành texture
+  const medalCache = {};
+  function medalTex(k) {
+    const svg = typeof window !== 'undefined' && window.BTK_MEDAL && window.BTK_MEDAL(k);
+    if (!svg) return null;
+    if (medalCache[k]) return medalCache[k];
+    const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+    const img = new Image();
+    img.onload = () => { const g = cv.getContext('2d'); g.clearRect(0, 0, 256, 256); g.drawImage(img, 0, 0, 256, 256); tex.needsUpdate = true; };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    return (medalCache[k] = tex);
+  }
   function buildTerrain(terr, sp) {
     terrGroup.clear(); anim.length = 0;
     terr.forEach((t, i) => {
@@ -180,9 +193,14 @@ export function create(container, opts) {
         const m = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.42, 32), new THREE.MeshBasicMaterial({ color: 0x7c8a80, transparent: true, opacity: 0.45 }));
         m.rotation.x = -Math.PI / 2; m.position.set(p.x, 0.004, p.z); terrGroup.add(m); return;
       }
-      const disc = new THREE.Mesh(new THREE.CircleGeometry(0.47, 40), new THREE.MeshStandardMaterial({ color: col, transparent: true, opacity: 0.32, roughness: 0.4 }));
+      const mt = medalTex(t === 'tombArmed' ? 'tomb' : t);
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(0.47, 48), mt
+        ? new THREE.MeshStandardMaterial({ map: mt, transparent: true, roughness: 0.35, metalness: 0.15 })
+        : new THREE.MeshStandardMaterial({ color: col, transparent: true, opacity: 0.32, roughness: 0.4 }));
       disc.rotation.x = -Math.PI / 2; disc.position.set(p.x, 0.003, p.z); disc.receiveShadow = true; terrGroup.add(disc);
+      const old = !mt; // có huy hiệu (giống 2D) thì bỏ trang trí 3D cũ, chỉ giữ vạch đếm Linh Tuyền
       if (t === 'spring') {
+        if (old) {
         const ring = new THREE.Mesh(new THREE.RingGeometry(0.2, 0.25, 40), new THREE.MeshBasicMaterial({ color: 0x9ff7ee, transparent: true, opacity: 0.8 }));
         ring.rotation.x = -Math.PI / 2; ring.position.set(p.x, 0.006, p.z); terrGroup.add(ring);
         anim.push(tm => { const k = (tm * 0.0006) % 1; ring.scale.setScalar(0.6 + k * 1.3); ring.material.opacity = 0.85 * (1 - k); });
@@ -192,20 +210,21 @@ export function create(container, opts) {
           leaf.rotation.x = -Math.PI / 2; leaf.rotation.z = rot; leaf.position.set(p.x + dx, 0.008, p.z + dz); terrGroup.add(leaf);
           anim.push(tm => { leaf.rotation.z = rot + Math.sin(tm * 0.0009 + rot) * 0.12; });
         });
+        }
         const n = (sp && sp[i]) || 0; // vạch đếm lượt
         for (let k = 0; k < 3; k++) {
           const a = new THREE.Mesh(new THREE.RingGeometry(0.47, 0.53, 24, 1, Math.PI / 2 + k * 2.094 + 0.15, 1.8),
             new THREE.MeshBasicMaterial({ color: k < n ? 0x38d6c8 : 0x55604f, transparent: true, opacity: k < n ? 1 : 0.35 }));
           a.rotation.x = -Math.PI / 2; a.position.set(p.x, 0.007, p.z); terrGroup.add(a);
         }
-      } else if (t === 'fort') {
+      } else if (t === 'fort' && old) {
         const wallMat = new THREE.MeshStandardMaterial({ color: 0xc9a26a, roughness: 0.85 });
         for (let k = 0; k < 8; k++) {
           const a = k / 8 * Math.PI * 2, b = new THREE.Mesh(new THREE.BoxGeometry(0.17, k % 2 ? 0.13 : 0.19, 0.08), wallMat);
           b.position.set(p.x + Math.cos(a) * 0.47, (k % 2 ? 0.13 : 0.19) / 2, p.z + Math.sin(a) * 0.47); b.rotation.y = -a + Math.PI / 2;
           b.castShadow = true; b.receiveShadow = true; terrGroup.add(b);
         }
-      } else if (t === 'gate') {
+      } else if (t === 'gate' && old) {
         const tor = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.045, 10, 48), new THREE.MeshStandardMaterial({ color: 0xb48ef0, emissive: 0x6a3fc0, emissiveIntensity: 0.9, roughness: 0.3 }));
         tor.rotation.x = -Math.PI / 2; tor.position.set(p.x, 0.05, p.z); terrGroup.add(tor);
         const sw = new THREE.Mesh(new THREE.RingGeometry(0.08, 0.36, 40, 1, 0, 4.2), new THREE.MeshBasicMaterial({ color: 0xe7d8ff, transparent: true, opacity: 0.45, side: THREE.DoubleSide }));
