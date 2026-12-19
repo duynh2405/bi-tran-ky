@@ -4,15 +4,17 @@
 
 ## Hiện tại (cập nhật 19/12/2026 khuya, bởi Claude)
 
-- Mục tiêu đang theo: làm luật hay hơn, content cuốn hơn. Thứ tự Sếp chốt: Chọn Tướng (XONG) → nghiên cứu lại địa hình (ĐANG LÀM) → Viễn Chinh (roguelike).
-- Vừa xong: Chọn Tướng, 6 vị có nội tại + chiêu 1 lần (xem `CLAUDE.md`, `BALANCE.md`). Đo 576 ván: cả 6 Tướng thắng 46,7–54,2%. AI biết dùng chiêu. `node selftest.js` 139 đạt. Đã chụp PC + 360px, không lỗi console. Đã push, link chơi tự cập nhật.
-- Đang dở: đo địa hình (288 ván, `tools/terrstat.js`): Cao Sơn kích hoạt 4% số ván, Cầu 13%, Cổ Mộ 16% (gần như ô chết); Linh Tuyền 93%, mỗi ván 5,5 lần, bên dùng nhiều hơn thắng 92% (quá mạnh). Đã gửi Sếp đề xuất địa hình mới, CHƯA sửa luật (luật địa hình đã chốt, phải hỏi).
-- Chờ Sếp: 1) duyệt bộ địa hình mới; 2) cách sửa lỗi có sẵn: ~7% ván ngẫu nhiên kết thúc ở nước 1–2 vì Pháo một bên ngắm thẳng Tướng bên kia qua đúng 1 ngòi lúc khai màn.
-- Việc tiếp theo: làm địa hình Sếp duyệt + đo lại bằng `tools/terrstat.js`; sửa lỗi Pháo khai màn; rồi Viễn Chinh.
-- Lệnh: test `node selftest.js`; chơi dev `python -m http.server 8731`; gộp `python build.py`; đo Tướng `node balance.js gen 36 1 2 160 > sim/gen_0.jsonl` rồi `node tools/gensum.js gen_`; đo địa hình xem cuối `BALANCE.md`. Push lên `main` là link https://duynh2405.github.io/bi-tran-ky/ tự cập nhật sau ~1 phút.
-- Đừng vấp: chiêu Tướng là nước có `mv.skill`; `legalMoves(st, true)` bỏ chiêu (AI dùng ở nút sâu). `movesFrom` chỉ trả nước thường. `sim/` không vào git; công cụ đo ở `tools/`.
+- Mục tiêu đang theo: luật hay hơn, content cuốn hơn. Thứ tự: Chọn Tướng (XONG) → địa hình mới (XONG, chờ Sếp chơi thử) → Viễn Chinh (roguelike, CHƯA LÀM).
+- Vừa xong: bộ địa hình mới Sếp duyệt (Linh Tuyền cạn sau 1 lần, Thành Lũy, Truyền Tống, Phục Địa bẫy ẩn mọi ván) + nước đầu ván không ăn Tướng + AI tránh lặp thế khi đang hơn. Đo 300 ván (xem `BALANCE.md`): mỗi ô có tác dụng 48–92% số ván. `node selftest.js` 163 đạt. Đã chụp PC + 360px. Đã push.
+- Đang dở / chưa kiểm: chưa ai chơi bằng tay. Hòa 33,7% (lặp thế), cao hơn bộ cũ (~27%). Linh Tuyền vẫn đi cùng chiến thắng 92% (có thể chỉ là tương quan). Chưa đo lại cân bằng 6 Tướng với địa hình mới (Địa Sư có thể yếu đi vì 1/3 số map không có Linh Tuyền). Chế độ 2 người: bẫy ẩn hết khi đánh, chưa thử bằng tay.
+- Chờ Sếp: chơi thử bộ địa hình mới, nói ô nào chán / quá mạnh.
+- Việc tiếp theo: 1. đo lại cân bằng Tướng (`node balance.js gen ...`); 2. Viễn Chinh; 3. nếu hòa vẫn nhiều: cho AI kế hoạch tấn công hoặc rút luật 60 nước.
+- Lệnh: test `node selftest.js`; chơi dev `python -m http.server 8731`; gộp `python build.py`; đo địa hình `node tools/terrstat.js 25 5001 > sim/terrX_0.jsonl` (chạy song song nhiều seed) rồi `node tools/terrsum.js terrX_`; đo Tướng `node balance.js gen 36 1 2 160 > sim/gen_0.jsonl` rồi `node tools/gensum.js gen_`. Push `main` → link https://duynh2405.github.io/bi-tran-ky/ tự cập nhật.
+- Đừng vấp: bẫy nằm trong `st.traps` (bí mật); AI `chooseMove` tự xóa bẫy của đối thủ trước khi tìm nước, đừng bỏ đoạn đó. Quân bị giữ: `st.stuck[i]` = số lượt còn lại. Nước nhảy cổng không thẳng hàng: hàm nào đi theo đường thẳng giữa from→to phải kiểm thẳng hàng trước. `st.n` đếm nước; `st.n===0` cấm ăn Tướng. Code Cao Sơn/Cầu/Cổ Mộ vẫn còn trong engine (chiêu Thần Xạ dùng chế độ 'mountain').
 
 ## Quyết định còn hiệu lực
+
+- 19/12: Sếp duyệt bộ địa hình mới thay Cao Sơn/Cầu/Cổ Mộ: Thành Lũy, Truyền Tống, Phục Địa (mọi ván), Linh Tuyền cạn sau 1 lần. Lỗi Pháo khai màn: em chọn cách cấm ăn Tướng ở nước đầu (Sếp chưa chọn, đổi được).
 
 - 19/12: thêm Chọn Tướng (6 vị), số liệu chốt sau 576 ván: Mưu Sĩ +8, Mãnh Tướng Xe 28, Thần Xạ Pháo 13, Kỵ Tướng Mã 11, Thiết Bích Sĩ/Tượng 2, Địa Sư Linh Tuyền 2 lượt.
 

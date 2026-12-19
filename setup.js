@@ -20,9 +20,9 @@
     { id: 'diasu', name: 'Địa Sư', han: '地', passive: 'Linh Tuyền chỉ cần giữ 2 lượt', skill: 'Dời Núi',
       skillText: 'Đặt 1 Khối Đá vào ô trống ở 4 hàng giữa.' },
     { id: 'thanxa', name: 'Thần Xạ', han: '射', passive: 'Pháo chỉ 13 điểm', skill: 'Xuyên Sơn',
-      skillText: '1 Pháo bắn qua 2 ngòi như đứng trên Cao Sơn.', price: { C: 13 } },
+      skillText: '1 Pháo bắn qua 2 ngòi để ăn quân.', price: { C: 13 } },
     { id: 'ky', name: 'Kỵ Tướng', han: '騎', passive: 'Mã chỉ 11 điểm', skill: 'Phi Mã',
-      skillText: '1 Mã đi không bị cản chân như đứng trên Cầu.', price: { H: 11 } },
+      skillText: '1 Mã đi một nước không bị cản chân.', price: { H: 11 } },
     { id: 'thietbich', name: 'Thiết Bích', han: '盾', passive: 'Sĩ, Tượng chỉ 2 điểm', skill: 'Kim Thiền',
       skillText: 'Tướng đổi chỗ với 1 Sĩ nhà để thoát hiểm.', price: { A: 2, E: 2 } }
   ];
@@ -52,9 +52,16 @@
   function mirror(i) { return 89 - i; } // xoay 180° (r,c) → (9-r, 8-c)
 
   // ---------- M3: Bản đồ địa hình ----------
-  // 4 ô = 2 cặp đối xứng tâm; mỗi cặp một loại. Tọa độ chọn ở nửa Đen rồi lật sang nửa Đỏ.
+  // 4 ô = 2 cặp đối xứng tâm; mỗi cặp một loại (2 trong 3: Linh Tuyền, Thành Lũy, Truyền Tống).
+  // Tọa độ chọn ở nửa Đen rồi lật sang nửa Đỏ. Phục Địa (bẫy) có ở mọi ván, mỗi bên tự giấu.
+  var MAP_TYPES = ['spring', 'fort', 'gate'];
   function terrainCandidates(type) {
     var out = [], r, c;
+    if (type === 'fort') {
+      for (r = 3; r <= 4; r++) for (c = 0; c < 9; c++) out.push(E.idx(r, c));
+    } else if (type === 'gate') {
+      for (r = 2; r <= 3; r++) for (c = 0; c < 9; c++) if (!(r === 2 && c >= 3 && c <= 5)) out.push(E.idx(r, c));
+    }
     if (type === 'mountain') {
       for (r = 2; r <= 3; r++) for (c = 0; c < 9; c++) if (!(r === 2 && c >= 3 && c <= 5)) out.push(E.idx(r, c));
     } else if (type === 'bridge') {
@@ -67,7 +74,7 @@
     return out;
   }
   function generateMap(seed) {
-    var rand = rng(seed), types = shuffle(['mountain', 'bridge', 'tomb', 'spring'], rand).slice(0, 2);
+    var rand = rng(seed), types = shuffle(MAP_TYPES, rand).slice(0, 2);
     var used = {}, out = [];
     types.forEach(function (type) {
       var cands = terrainCandidates(type).filter(function (i) { return !used[i] && !used[mirror(i)] && i !== mirror(i); });
@@ -182,20 +189,32 @@
     return presetItems(side, 'balanced');
   }
 
+  // ---------- Phục Địa: mỗi bên giấu 1 bẫy ngay bờ sông phía địch ----------
+  // Đỏ đặt ở hàng 4 (sân Đen), Đen đặt ở hàng 5 (sân Đỏ). Hai hàng này không ai xếp quân được.
+  function trapRow(side) { return side === 0 ? 4 : 5; }
+  // terrain (tùy chọn): bỏ các ô có địa hình
+  function onTerrain(terrain, i) { return !!terrain && terrain.some(function (t) { return E.idx(t.r, t.c) === i; }); }
+  function validTrap(side, i, terrain) { return ((i / 9) | 0) === trapRow(side) && !onTerrain(terrain, i); }
+  function trapCells(side, terrain) { var o = []; for (var c = 0; c < 9; c++) { var i = E.idx(trapRow(side), c); if (!onTerrain(terrain, i)) o.push(i); } return o; }
+  function randomTrap(side, rand, terrain) { rand = rand || Math.random; var cs = trapCells(side, terrain); return cs[(rand() * cs.length) | 0]; }
+
   // ---------- Dựng trạng thái ván ----------
   // gens: [idĐỏ, idĐen] (tùy chọn) — bật chiêu Tướng trong ván
-  function buildState(redItems, blackItems, terrain, gens) {
+  // traps: [ô bẫy của Đỏ, ô bẫy của Đen] (tùy chọn)
+  function buildState(redItems, blackItems, terrain, gens, traps) {
     var g = [];
     for (var r = 0; r < 10; r++) g.push('.........'.split(''));
     Object.keys(redItems).forEach(function (k) { g[(k / 9) | 0][k % 9] = redItems[k]; });
     Object.keys(blackItems).forEach(function (k) { g[(k / 9) | 0][k % 9] = blackItems[k].toLowerCase(); });
     var st = E.fromRows(g.map(function (x) { return x.join(''); }), 0, terrain);
     if (gens && (gens[0] || gens[1])) st.gen = [gens[0] || null, gens[1] || null];
+    if (traps) st.traps = [traps[0] === undefined || traps[0] === null ? -1 : traps[0], traps[1] === undefined || traps[1] === null ? -1 : traps[1]];
     return st;
   }
 
   return {
     BUDGET: BUDGET, CFG: CFG, budgetFor: budgetFor, GENERALS: GENERALS, general: general, priceOf: priceOf, PRICE: PRICE, LIMIT: LIMIT, NAME: NAME, BUYABLE: BUYABLE, PRESETS: PRESETS,
+    MAP_TYPES: MAP_TYPES, trapRow: trapRow, validTrap: validTrap, trapCells: trapCells, randomTrap: randomTrap,
     rng: rng, mirror: mirror, mirrorItems: mirrorItems, generateMap: generateMap, randomSeed: randomSeed,
     inZone: inZone, validCell: validCell, counts: counts, cost: cost, remaining: remaining,
     defaultItems: defaultItems, whyNot: whyNot, validate: validate, allCells: allCells,

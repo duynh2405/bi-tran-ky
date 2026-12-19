@@ -204,7 +204,7 @@ group('8. Linh Tuyền — nước đi thưởng');
   // Nước thưởng không ăn Tướng
   const bst = pos([['R', 5, 3], ['k', 0, 3]], [], 0, { bonus: true });
   ok(!E.legalMoves(bst).some(m => m.to === at(0, 3)), 'Nước thưởng không được ăn Tướng');
-  const nst = pos([['R', 5, 3], ['k', 0, 3]], [], 0);
+  const nst = pos([['R', 5, 3], ['k', 0, 3]], [], 0, { n: 5 });
   ok(E.legalMoves(nst).some(m => m.to === at(0, 3)), 'Nước thường vẫn ăn được Tướng');
 }
 
@@ -253,7 +253,8 @@ group('11. M3 — Bản đồ địa hình');
       if (!mt || mt.type !== t.type) symOk = false;
       if (t.r < 2 || t.r > 7) zoneOk = false;                       // không ở hàng đáy
       if (E.inPalaceCell(0, t.r, t.c) || E.inPalaceCell(1, t.r, t.c)) zoneOk = false; // không trong Cửu cung
-      if (t.type === 'bridge' && t.r !== 4 && t.r !== 5) zoneOk = false;
+      if (t.type === 'fort' && (t.r < 3 || t.r > 6)) zoneOk = false;
+      if (t.type === 'gate' && t.r !== 2 && t.r !== 3 && t.r !== 6 && t.r !== 7) zoneOk = false;
       if (t.type === 'spring' && (t.c < 2 || t.c > 6)) zoneOk = false;
       typesSeen[t.type] = true;
     });
@@ -262,8 +263,8 @@ group('11. M3 — Bản đồ địa hình');
   ok(cntOk, 'Luôn đúng 4 ô');
   ok(allOk, 'Các ô không trùng nhau');
   ok(symOk, 'Đối xứng tâm: mỗi ô có ô cùng loại ở vị trí lật 180°');
-  ok(zoneOk, 'Ô nằm đúng vùng (hàng 2-7, ngoài Cửu cung, Cầu sát sông, Tuyền ở giữa)');
-  eq(Object.keys(typesSeen).sort(), ['bridge', 'mountain', 'spring', 'tomb'], 'Cả 4 loại địa hình đều xuất hiện qua 500 seed');
+  ok(zoneOk, 'Ô nằm đúng vùng (hàng 2-7, ngoài Cửu cung, Thành Lũy gần sông, cổng xa sông, Tuyền ở giữa)');
+  eq(Object.keys(typesSeen).sort(), ['fort', 'gate', 'spring'], 'Cả 3 loại ô bản đồ đều xuất hiện qua 500 seed');
   ok(JSON.stringify(SU.generateMap(1)) !== JSON.stringify(SU.generateMap(2)), 'Seed khác nhau cho bản đồ khác nhau');
 }
 
@@ -456,6 +457,68 @@ group('15. Chọn Tướng: nội tại + chiêu 1 lần');
     } catch (e) { crash++; console.log(e); }
   }
   ok(crash === 0 && used > 0, '6 ván AI có Tướng chạy không lỗi, có dùng chiêu (' + used + ' lần)');
+}
+
+group('16. Địa hình mới (19/12): Linh Tuyền cạn · Thành Lũy · Truyền Tống · Phục Địa · nước đầu');
+{
+  const P5 = { n: 5 };
+  // Linh Tuyền cạn sau 1 lần thưởng
+  let st = pos([['H', 5, 4], ['R', 9, 0]], [{ r: 5, c: 4, type: 'spring' }], 0, P5);
+  let ns = st;
+  for (let k = 0; k < 3; k++) { ns = E.play(ns, mv(9, k % 2, 9, (k + 1) % 2)); if (!ns.bonus) ns = E.play(ns, E.legalMoves(ns).find(m => E.typeOf(ns.b[m.from]) === 'K')); }
+  ok(ns.terr[at(5, 4)] === 'springDry', 'Linh Tuyền cạn ngay khi cho nước thưởng');
+  ok(E.positionKey(st) !== E.positionKey(Object.assign(E.clone(st), { terr: st.terr.map((t, i) => i === at(5, 4) ? 'springDry' : t) })), 'Khóa lặp thế phân biệt suối còn/cạn');
+  // Thành Lũy: Xe, Pháo không ăn được; Mã, Tốt ăn được
+  st = pos([['R', 9, 0], ['p', 4, 0]], [{ r: 4, c: 0, type: 'fort' }], 0, P5);
+  ok(!targets(st, 9, 0).includes(at(4, 0)) && !targets(st, 9, 0).includes(at(3, 0)), 'Thành Lũy: Xe không ăn được, cũng không đi xuyên qua');
+  st = pos([['C', 9, 0], ['P', 6, 0], ['p', 4, 0]], [{ r: 4, c: 0, type: 'fort' }], 0, P5);
+  ok(!targets(st, 9, 0).includes(at(4, 0)), 'Thành Lũy: Pháo không ăn được');
+  st = pos([['H', 6, 1], ['p', 4, 0]], [{ r: 4, c: 0, type: 'fort' }], 0, P5);
+  ok(targets(st, 6, 1).includes(at(4, 0)), 'Thành Lũy: Mã vẫn ăn được');
+  st = pos([['R', 9, 0], ['k', 0, 3]], [{ r: 4, c: 0, type: 'fort' }], 0, P5); st.b[at(4, 0)] = 'p';
+  st = pos([['C', 4, 3], ['p', 2, 3], ['r', 1, 3]], [{ r: 1, c: 3, type: 'fort' }], 0, P5);
+  ok(!targets(st, 4, 3).includes(at(1, 3)), 'Thành Lũy: Pháo qua ngòi cũng không ăn được');
+  // Truyền Tống
+  const gates = [{ r: 2, c: 1, type: 'gate' }, { r: 7, c: 7, type: 'gate' }];
+  st = pos([['H', 7, 7]], gates, 0, P5);
+  ok(targets(st, 7, 7).includes(at(2, 1)), 'Truyền Tống: Mã nhảy sang cổng bên kia');
+  st = pos([['R', 7, 7], ['r', 2, 1]], gates, 0, P5);
+  ok(targets(st, 7, 7).includes(at(2, 1)), 'Truyền Tống: ăn được quân địch đứng ở cổng kia');
+  st = pos([['R', 7, 7], ['P', 2, 1]], gates, 0, P5);
+  ok(!targets(st, 7, 7).includes(at(2, 1)), 'Truyền Tống: cổng kia có quân nhà thì không nhảy');
+  st = pos([['P', 2, 1]], gates, 0, P5);
+  ok(!targets(st, 2, 1).includes(at(7, 7)), 'Truyền Tống: Tốt không dùng cổng để lùi');
+  st = pos([['P', 7, 7]], gates, 0, P5);
+  ok(targets(st, 7, 7).includes(at(2, 1)), 'Truyền Tống: Tốt dùng cổng để tiến');
+  st = pos([['A', 7, 7]], gates, 0, P5);
+  st = pos([['K', 9, 4], ['R', 7, 7], ['k', 2, 1]], gates, 0, P5); st.b[at(0, 3)] = '.';
+  ok(!targets(st, 7, 7).includes(at(2, 1)), 'Truyền Tống không ăn Tướng');
+  // Phục Địa
+  st = pos([['P', 6, 4], ['R', 9, 0]], [], 0, { n: 5, traps: [-1, at(5, 4)] });
+  ns = E.play(st, mv(6, 4, 5, 4));
+  ok(ns.traps[1] === -2 && ns.stuck[at(5, 4)] > 0 && ns.sprung === at(5, 4), 'Phục Địa: bước vào bẫy → bẫy lộ, quân bị giữ');
+  ns = E.play(ns, E.legalMoves(ns)[0]);
+  ok(!E.legalMoves(ns).some(m => m.from === at(5, 4)), 'Bị giữ: lượt sau không đi được');
+  ns = E.play(ns, mv(9, 0, 9, 1)); ns = E.play(ns, E.legalMoves(ns)[0]);
+  ok(!E.legalMoves(ns).some(m => m.from === at(5, 4)), 'Bị giữ: lượt thứ 2 vẫn không đi được');
+  ns = E.play(ns, mv(9, 1, 9, 0)); ns = E.play(ns, E.legalMoves(ns)[0]);
+  ok(E.legalMoves(ns).some(m => m.from === at(5, 4)), 'Hết 2 lượt: đi lại được');
+  st = pos([['R', 5, 3], ['p', 3, 3]], [], 0, { n: 5, traps: [-1, at(5, 4)] });
+  ok(E.inCheck(pos([['r', 5, 4], ['K', 9, 4]], [], 0, P5), 0) && !E.inCheck(Object.assign(pos([['r', 5, 4], ['K', 9, 4]], [], 0, P5), { stuck: (() => { const a = new Array(90).fill(0); a[at(5, 4)] = 2; return a; })() }), 0), 'Quân đang bị giữ không chiếu được Tướng');
+  st = pos([['K', 9, 4]], [], 0, { n: 5, traps: [-1, at(8, 4)] });
+  ns = E.play(st, mv(9, 4, 8, 4));
+  ok(ns.traps[1] === at(8, 4) && !ns.stuck[at(8, 4)], 'Tướng không dính bẫy');
+  st = pos([['P', 6, 4]], [], 0, { n: 5, traps: [at(5, 4), -1] });
+  ns = E.play(st, mv(6, 4, 5, 4));
+  ok(ns.traps[0] === at(5, 4) && !ns.stuck[at(5, 4)], 'Bẫy nhà không bắt quân nhà');
+  eq([SU.validTrap(0, at(4, 2)), SU.validTrap(0, at(5, 2)), SU.validTrap(1, at(5, 2))], [true, false, true], 'Bẫy Đỏ ở hàng 4, bẫy Đen ở hàng 5');
+  ok(!SU.validTrap(0, at(4, 2), [{ r: 4, c: 2, type: 'fort' }]) && SU.trapCells(0, [{ r: 4, c: 2, type: 'fort' }]).length === 8, 'Không giấu bẫy trên ô địa hình');
+  eq(SU.buildState(SU.defaultItems(0), SU.defaultItems(1), [], null, [at(4, 1), at(5, 7)]).traps, [at(4, 1), at(5, 7)], 'buildState gắn bẫy');
+  // Nước đầu ván không ăn Tướng
+  st = pos([['C', 6, 4], ['p', 2, 4]], [], 0); st.b[at(0, 3)] = '.'; st.b[at(0, 4)] = 'k';
+  ok(!E.legalMoves(st).some(m => m.to === at(0, 4)), 'Nước đầu tiên của ván không được ăn Tướng');
+  ns = E.play(st, mv(9, 4, 9, 3));
+  ok(E.inCheck(ns, 1) && E.legalMoves(ns).length > 0, 'Đen thấy mình bị chiếu và được gỡ');
 }
 
 console.log('\n==== ' + pass + ' đạt, ' + fail + ' lỗi ====');

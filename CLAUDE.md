@@ -3,12 +3,14 @@
 Gọi chủ là **Sếp**, trả lời tiếng Việt dễ hiểu. Đọc phần "Hiện tại" của `TRANG-THAI.md` trước. Chạy `node selftest.js` sau mọi thay đổi luật; không báo "xong" khi chưa chạy.
 
 ## Cấu trúc
-- `engine.js` luật Cờ Tướng + 4 địa hình (pure, Node + trình duyệt). `setup.js` bản đồ + mua quân + mẫu. `ai.js` AI Dễ/Vừa. `index.html` giao diện. `build.py` gộp ra `dist\bi-tran-ky.html`. `selftest.js` 139 kiểm tra. `balance.js`/`analyze.js` mô phỏng cân bằng (dữ liệu trong `sim\`).
+- `engine.js` luật Cờ Tướng + 4 địa hình (pure, Node + trình duyệt). `setup.js` bản đồ + mua quân + mẫu. `ai.js` AI Dễ/Vừa. `index.html` giao diện. `build.py` gộp ra `dist\bi-tran-ky.html`. `selftest.js` 163 kiểm tra. `balance.js`/`analyze.js` mô phỏng cân bằng (dữ liệu trong `sim\`).
 - Tách rạch ròi: UI không chứa luật; muốn nối WebSocket thì thay `AI` bằng máy chủ gọi `engine.js`.
 
 ## Luật đã chốt (đừng đổi khi chưa hỏi Sếp)
 - Bàn 9x10, Đỏ dưới đi trước. Vùng xếp: Đỏ hàng 6-9, Đen hàng 0-3. Giá (đã cân bằng bằng AI 19/12, xem `BALANCE.md`): Xe 30 (≤2), Pháo 16 (≤4), Mã 13 (≤3), Tượng 4 (≤2), Sĩ 4 (≤2), Tốt 3 (≤5, chỉ hàng 3/6), Tướng 0. Ngân sách Đỏ 100, Đen 108 (bù đi sau). Bắt buộc ≥1 Sĩ hoặc Tượng.
-- Cao Sơn: Pháo đứng trên ô bắn qua 1 hoặc 2 ngòi. Cầu: Mã đứng trên ô không bị cản chân. Cổ Mộ: quân (≠Tướng) bị ăn tại ô → khi quân ăn rời đi, ô thành Khối Đá. Linh Tuyền: giữ yên 3 lượt của mình → +1 nước (không ăn Tướng).
+- Địa hình (bộ mới 19/12, Sếp duyệt; bộ cũ Cao Sơn/Cầu/Cổ Mộ đo thấy gần như không dùng tới, engine vẫn giữ code nhưng bản đồ không sinh nữa): mỗi map 2 cặp ô đối xứng, chọn 2 trong 3 loại sau. Linh Tuyền: giữ yên 3 lượt → +1 nước (không ăn Tướng), dùng xong thì suối CẠN. Thành Lũy (hàng 3–6): quân đứng trên không bị Xe, Pháo ăn. Truyền Tống (hàng 2–3 và 6–7): Xe/Pháo/Mã/Tốt đứng trên cổng nhảy sang cổng kia (ô trống hoặc địch ≠ Tướng; Tốt chỉ nhảy để tiến).
+- Phục Địa (mọi ván): mỗi bên giấu 1 bẫy ở hàng sát sông phía địch (Đỏ hàng 4, Đen hàng 5, không trên ô địa hình). Quân địch ≠ Tướng giẫm vào bị giữ chân 2 lượt của nó, bẫy lộ rồi mất. AI không được biết bẫy của đối thủ.
+- Nước đầu tiên của ván không được ăn Tướng (bày binh mù có thể để Pháo ngắm Tướng từ đầu).
 - Khối Đá: chặn Xe/Tốt/Mã/Tượng, không bị ăn, làm ngòi Pháo, chắn đường hai Tướng.
 
 - Tướng (19/12, đo 576 ván): Mưu Sĩ +8 ngân sách / Hoán Vị · Mãnh Tướng Xe 28 / Xung Phong · Địa Sư Linh Tuyền 2 lượt / Dời Núi · Thần Xạ Pháo 13 / Xuyên Sơn · Kỵ Tướng Mã 11 / Phi Mã · Thiết Bích Sĩ, Tượng 2 / Kim Thiền. Chiêu 1 lần/ván, không ăn Tướng, không dùng trong nước thưởng. Số liệu ở `setup.js` (GENERALS), luật chiêu ở `engine.js`.

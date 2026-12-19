@@ -34,7 +34,19 @@ Kết luận: Xe rẻ so với sức mạnh; Sĩ/Tượng/Mã đắt.
 | Cổ Mộ (hóa Khối Đá) | 16% | 0,17 | 71% (14 ván) |
 | Linh Tuyền (nước thưởng) | 93% | 5,47 | 92% (131 ván) |
 Kết luận: Cao Sơn, Cầu, Cổ Mộ gần như "ô chết" (chỉ có tác dụng với 1 loại quân hoặc cần trùng hợp hiếm). Linh Tuyền ngược lại quá mạnh: ai đậu nhiều thì thắng, ván thành cuộc thi đậu quân. Lưu ý: AI cộng điểm cho ô Linh Tuyền nên có thể phóng đại phần này.
-Chạy lại: `node tools/terrstat.js 25 5001 > sim/terr_0.jsonl` (chạy nhiều tệp song song), rồi `node tools/terrsum.js`.
+Chạy lại: `node tools/terrstat.js 25 5001 > sim/terr_0.jsonl` (chạy nhiều tệp song song), rồi `node tools/terrsum.js terr_`.
+
+## Bộ địa hình mới (19/12, Sếp duyệt) — 300 ván AI, AI đã biết tránh lặp thế khi đang hơn
+| Ô | Ván có tác dụng | Lần/ván | Bên dùng nhiều hơn thắng |
+|---|---|---|---|
+| Linh Tuyền (cạn sau 1 lần) | 92% | 1,63 (cũ 5,47) | 92% |
+| Thành Lũy (lượt cứu quân khỏi Xe/Pháo) | 64% | 6,98 | 39% (bên yếu hay trốn vào) |
+| Truyền Tống (nhảy cổng) | 51% | 0,89 | 67% |
+| Phục Địa (bẫy sập) | 48% | 0,63 | 46% |
+Đỏ thắng 52,8%. Hòa 33,7% (cũ ~27%), gần hết là lặp thế; map Thành Lũy + Truyền Tống hòa nhiều nhất. Trước khi AI biết tránh lặp thế thì hòa 41,3%.
+Nhận xét: cả 3 ô mới đều có tác dụng trong khoảng một nửa số ván trở lên mà không tự quyết thắng thua. Linh Tuyền vẫn đi cùng chiến thắng 92%, nhưng có thể chỉ là tương quan (bên đang mạnh mới giữ được quân đứng yên), chưa chắc do nước thưởng.
+Lưu ý: map không có Linh Tuyền thì nội tại của Địa Sư vô dụng.
+Lỗi tìm được khi đo: hàm vẽ tia Pháo `between` lặp vô tận khi Pháo nhảy cổng (hai ô không thẳng hàng). Đã sửa trong `index.html` và `tools/terrstat.js`.
 
 ## Chạy lại
 ```

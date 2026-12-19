@@ -5,8 +5,16 @@
  *   K Tướng · A Sĩ · E Tượng · R Xe · C Pháo · H Mã · P Tốt.   '.' = ô trống, 'X' = Khối Đá.
  * Bên 0 = Đỏ (đi trước, nằm dưới), bên 1 = Đen (nằm trên).
  *
- * Địa hình (terr[i]): 'mountain' Cao Sơn · 'bridge' Cầu · 'tomb' Cổ Mộ · 'tombArmed' Cổ Mộ đã có quân bị ăn
- *   (khi quân ăn rời ô thì ô thành Khối Đá) · 'spring' Linh Tuyền.
+ * Địa hình (terr[i]) — bộ mới 19/12 (đo: bộ cũ gần như không dùng tới, xem BALANCE.md):
+ *   'spring' Linh Tuyền: giữ yên 1 quân 3 lượt → +1 nước, rồi ô CẠN ('springDry', hết tác dụng).
+ *   'fort'   Thành Lũy : quân đứng trên ô không bị Xe, Pháo ăn.
+ *   'gate'   Truyền Tống: 2 ô đối xứng là cặp cổng; Xe/Pháo/Mã/Tốt đứng trên cổng được nhảy sang cổng kia
+ *            (ô trống hoặc có địch ≠ Tướng; Tốt chỉ nhảy để tiến sang sân địch).
+ *   Phục Địa (st.traps[s] = ô bẫy bí mật của bên s, -1 = không có, -2 = đã sập): quân địch (≠ Tướng) đi vào
+ *            bị giữ chân 2 lượt của nó (st.stuck[i]), bẫy lộ ra rồi mất.
+ * Bộ cũ vẫn chạy được nếu truyền vào (không còn sinh trên bản đồ): 'mountain' Cao Sơn · 'bridge' Cầu ·
+ *   'tomb' / 'tombArmed' Cổ Mộ.
+ * Nước đầu tiên của ván (st.n === 0) không được ăn Tướng (bày binh mù có thể để Pháo ngắm Tướng từ đầu).
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -64,14 +72,18 @@
     for (var r = 0; r < H; r++) for (var c = 0; c < W; c++) b.push(rows[r][c]);
     if (Array.isArray(terrain)) terrain.forEach(function (t) { terr[idx(t.r, t.c)] = t.type; });
     else if (terrain) Object.keys(terrain).forEach(function (k) { terr[+k] = terrain[k]; });
-    var st = { b: b, terr: terr, sp: sp, turn: turn || 0, bonus: false, half: 0, gen: null, used: [false, false] };
+    var stuck = []; for (i = 0; i < N; i++) stuck.push(0);
+    var st = { b: b, terr: terr, sp: sp, turn: turn || 0, bonus: false, half: 0, gen: null, used: [false, false],
+      traps: [-1, -1], stuck: stuck, n: 0, sprung: -1 };
     if (opts) for (var k in opts) st[k] = opts[k];
     return st;
   }
   function newGame(terrain) { return fromRows(START_ROWS, 0, terrain); }
   function clone(st) {
     return { b: st.b.slice(), terr: st.terr.slice(), sp: st.sp.slice(), turn: st.turn, bonus: st.bonus, half: st.half,
-      gen: st.gen || null, used: st.used ? st.used.slice() : [false, false] };
+      gen: st.gen || null, used: st.used ? st.used.slice() : [false, false],
+      traps: st.traps ? st.traps.slice() : [-1, -1], stuck: st.stuck ? st.stuck.slice() : new Array(N).fill(0),
+      n: st.n || 0, sprung: -1 };
   }
   function findKing(b, side) {
     var ch = side === 0 ? 'K' : 'k';
@@ -95,7 +107,7 @@
         while (inb(r, c)) {
           var q = b[idx(r, c)];
           if (q === '.') add(idx(r, c));
-          else { if (isEnemy(q, side)) add(idx(r, c)); break; }
+          else { if (isEnemy(q, side) && st.terr[idx(r, c)] !== 'fort') add(idx(r, c)); break; }
           r += d[0]; c += d[1];
         }
       }
@@ -110,12 +122,12 @@
         while (inb(r, c) && b[idx(r, c)] === '.') { r += d[0]; c += d[1]; }
         if (!inb(r, c)) continue;
         // quân đầu tiên sau ngòi 1: ăn được nếu là địch (đá thì không)
-        if (isEnemy(b[idx(r, c)], side)) add(idx(r, c));
+        if (isEnemy(b[idx(r, c)], side) && st.terr[idx(r, c)] !== 'fort') add(idx(r, c));
         if (onMountain) {
           // quân đó (kể cả đá) làm ngòi thứ 2
           r += d[0]; c += d[1];
           while (inb(r, c) && b[idx(r, c)] === '.') { r += d[0]; c += d[1]; }
-          if (inb(r, c) && isEnemy(b[idx(r, c)], side)) add(idx(r, c));
+          if (inb(r, c) && isEnemy(b[idx(r, c)], side) && st.terr[idx(r, c)] !== 'fort') add(idx(r, c));
         }
       }
     } else if (t === 'H') {
@@ -160,11 +172,17 @@
         if (q6 === '.' || isEnemy(q6, side)) add(idx(r, c));
       }
     }
+    // Truyền Tống: nhảy sang cổng đối xứng
+    if (st.terr[from] === 'gate' && 'RCHP'.indexOf(t) >= 0) {
+      var o = N - 1 - from, qo = b[o], or = (o / W) | 0;
+      if (st.terr[o] === 'gate' && (qo === '.' || (isEnemy(qo, side) && typeOf(qo) !== 'K')) &&
+          (t !== 'P' || (side === 0 ? or < r0 : or > r0))) add(o);
+    }
   }
 
   function pseudoMoves(st, side) {
     var out = [];
-    for (var i = 0; i < N; i++) if (sideOf(st.b[i]) === side) pseudoFrom(st, i, out);
+    for (var i = 0; i < N; i++) if (sideOf(st.b[i]) === side && !(st.stuck && st.stuck[i] > 0)) pseudoFrom(st, i, out);
     return out;
   }
 
@@ -179,6 +197,7 @@
     if (kind === 'swap') {
       var own = [];
       for (i = 0; i < N; i++) if (sideOf(b[i]) === side && 'RCH'.indexOf(typeOf(b[i])) >= 0) own.push(i);
+      own = own.filter(function (x) { return !(st.stuck && st.stuck[x] > 0); });
       for (i = 0; i < own.length; i++) for (j = i + 1; j < own.length; j++)
         if (typeOf(b[own[i]]) !== typeOf(b[own[j]])) out.push({ from: own[i], to: own[j], skill: kind });
     } else if (kind === 'rush') {
@@ -188,7 +207,7 @@
     } else if (kind === 'pierce' || kind === 'leap') {
       var t = kind === 'pierce' ? 'C' : 'H', mode = kind === 'pierce' ? 'mountain' : 'bridge';
       for (i = 0; i < N; i++) {
-        if (sideOf(b[i]) !== side || typeOf(b[i]) !== t) continue;
+        if (sideOf(b[i]) !== side || typeOf(b[i]) !== t || (st.stuck && st.stuck[i] > 0)) continue;
         var plain = [], ext = [], seen = {};
         pseudoFrom(st, i, plain); pseudoFrom(st, i, ext, mode);
         plain.forEach(function (m) { seen[key(m)] = 1; });
@@ -231,17 +250,19 @@
       if (to === i || from === i) { ns.sp[i] = 0; continue; }
       if (!st.bonus && sideOf(ns.b[i]) === side && typeOf(ns.b[i]) !== 'K') {
         ns.sp[i]++;
-        if (ns.sp[i] >= springTurns(st, side)) { ns.sp[i] = 0; got = true; }
+        if (ns.sp[i] >= springTurns(st, side)) { ns.sp[i] = 0; got = true; ns.terr[i] = 'springDry'; }
       }
     }
     return got;
   }
   function finishTurn(ns, side, gotBonus) {
-    ns.bonus = false;
+    ns.bonus = false; ns.n = (ns.n || 0) + 1;
     if (gotBonus && findKing(ns.b, 1 - side) >= 0) {
       ns.bonus = true; ns.turn = side;
       if (legalMoves(ns).length === 0) { ns.bonus = false; ns.turn = 1 - side; }
     } else ns.turn = 1 - side;
+    // hết lượt của `side`: quân bị bẫy của nó bớt 1 lượt giữ chân
+    if (ns.turn !== side && ns.stuck) for (var i = 0; i < N; i++) if (ns.stuck[i] > 0 && sideOf(ns.b[i]) === side) ns.stuck[i]--;
     return ns;
   }
 
@@ -264,6 +285,10 @@
     if (isPiece(captured) && typeOf(captured) !== 'K' && ns.terr[to] === 'tomb') ns.terr[to] = 'tombArmed';
     ns.half = isPiece(captured) ? 0 : st.half + 1;
     if (sk) ns.used[side] = true;
+    // Phục Địa: quân địch bước vào bẫy → giữ chân (3 = đếm cả lượt đang đi, còn 2 lượt sau)
+    ns.stuck[to] = 0; ns.stuck[from] = 0;
+    var o = 1 - side;
+    if (ns.traps[o] === to && typeOf(piece) !== 'K') { ns.traps[o] = -2; ns.stuck[to] = 3; ns.sprung = to; }
     var got = springTick(st, ns, side, from, to);
     return finishTurn(ns, side, got || sk === 'rush');
   }
@@ -274,7 +299,7 @@
     if (!noSkill) ms = ms.concat(skillPseudo(st, side));
     for (var i = 0; i < ms.length; i++) {
       var m = ms[i];
-      if (st.bonus && typeOf(st.b[m.to]) === 'K' && isPiece(st.b[m.to])) continue; // nước thưởng không ăn Tướng
+      if ((st.bonus || !st.n) && typeOf(st.b[m.to]) === 'K' && isPiece(st.b[m.to])) continue; // nước thưởng / nước đầu ván không ăn Tướng
       var ns = applyMove(st, m);
       if (!inCheck(ns, side)) out.push(m);
     }
@@ -301,8 +326,10 @@
     if (st.half >= DRAW_HALFMOVES) return { over: true, winner: null, reason: 'no-capture' };
     return { over: false };
   }
+  var TCODE = { mountain: 'm', bridge: 'b', tomb: 't', tombArmed: 'T', spring: 's', springDry: 'd', fort: 'f', gate: 'g' };
   function positionKey(st) {
-    return st.b.join('') + '|' + st.terr.map(function (t) { return t ? t[0] : '-'; }).join('') + '|' +
+    return st.b.join('') + '|' + st.terr.map(function (t) { return t ? TCODE[t] || '?' : '-'; }).join('') + '|' +
+      (st.stuck ? st.stuck.join('') : '') + '|' + (st.traps ? st.traps.join(',') : '') + '|' +
       st.sp.join('') + '|' + st.turn + (st.bonus ? 'b' : '') + (st.used ? (st.used[0] ? 'u' : '-') + (st.used[1] ? 'u' : '-') : '');
   }
 

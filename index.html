@@ -141,6 +141,8 @@ svg#board{display:block;width:100%;height:auto;touch-action:manipulation;user-se
 .gline .gh{font-family:var(--han);font-size:18px;color:var(--gold);width:24px;text-align:center}
 .gline.used{opacity:.45}
 .gline b{color:var(--text)}
+button.trapb{border-color:#e0644f;color:#ffd9cf;flex:1}
+button.trapb.on{background:rgba(224,100,79,.28)}
 button.skill{background:linear-gradient(145deg,rgba(217,180,90,.28),rgba(217,180,90,.1));border-color:var(--gold);color:#fbe7ae;font-weight:700}
 button.skill.on{background:linear-gradient(145deg,#e6c46a,#b88f2f);color:#2a1f05}
 .skring{fill:rgba(240,194,74,.14);stroke:#f0c24a;stroke-width:3;filter:url(#glow)}
@@ -262,6 +264,7 @@ button.skill.on{background:linear-gradient(145deg,#e6c46a,#b88f2f);color:#2a1f05
       <div class="gdesc" id="gdesc"></div>
       <div class="budget"><div class="bar"><i id="barFill"></i></div><span id="budTxt"></span></div>
       <div class="pal" id="pal"></div>
+      <div class="btns"><button id="trapB" class="trapb">伏 Dời bẫy Phục Địa</button></div>
       <div class="msg" id="msgS"></div>
       <div class="sub">Xếp nhanh</div>
       <div class="btns" id="presets"></div>
@@ -291,7 +294,8 @@ button.skill.on{background:linear-gradient(145deg,#e6c46a,#b88f2f);color:#2a1f05
 <div id="help"><div class="box">
   <h2>Cách chơi</h2>
   <ol>
-    <li><b>Lộ bản đồ</b> — mỗi ván có 4 ô địa hình đối xứng, hiện công khai trước khi mua quân.</li>
+    <li><b>Lộ bản đồ</b> — mỗi ván có 4 ô địa hình đối xứng (2 trong 3 loại: Linh Tuyền, Thành Lũy, Truyền Tống), hiện công khai trước khi mua quân.</li>
+    <li><b>Phục Địa</b> — khi bày binh, mỗi bên giấu 1 bẫy ở hàng sát sông phía địch. Đối thủ không thấy bẫy của bạn.</li>
     <li><b>Bày binh mù</b> — 100 điểm mua quân (Đen đi sau được bù thêm 8 điểm), đặt vào 4 hàng sân nhà. Nửa sân địch bị sương che đến khi cả hai bấm Sẵn sàng.</li>
     <li><b>Chọn Tướng</b> — 6 vị Tướng, mỗi vị có một nội tại (giảm giá quân, thêm điểm…) và <b>một chiêu dùng 1 lần mỗi ván</b>. Bấm nút ✦ Chiêu khi đánh để dùng. Chiêu không bao giờ ăn Tướng.</li>
     <li><b>Sát cục</b> — luật Cờ Tướng đầy đủ (cản chân Mã, ngòi Pháo, lộ mặt Tướng, chiếu bí). Đỏ đi trước. 3 lần lặp thế hoặc 60 nước không ăn quân là hòa.</li>
@@ -314,14 +318,17 @@ const NS='http://www.w3.org/2000/svg';
 const NAMES={K:['帥','將'],A:['仕','士'],E:['相','象'],R:['俥','車'],C:['炮','砲'],H:['傌','馬'],P:['兵','卒']};
 const SIDE=['Đỏ','Đen'];
 const TERR={
-  mountain:{name:'Cao Sơn',col:'#5fb89a',rule:'Pháo đứng trên ô này bắn qua 1 hoặc 2 ngòi.'},
-  bridge:{name:'Cầu',col:'#d9a05a',rule:'Mã đứng trên ô này nhảy không bị cản chân.'},
-  tomb:{name:'Cổ Mộ',col:'#a79bd0',rule:'Quân bị ăn tại đây: khi quân ăn rời ô, nơi này thành Khối Đá vĩnh viễn (chặn đường, làm ngòi Pháo).'},
-  spring:{name:'Linh Tuyền',col:'#38d6c8',rule:'Giữ yên một quân 3 lượt của mình để đi thêm 1 nước (không được ăn Tướng).'}
+  spring:{name:'Linh Tuyền',col:'#38d6c8',rule:'Giữ yên một quân 3 lượt của mình để đi thêm 1 nước (không ăn Tướng). Dùng xong suối cạn.'},
+  fort:{name:'Thành Lũy',col:'#d9a05a',rule:'Quân đứng trên ô này không bị Xe, Pháo ăn (Mã, Tốt, Sĩ, Tượng vẫn ăn được).'},
+  gate:{name:'Truyền Tống',col:'#b48ef0',rule:'Hai cổng nối nhau: Xe, Pháo, Mã, Tốt đứng trên cổng được nhảy sang cổng kia (Tốt chỉ nhảy để tiến, không ăn Tướng).'},
+  trap:{name:'Phục Địa',col:'#e0644f',rule:'Mỗi bên giấu 1 bẫy ở bờ sông phía địch. Quân địch (trừ Tướng) giẫm vào bị giữ chân 2 lượt.'}
 };
+const LEGACY={mountain:{name:'Cao Sơn',col:'#5fb89a',rule:'Pháo đứng trên ô này bắn qua 1 hoặc 2 ngòi.'},bridge:{name:'Cầu',col:'#d9a05a',rule:'Mã đứng trên ô này nhảy không bị cản chân.'},
+  tomb:{name:'Cổ Mộ',col:'#a79bd0',rule:'Quân bị ăn tại đây hóa Khối Đá khi quân ăn rời ô.'}};
+const tinfo=k=>TERR[k]||LEGACY[k];
 const $=id=>document.getElementById(id);
 const svgEl=(t,a,parent)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(parent)parent.appendChild(e);return e;};
-const tkey=t=>t==='tombArmed'?'tomb':t;
+const tkey=t=>t==='tombArmed'?'tomb':t==='springDry'?'spring':t;
 
 // ---------- biểu tượng ----------
 function spiral(){let d='';for(let i=0;i<=60;i++){const t=i/60*Math.PI*4.2,r=1.2+t*1.55;d+=(i?'L':'M')+(Math.cos(t)*r).toFixed(1)+' '+(Math.sin(t)*r).toFixed(1)+' ';}return d;}
@@ -335,6 +342,11 @@ const ICON={
   tomb:()=>`<path d="M-12 16 V-6 A12 12 0 0 1 12 -6 V16 Z" fill="#a39cb2" stroke="#3a3548" stroke-width="1.8" stroke-linejoin="round"/>
     <path d="M0 -10 V3 M-5.5 -4.5 H5.5" stroke="#3a3548" stroke-width="2.2" stroke-linecap="round"/>
     <path d="M-19 16 H19" stroke="#3a3548" stroke-width="2.4" stroke-linecap="round"/><path d="M-16 11 q3 -3 6 0" stroke="#6a8f5a" stroke-width="2" fill="none"/>`,
+  fort:()=>`<path d="M-20 16 V-6 H-14 V-12 H-7 V-6 H-3 V-12 H3 V-6 H7 V-12 H14 V-6 H20 V16 Z" fill="#c9a26a" stroke="#4a3218" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M-5 16 V5 A5 5 0 0 1 5 5 V16" fill="#4a3218"/><path d="M-20 2 H20" stroke="#4a3218" stroke-width="1" opacity=".35"/>`,
+  gate:()=>`<ellipse rx="13" ry="19" fill="#2b1f45" stroke="#b48ef0" stroke-width="3"/><g class="swirl"><path d="M0 -12 A9 12 0 1 1 -8 6" stroke="#e7d8ff" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>
+    <path d="M-21 -16 L-14 -10 M21 -16 L14 -10 M-21 16 L-14 10 M21 16 L14 10" stroke="#b48ef0" stroke-width="2" stroke-linecap="round"/>`,
+  trap:()=>`<path d="M-18 10 L-10 -10 L-4 6 L0 -14 L4 6 L10 -10 L18 10 Z" fill="#e0644f" stroke="#5a1a10" stroke-width="1.8" stroke-linejoin="round"/><path d="M-22 13 H22" stroke="#5a1a10" stroke-width="2.6" stroke-linecap="round"/>`,
   spring:()=>`<g class="swirl"><path d="${spiral()}" fill="none" stroke="#1fb7aa" stroke-width="3.2" stroke-linecap="round"/></g><circle r="3.2" fill="#d4fbf5"/>`
 };
 const STONE=`<path d="M-21 13 L-25 -2 L-12 -19 L6 -21 L22 -8 L25 10 L8 19 Z" fill="url(#stoneG)" stroke="#2c2f33" stroke-width="2.2" stroke-linejoin="round"/>
@@ -363,7 +375,7 @@ const SFX={
 };
 
 // ---------- trạng thái ----------
-const G={ gen:[null,null], lastGen:[null,null], skill:false, mode:'ai', level:'medium', seed:0, terrain:[], phase:'landing', side:0, items:[{},{}], last:[null,null], sids:[{},{}],
+const G={ trap:[null,null], lastTrap:[null,null], gen:[null,null], lastGen:[null,null], skill:false, mode:'ai', level:'medium', seed:0, terrain:[], phase:'landing', side:0, items:[{},{}], last:[null,null], sids:[{},{}],
           pick:null, st:null, ids:new Array(90).fill(null), hist:[], sel:-1, selMoves:[], lastMove:null, over:null, aiBusy:false, tok:0 };
 let seq=0; const els=new Map(), meta=new Map();
 function newId(ch){const id=++seq; meta.set(id,ch); return id;}
@@ -440,27 +452,38 @@ function drawTiles(){
   const st=G.st, t=$('tiles'), b=$('badges'), m=$('marks'); t.innerHTML=''; b.innerHTML=''; m.innerHTML='';
   for(let i=0;i<90;i++){
     const type=st.terr[i]; if(!type) continue;
-    const key=tkey(type), x=cx(i%9), y=cy((i/9)|0), d=TERR[key];
+    const key=tkey(type), x=cx(i%9), y=cy((i/9)|0), d=tinfo(key), dry=type==='springDry';
+    if(dry){ const dg=svgEl('g',{opacity:.35},t); svgEl('circle',{cx:x,cy:y,r:26,fill:'none',stroke:'#7c8a80','stroke-width':2,'stroke-dasharray':'3 4'},dg); badge(key,x,y,.7,dg); continue; }
     const circ=svgEl('circle',{cx:x,cy:y,r:32,fill:d.col,opacity:.28},t);
     svgEl('title',{},circ).textContent=d.name+': '+d.rule;
     svgEl('circle',{cx:x,cy:y,r:32,fill:'none',stroke:d.col,'stroke-width':2,opacity:.8,'stroke-dasharray':type==='tombArmed'?'4 3':''},t);
     badge(key,x,y,1,t);
     if(E.isPiece(st.b[i])){ svgEl('circle',{cx:x+21,cy:y-21,r:11,fill:'#1a2a25',stroke:d.col,'stroke-width':2},b); badge(key,x+21,y-21,.36,b); }
     if(key==='spring'){
-      const n=st.sp[i], R=36;
-      for(let k=0;k<3;k++){
-        const a0=-Math.PI/2+k*2*Math.PI/3+.18, a1=a0+2*Math.PI/3-.36;
+      const n=st.sp[i], R=36, own=E.isPiece(st.b[i])?E.sideOf(st.b[i]):0, need=E.springTurns(st,own);
+      for(let k=0;k<need;k++){
+        const a0=-Math.PI/2+k*2*Math.PI/need+.18, a1=a0+2*Math.PI/need-.36;
         svgEl('path',{d:`M${x+R*Math.cos(a0)} ${y+R*Math.sin(a0)} A${R} ${R} 0 0 1 ${x+R*Math.cos(a1)} ${y+R*Math.sin(a1)}`,
           fill:'none',stroke:k<n?'#38d6c8':'rgba(60,70,60,.35)','stroke-width':4,'stroke-linecap':'round',filter:k<n?'url(#glow)':''},b);
       }
-      if(G.phase==='play'&&E.isPiece(st.b[i])){ svgEl('text',{x:x,y:y+50,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#0f6e66'},b).textContent=n+'/3'; }
+      if(G.phase==='play'&&E.isPiece(st.b[i])){ svgEl('text',{x:x,y:y+50,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#0f6e66'},b).textContent=n+'/'+need; }
     }
   }
+  // Phục Địa: bẫy nhà (chỉ người cầm bẫy thấy) — ván với máy: thấy bẫy của mình; 2 người cùng máy: ẩn khi đánh
+  const myTrap=G.phase==='setup'?G.trap[G.side]:(G.phase==='play'&&G.mode==='ai'&&st.traps&&st.traps[0]>=0?st.traps[0]:-1);
+  if(myTrap>=0){ const x=cx(myTrap%9), y=cy((myTrap/9)|0), tg=svgEl('g',{opacity:G.phase==='play'?.55:.95},t);
+    svgEl('circle',{cx:x,cy:y,r:27,fill:'rgba(224,100,79,.18)',stroke:'#e0644f','stroke-width':2,'stroke-dasharray':'5 4'},tg); badge('trap',x,y,.8,tg); }
   if(G.phase!=='play') return;
+  if(st.stuck) for(let i=0;i<90;i++) if(st.stuck[i]>0&&E.isPiece(st.b[i])){ const x=cx(i%9), y=cy((i/9)|0);
+    svgEl('circle',{cx:x,cy:y,r:30,fill:'none',stroke:'#e0644f','stroke-width':3,'stroke-dasharray':'4 3'},m);
+    svgEl('circle',{cx:x+21,cy:y+21,r:11,fill:'#5a1a10',stroke:'#e0644f','stroke-width':2},b);
+    svgEl('text',{x:x+21,y:y+25.5,'text-anchor':'middle','font-size':13,'font-weight':800,fill:'#ffd9cf'},b).textContent=st.stuck[i]; }
   if(G.lastMove){ [G.lastMove.from,G.lastMove.to].forEach((i,k)=>svgEl('rect',{x:cx(i%9)-29,y:cy((i/9)|0)-29,width:58,height:58,rx:12,fill:'none',stroke:'#c79a2b','stroke-width':2.2,opacity:k?.9:.5,'stroke-dasharray':k?'':'5 4'},m)); }
   [0,1].forEach(s=>{ const k=E.findKing(st.b,s); if(k>=0&&!G.over&&E.inCheck(st,s)) svgEl('circle',{cx:cx(k%9),cy:cy((k/9)|0),r:31,class:'chk'},m); });
 }
 function between(a,b){
+  // -1 nếu hai ô không thẳng hàng (vd. nhảy cổng Truyền Tống) — tránh lặp vô tận
+  if(((a/9)|0)!==((b/9)|0)&&a%9!==b%9) return -1;
   const st=G.st, dr=Math.sign(((b/9)|0)-((a/9)|0)), dc=Math.sign(b%9-a%9); let n=0, r=((a/9)|0)+dr, c=a%9+dc;
   while(r*9+c!==b){ if(st.b[r*9+c]!=='.') n++; r+=dr; c+=dc; } return n;
 }
@@ -483,6 +506,9 @@ function drawHints(){
         svgEl('circle',{cx:x,cy:y,r:30,class:'capring'+(two?' gold':'')},h);
       } else svgEl('circle',{cx:x,cy:y,r:7.5,class:'dot'},h);
     });
+  } else if(G.phase==='setup'&&G.pick&&G.pick.kind==='trap'){
+    SU.trapCells(G.side,G.terrain).forEach(i=>{ svgEl('rect',{x:cx(i%9)-27,y:cy((i/9)|0)-27,width:54,height:54,rx:12,fill:'rgba(224,100,79,.16)',stroke:'#e0644f','stroke-width':1.4,'stroke-dasharray':'3 4'},h);
+      svgEl('circle',{cx:cx(i%9),cy:cy((i/9)|0),r:5.5,fill:'#e0644f'},h); });
   } else if(G.phase==='setup'&&G.pick){
     const items=G.items[G.side], p=G.pick;
     const type=p.kind==='new'?p.type:items[p.idx];
@@ -538,9 +564,9 @@ function enterReveal(){
   G.phase='reveal'; G.over=null; G.hist=[]; G.sel=-1; G.selMoves=[]; G.lastMove=null; G.pick=null; G.tok++; G.aiBusy=false;
   $('over').classList.remove('on'); noFog(); clearPieces();
   G.st=viewState(); show('pReveal');
-  const kinds={}; G.terrain.forEach(t=>kinds[t.type]=true);
+  const kinds={}; G.terrain.forEach(t=>kinds[t.type]=true); kinds.trap=true;
   $('found').innerHTML=Object.keys(kinds).map(k=>{const d=TERR[k];
-    return `<div class="lg"><svg viewBox="-34 -34 68 68"><circle r="32" fill="${d.col}" opacity=".3"/><circle r="32" fill="none" stroke="${d.col}" stroke-width="2"/>${ICON[k]()}</svg><div><b>${d.name} ×2</b><span>${d.rule}</span></div></div>`;}).join('');
+    return `<div class="lg"><svg viewBox="-34 -34 68 68"><circle r="32" fill="${d.col}" opacity=".3"/><circle r="32" fill="none" stroke="${d.col}" stroke-width="2"/>${ICON[k]()}</svg><div><b>${d.name}${k==='trap'?' (mọi ván)':' ×2'}</b><span>${d.rule}</span></div></div>`;}).join('');
   $('msgR').textContent='Chạm vào một ô địa hình trên bàn để xem luật.'; $('msgR').classList.remove('err');
   syncPieces(true); render(); banner('Bản đồ trận này'); SFX.place();
   buildLegend();
@@ -549,6 +575,7 @@ function startSetup(side){
   G.phase='setup'; G.side=side; G.pick=null; G.tok++; $('banner').classList.remove('show');
   G.items[side]=SU.defaultItems(side); G.sids[side]={}; G.items[side]&&Object.keys(G.items[side]).forEach(k=>G.sids[side][k]=newId(side===0?'K':'k'));
   G.gen[side]=G.lastGen[side]||SU.GENERALS[(Math.random()*SU.GENERALS.length)|0].id;
+  G.trap[side]=G.lastTrap[side]!==null&&SU.validTrap(side,G.lastTrap[side],G.terrain)?G.lastTrap[side]:SU.randomTrap(side,Math.random,G.terrain);
   clearPieces(); drawFog(side); show('pSetup'); buildGens(); buildPalette(); buildPresets();
   $('setupPhase').textContent='Pha 2 · Bày binh mù · '+(G.mode==='local'?'Phe '+SIDE[side]:'Quân của bạn');
   G.st=viewState(); setupIdsToBoard(); syncPieces(); render(); updateSetupUI();
@@ -578,6 +605,7 @@ function updateSetupUI(){
     b.classList.toggle('sel',!!(G.pick&&G.pick.kind==='new'&&G.pick.type===t));
   });
   $('rm').disabled=!(G.pick&&G.pick.kind==='move'&&items[G.pick.idx]!=='K');
+  $('trapB').classList.toggle('on',!!(G.pick&&G.pick.kind==='trap'));
   $('reuse').disabled=!G.last[side];
   $('ready').disabled=!v.ok;
   $('errs').className='errs'+(v.ok?' good':''); $('errs').innerHTML=v.ok?'✓ Đội hình hợp lệ — bấm SẴN SÀNG khi xong.':'• '+v.errors.join('<br>• ');
@@ -606,6 +634,10 @@ function refreshSetup(){ G.st=viewState(); setupIdsToBoard(); syncPieces(); els.
 
 function onSetupCell(i){
   const side=G.side, items=G.items[side], p=G.pick;
+  if(p&&p.kind==='trap'){
+    if(!SU.validTrap(side,i,G.terrain)){ setMsg('Bẫy chỉ đặt ở hàng sát sông phía địch (ô sáng đỏ).',true); return toast('Chọn ô sáng đỏ'); }
+    G.trap[side]=i; G.pick=null; SFX.place(); setMsg('Đã giấu bẫy. Quân địch giẫm vào sẽ bị giữ chân 2 lượt.'); return refreshSetup();
+  }
   if(items[i]){ // chạm quân đã đặt
     if(p&&p.kind==='move'&&p.idx===i) G.pick=null; else G.pick={kind:'move',idx:i};
     return refreshSetup();
@@ -630,8 +662,8 @@ function removePicked(){
 }
 function ready(){
   const side=G.side, v=SU.validate(side,G.items[side],G.gen[side]); if(!v.ok) return;
-  G.last[side]=Object.assign({},G.items[side]); G.lastGen[side]=G.gen[side];
-  if(G.mode==='ai'){ G.gen[1]=AI.chooseGeneral(); G.items[1]=AI.chooseSetup(1,G.level,null,G.gen[1]); beginPlay(); }
+  G.last[side]=Object.assign({},G.items[side]); G.lastGen[side]=G.gen[side]; G.lastTrap[side]=G.trap[side];
+  if(G.mode==='ai'){ G.gen[1]=AI.chooseGeneral(); G.items[1]=AI.chooseSetup(1,G.level,null,G.gen[1]); G.trap[1]=AI.chooseTrap(1,Math.random,G.terrain); beginPlay(); }
   else if(side===0){ cover(1); }
   else beginPlay();
 }
@@ -643,7 +675,7 @@ function cover(side){
 }
 function beginPlay(){
   G.phase='play'; G.over=null; G.hist=[]; G.sel=-1; G.selMoves=[]; G.lastMove=null; G.pick=null; G.tok++;
-  G.skill=false; clearPieces(); G.st=SU.buildState(G.items[0],G.items[1],G.terrain,G.gen);
+  G.skill=false; clearPieces(); G.st=SU.buildState(G.items[0],G.items[1],G.terrain,G.gen,G.trap);
   G.ids=G.st.b.map(ch=>E.isPiece(ch)?newId(ch):null);
   const g0=SU.general(G.gen[0]), g1=SU.general(G.gen[1]);
   show('pPlay'); syncPieces(false); liftFog(); banner(g0.han+' '+g0.name+'  vs  '+g1.name+' '+g1.han); SFX.start();
@@ -654,7 +686,7 @@ function beginPlay(){
 function snap(){return {st:G.st, ids:G.ids.slice(), last:G.lastMove};}
 function onCell(i){
   if(G.phase==='setup') return onSetupCell(i);
-  if(G.phase==='reveal'){ const k=tkey(G.st.terr[i]); if(k) setMsg(TERR[k].name+': '+TERR[k].rule); return; }
+  if(G.phase==='reveal'){ const k=tkey(G.st.terr[i]); if(k) setMsg(tinfo(k).name+': '+tinfo(k).rule); return; }
   if(G.phase!=='play'||G.over||G.aiBusy) return;
   if(G.mode==='ai'&&G.st.turn===1) return;
   if(G.skill) return onSkillCell(i);
@@ -665,10 +697,12 @@ function onCell(i){
     G.sel=i; G.selMoves=E.movesFrom(st,i);
     const el=els.get(G.ids[i]); if(el) el.classList.add('sel');
     const k=tkey(st.terr[i]);
-    setMsg(G.selMoves.length?(k?TERR[k].name+': '+TERR[k].rule:'Chọn chấm xanh để đi, vòng đỏ để ăn.'):'Quân này không có nước đi hợp lệ.');
+    setMsg(st.stuck&&st.stuck[i]>0?'Quân này đang dính Phục Địa: còn bị giữ '+st.stuck[i]+' lượt.':
+      G.selMoves.length?(k&&st.terr[i]!=='springDry'?tinfo(k).name+': '+tinfo(k).rule:'Chọn chấm xanh để đi, vòng đỏ để ăn.'):'Quân này không có nước đi hợp lệ.');
   } else {
     G.sel=-1; G.selMoves=[]; const k=tkey(st.terr[i]);
-    if(k) setMsg(TERR[k].name+': '+TERR[k].rule+(st.terr[i]==='tombArmed'?' (đã có quân bị ăn: quân đứng trên ô rời đi sẽ để lại đá)':''));
+    if(st.terr[i]==='springDry') setMsg('Linh Tuyền đã cạn: ô thường.');
+    else if(k) setMsg(tinfo(k).name+': '+tinfo(k).rule);
     else if(ch==='X') setMsg('Khối Đá: không đi qua, không ăn được; làm ngòi cho Pháo và chắn đường nhìn của hai Tướng.');
     else setMsg('');
   }
@@ -723,6 +757,9 @@ function doMoveCore(mv){
   const wasBonus=st.bonus; G.st=next; G.lastMove={from,to}; G.sel=-1; G.selMoves=[];
   syncPieces();
   let note='';
+  if(next.sprung>=0){ const vic=SU.NAME[E.typeOf(next.b[to])]; setTimeout(()=>{ banner('伏 Phục Địa! '+vic+' bị giữ chân'); SFX.stone(); burst(to,'#e0644f'); },260);
+    note=SIDE[mover]+' giẫm bẫy: '+vic+' bị giữ chân 2 lượt.'; }
+  else if(st.terr[from]==='gate'&&to===89-from){ burst(from,'#b48ef0'); setTimeout(()=>burst(to,'#b48ef0'),200); note='Truyền Tống!'; }
   if(mv.skill){ const g=SU.general(st.gen[mover]); banner('✦ '+g.name+' · '+g.skill); SFX.bonus(); note=SIDE[mover]+' dùng chiêu '+g.skill+'.'; }
   afterMove(next,stoneBorn,wasBonus,note);
 }
@@ -756,7 +793,7 @@ function maybeAI(){
   G.aiBusy=true; const tok=G.tok; setMsg('Đen đang suy nghĩ…'); updateUI();
   setTimeout(()=>{
     if(tok!==G.tok||G.over) return;
-    const mv=AI.chooseMove(G.st,G.level); G.aiBusy=false;
+    const seen={}; G.hist.forEach(h=>{ const k=E.positionKey(h.st); seen[k]=(seen[k]||0)+1; }); const mv=AI.chooseMove(G.st,G.level,null,{seen}); G.aiBusy=false;
     if(mv) doMove(mv);
   },520);
 }
@@ -799,7 +836,7 @@ function updateUI(){
 }
 function render(){ drawTiles(); drawHints(); updateUI(); }
 function buildLegend(){
-  const html=Object.keys(TERR).map(k=>{const d=TERR[k], present=G.terrain.some(t=>t.type===k);
+  const html=Object.keys(TERR).map(k=>{const d=TERR[k], present=k==='trap'||G.terrain.some(t=>t.type===k);
     return `<div class="lg ${present||G.phase==='landing'?'':'dim'}"><svg viewBox="-34 -34 68 68"><circle r="32" fill="${d.col}" opacity=".3"/><circle r="32" fill="none" stroke="${d.col}" stroke-width="2"/>${ICON[k]()}</svg><div><b>${d.name}${present?' ●':''}</b><span>${d.rule}</span></div></div>`;}).join('');
   $('legend').innerHTML=html; $('helpLegend').innerHTML=html.replace(/ dim/g,'').replace(/ ●/g,'');
 }
@@ -816,6 +853,7 @@ $('lvMed').onclick=()=>{ G.level='medium'; $('lvMed').className='on'; $('lvEasy'
 $('toSetup').onclick=()=>{ if(G.mode==='local') cover(0); else startSetup(0); };
 $('reroll').onclick=newMap; $('newmap').onclick=newMap; $('rematch').onclick=rematch;
 $('skillB').onclick=toggleSkill;
+$('trapB').onclick=()=>{ ac(); G.pick=(G.pick&&G.pick.kind==='trap')?null:{kind:'trap'}; if(G.pick) setMsg('Chạm một ô sáng đỏ (bờ sông phía địch) để giấu bẫy.'); refreshSetup(); };
 $('rnd').onclick=()=>{ G.items[G.side]=SU.randomSetup(G.side,Math.random,G.gen[G.side]); applyItems(); setMsg('Đội hình ngẫu nhiên.'); };
 $('clr').onclick=()=>{ G.items[G.side]=SU.defaultItems(G.side); applyItems(); };
 $('reuse').onclick=()=>{ if(G.last[G.side]){ G.items[G.side]=Object.assign({},G.last[G.side]); applyItems(); setMsg('Đã dùng lại đội hình ván trước.'); } };

@@ -33,10 +33,10 @@ const ARCH = {};
 Object.keys(LISTS).forEach(k => { ARCH[k] = fit(LISTS[k]); const v = SU.validate(0, ARCH[k]); if (!v.ok) throw new Error(k + ': ' + v.errors.join(';')); });
 
 function playGame(redItems, blackItems, mapSeed, rnd, gens) {
-  const g = new E.Game(SU.buildState(redItems, blackItems, SU.generateMap(mapSeed), gens));
+  const g = new E.Game(SU.buildState(redItems, blackItems, SU.generateMap(mapSeed), gens, [SU.randomTrap(0, rnd, SU.generateMap(mapSeed)), SU.randomTrap(1, rnd, SU.generateMap(mapSeed))]));
   let res = null, n = 0;
   while (!res && n < maxPlies) {
-    const m = AI.chooseMove(g.state, 'medium', rnd, { depth: depth, ms: 4000 });
+    const m = AI.chooseMove(g.state, 'medium', rnd, { depth: depth, ms: 4000, seen: g.keys });
     if (!m) break;
     res = g.play(m); n++;
   }

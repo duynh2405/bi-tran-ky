@@ -27,6 +27,9 @@
       if (tr === 'spring' && t !== 'K') v += 9 + st.sp[i] * 5;
       else if (tr === 'mountain' && t === 'C') v += 9;
       else if (tr === 'bridge' && t === 'H') v += 7;
+      else if (tr === 'fort' && t !== 'K') v += 6;
+      else if (tr === 'gate' && t !== 'K') v += 4;
+      if (st.stuck && st.stuck[i] > 0) v -= 4 * st.stuck[i];
       score += side === ai ? v : -v;
     }
     // chiêu Tướng chưa dùng là một lá bài tẩy: giữ lại trừ khi dùng có lợi rõ
@@ -89,6 +92,8 @@
           var ns = E.applyMove(st, order[i]), v;
           if (E.findKing(ns.b, 1 - ai) < 0) v = WIN + d;
           else v = search(ns, d - 1, alpha, Infinity, ai, ctx);
+          // tránh lặp thế khi đang hơn (opts.seen = {positionKey: số lần đã gặp}); đang thua thì lặp để cầu hòa là được
+          if (opts.seen && v > -60 && v < WIN - 100) { var rep = opts.seen[E.positionKey(ns)] || 0; if (rep) v -= 35 * rep; }
           // nước đi thưởng: lượt vẫn của AI → search đã xử lý bằng st.turn
           scored.push({ m: order[i], v: v });
           if (v > iterScore) { iterScore = v; iterBest = order[i]; }
@@ -109,6 +114,9 @@
 
   function chooseMove(st, level, rand, opts) {
     rand = rand || Math.random;
+    // AI không được biết bẫy bí mật của đối thủ: tìm nước trên bản sao đã xóa bẫy đó
+    var foe = 1 - st.turn;
+    if (st.traps && st.traps[foe] >= 0) { st = E.clone(st); st.traps[foe] = -1; }
     return level === 'easy' ? easyMove(st, rand) : mediumMove(st, rand, opts);
   }
 
@@ -122,7 +130,8 @@
     return SU.randomSetup(side, rand, gen);
   }
   // AI chọn Tướng ngẫu nhiên (không biết Tướng của người chơi)
+  function chooseTrap(side, rand, terrain) { return SU.randomTrap(side, rand, terrain); }
   function chooseGeneral(rand) { rand = rand || Math.random; return SU.GENERALS[(rand() * SU.GENERALS.length) | 0].id; }
 
-  return { evaluate: evaluate, chooseMove: chooseMove, chooseSetup: chooseSetup, chooseGeneral: chooseGeneral, easyMove: easyMove, mediumMove: mediumMove };
+  return { evaluate: evaluate, chooseMove: chooseMove, chooseSetup: chooseSetup, chooseGeneral: chooseGeneral, chooseTrap: chooseTrap, easyMove: easyMove, mediumMove: mediumMove };
 });
