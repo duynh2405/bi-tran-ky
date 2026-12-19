@@ -521,5 +521,26 @@ group('16. Địa hình mới (19/12): Linh Tuyền cạn · Thành Lũy · Truy
   ok(E.inCheck(ns, 1) && E.legalMoves(ns).length > 0, 'Đen thấy mình bị chiếu và được gỡ');
 }
 
+// ---------- Ví Ngân Lượng + chủ đề (đồ trang trí) ----------
+{
+  const W = require('./wallet.js'), TH = require('./themes.js');
+  let s = W.fresh();
+  ok(s.coins === 0 && s.eq.board === 'hacthach' && W.owns(s, 'ngoc') && !W.owns(s, 'sonmai'), 'Ví mới: 0 lượng, đồ mặc định có sẵn');
+  ok(W.buy(s, 'sonmai') !== null && !W.owns(s, 'sonmai') && s.coins === 0, 'Thiếu tiền thì không mua được');
+  ok(W.equip(s, 'sonmai') !== null && s.eq.board === 'hacthach', 'Chưa có thì không dùng được');
+  eq([W.login(s, '2026-12-19'), W.login(s, '2026-12-19'), W.login(s, '2026-12-20'), W.login(s, '2026-12-22')], [20, 0, 25, 20], 'Quà đăng nhập: 1 lần/ngày, liên tục tăng, đứt chuỗi thì lại từ đầu');
+  let r = W.reward(s, { mode: 'ai', level: 'medium', result: 'w', plies: 40, mate: true, skill: true, day: 'x' });
+  eq(r.total, 75, 'Thắng máy Vừa bằng chiếu bí, có dùng chiêu = 60+10+5');
+  eq([W.reward(s, { mode: 'ai', level: 'easy', result: 'w', plies: 10 }).total, W.reward(s, { mode: 'ai', result: 'd' }).total,
+      W.reward(s, { mode: 'ai', result: 'l', plies: 19 }).total, W.reward(s, { mode: 'ai', result: 'l', plies: 20 }).total], [30, 15, 0, 10], 'Thưởng Dễ/hòa/thua sớm/thua có đánh');
+  for (let k = 0; k < 7; k++) { const info = { mode: 'local', plies: 30, day: '2026-12-22' }; W.applyReward(s, info, W.reward(s, info)); }
+  eq(s.pp.n, 5, 'Ván 2 người chỉ thưởng 5 ván/ngày');
+  s.coins = 2000; ok(W.buy(s, 'sonmai') === null && s.coins === 200 && W.equip(s, 'sonmai') === null && s.eq.board === 'sonmai', 'Mua Hiếm 1800 rồi dùng được');
+  const back = W.unpack(W.pack(s)); ok(back.coins === 200 && back.eq.board === 'sonmai', 'Lưu rồi đọc lại đúng');
+  const bad = JSON.parse(W.pack(s)); bad.d = bad.d.replace('"coins":200', '"coins":99999');
+  ok(W.unpack(JSON.stringify(bad)).coins === 0, 'Sửa tay số lượng thì ví bị đặt lại');
+  ok(TH.SLOTS.every(sl => sl.list.filter(i => i.tier === 0).length === 1 && new Set(sl.list.map(i => i.id)).size === sl.list.length), 'Mỗi ô có đúng 1 món mặc định, id không trùng');
+}
+
 console.log('\n==== ' + pass + ' đạt, ' + fail + ' lỗi ====');
 if (fail) { console.log('Lỗi: ' + failures.join(' | ')); process.exit(1); }

@@ -8,11 +8,11 @@
 - Phong cách mặc định mới **Hắc Thạch Kim Tuyến**: bàn cẩm thạch đen vân trắng, lưới vàng; quân Đỏ ngọc trắng chữ son, quân Đen hắc thạch chữ vàng; giao diện than chì viền vàng; màn chính thủy mặc đen trắng. 2D và 3D cùng bộ vật liệu. Sương mù khói mực.
 - Đã khóa cầm dọc: `screenOrientation="portrait"` trong AndroidManifest. Web gọi `screen.orientation.lock`, nếu cầm ngang trên điện thoại thì hiện màn "Xoay dọc".
 - 6 chân dung Tướng của Codex đã gắn (WebP 256 ở `img/`, `build.py` nhúng vào bản gộp) ở 4 chỗ: ô chọn Tướng, thanh người chơi, thẻ thông tin, băng tung chiêu.
-- Tác giả: **Nguyễn Hải Duy (duy.luma)** (hằng `AUTHOR`). Có dòng ký tên ở màn chính, trang Ghi công (tác giả, lập trình cùng Claude, minh họa bằng công cụ ảnh OpenAI, font OFL, three.js/Capacitor MIT) và dòng ©. Số phiên bản hiện ở góc trên màn chính và trong Cài đặt.
+- Tác giả: **Nguyễn Hải Duy (duy.luma)** (hằng `AUTHOR`). Màn chính ký gọn "from duy.luma", trang Ghi công (tác giả, lập trình cùng Claude, minh họa bằng công cụ ảnh OpenAI, font OFL, three.js/Capacitor MIT) và dòng ©. Số phiên bản hiện ở góc trên màn chính và trong Cài đặt.
 - Ảnh Store của Codex (icon, bìa, splash) vẽ theo phong cách cũ, chưa dùng. Đã gửi phiếu YC-01b để vẽ lại.
-- Bản thiết kế shop trang trí + tự phối giao diện: `docs/SHOP-TRANG-TRI.md`, **chờ Sếp duyệt** trước khi làm.
-- Đã kiểm: selftest 163/163; chụp 360px (màn chính, ghi công, bày binh, đánh, tung chiêu, thẻ Tướng) và PC 3D. Chưa kiểm trên điện thoại thật, chưa build APK.
-- Tiếp theo: Sếp duyệt shop → làm hệ chủ đề (`themes.js`) + Tủ đồ, rồi ví/shop. Gắn ảnh YC-01b khi Codex giao. Soát tiếp màn kết quả, Cách chơi, mẹo theo phong cách mới.
+- **Shop trang trí đã chạy** (Sếp duyệt 19/12): ví Ngân Lượng, 4 ô phối đồ (mặt bàn, bộ quân, nền, hiệu ứng ăn quân), 21 món, quà đăng nhập, thưởng cuối ván (mỗi ván 1 lần, kể cả khi bấm Đi lại). Dữ liệu ở `themes.js`, logic ví ở `wallet.js` (có test), giao diện trong `index.html` (`applyTheme`, `renderShop`). Ví lưu `btkWallet` có kiểm tổng. Chưa làm: nhiệm vụ ngày, rương, shop xoay vòng (xem `docs/SHOP-TRANG-TRI.md`).
+- Đã kiểm: selftest 174/174 (thêm 11 test ví); chụp 360px (màn chính, ghi công, bày binh, đánh, tung chiêu, thẻ Tướng) và PC 3D. Chưa kiểm trên điện thoại thật, chưa build APK.
+- Tiếp theo: tạo nhạc nền bằng Suno (Sếp có Pro, đăng nhập ở Chrome; chỉ dùng 1 lượt tải). Làm lại tiếng hiệu ứng tinh tế bằng công cụ AI âm thanh có trong máy (xem thư mục Wishbrawl). Rồi nhiệm vụ ngày + rương. Gắn ảnh YC-01b khi Codex giao. Soát tiếp màn kết quả, Cách chơi, mẹo theo phong cách mới.
 - Lệnh: `node selftest.js`, `npm run build`, `npm run android:sync`. Thêm `?debug` vào URL để hiện FPS 3D.
 
 ## Quyết định còn hiệu lực

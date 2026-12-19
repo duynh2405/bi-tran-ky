@@ -1,4 +1,6 @@
-# Shop trang trí + tự phối giao diện — bản thiết kế (19/12/2026, chờ Sếp duyệt)
+# Shop trang trí + tự phối giao diện — bản thiết kế (19/12/2026, Sếp đã duyệt)
+
+**Đã làm (v0.10.0):** ví Ngân Lượng (`wallet.js`), 4 ô phối đồ, 21 món (`themes.js`: 7 mặt bàn, 6 bộ quân, 4 nền, 4 hiệu ứng), Cửa hàng kiêm Tủ đồ có xem thử, mua bằng 2 lần chạm, thưởng cuối ván, quà đăng nhập 7 ngày. **Chưa làm:** nhiệm vụ ngày, thành tích, rương, shop xoay vòng, nền Cung điện đêm (chờ ảnh Codex).
 
 Mục tiêu: cho vui, có thứ để "cày". **Chỉ đồ trang trí, không ảnh hưởng thắng thua.** Không nạp tiền thật, không quảng cáo, mọi thứ lưu trong máy (giữ đúng chính sách riêng tư hiện tại). Game chơi ngoại tuyến, nên người chơi có thể tự sửa dữ liệu để gian lận. Chấp nhận điều đó vì không có xếp hạng online.
 

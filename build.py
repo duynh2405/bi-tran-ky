@@ -2,7 +2,7 @@
 import re, pathlib
 root = pathlib.Path(__file__).parent
 html = (root / 'index.html').read_text(encoding='utf8')
-for name in ['engine.js', 'setup.js', 'ai.js', 'render3d.js']:
+for name in ['themes.js', 'wallet.js', 'engine.js', 'setup.js', 'ai.js', 'render3d.js']:
     js = (root / name).read_text(encoding='utf8').replace('</script>', '<\\/script>')
     sid = 'src-' + name[:-3]
     html = html.replace('<script src="%s" id="%s"></script>' % (name, sid), '<script id="%s">\n' % sid + js + '\n</script>')

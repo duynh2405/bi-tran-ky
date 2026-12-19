@@ -16,22 +16,33 @@ const sideOf = ch => (ch === ch.toUpperCase() ? 0 : 1);
 const ease = t => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
 // ---------- kết cấu vẽ bằng canvas ----------
-function boardTexture(maxAniso) {
+function boardTexture(maxAniso, B) {
   const W = 1024, H = Math.round(W * 10.1 / 9.1), cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
   const g = cv.getContext('2d'), s = W / 9.1, ox = s * 0.55, oy = s * 0.55;
   const grd = g.createLinearGradient(0, 0, W, H);
-  grd.addColorStop(0, '#232327'); grd.addColorStop(0.5, '#121214'); grd.addColorStop(1, '#1d1d21');
+  grd.addColorStop(0, B.base[0]); grd.addColorStop(0.5, B.base[1]); grd.addColorStop(1, B.base[2]);
   g.fillStyle = grd; g.fillRect(0, 0, W, H);
-  // vân cẩm thạch: các đường cong trắng mảnh, mờ
-  for (let k = 0; k < 26; k++) {
-    let x = Math.random() * W, y = Math.random() * H, a = Math.random() * Math.PI * 2;
-    g.strokeStyle = `rgba(235,236,240,${0.05 + Math.random() * 0.16})`; g.lineWidth = 0.6 + Math.random() * 1.8; g.beginPath(); g.moveTo(x, y);
-    for (let j = 0; j < 60; j++) { a += (Math.random() - 0.5) * 0.5; x += Math.cos(a) * 14; y += Math.sin(a) * 14; g.lineTo(x, y); }
-    g.stroke();
+  const v = B.vein, rgb = hexRgb(v.col);
+  if (v.kind === 'marble') {          // vân đá: đường cong mảnh, mờ
+    for (let k = 0; k < 26; k++) {
+      let x = Math.random() * W, y = Math.random() * H, a = Math.random() * Math.PI * 2;
+      g.strokeStyle = `rgba(${rgb},${(0.05 + Math.random() * 0.16) * v.a / 0.28})`; g.lineWidth = 0.6 + Math.random() * 1.8; g.beginPath(); g.moveTo(x, y);
+      for (let j = 0; j < 60; j++) { a += (Math.random() - 0.5) * 0.5; x += Math.cos(a) * 14; y += Math.sin(a) * 14; g.lineTo(x, y); }
+      g.stroke();
+    }
+  } else if (v.kind === 'paper') {    // sợi giấy
+    for (let k = 0; k < 2600; k++) { g.fillStyle = `rgba(${rgb},${Math.random() * 0.1 * v.a})`; g.fillRect(Math.random() * W, Math.random() * H, 1 + Math.random() * 2, 1 + Math.random() * 2); }
+  } else if (v.kind === 'wood') {     // thớ gỗ dọc
+    for (let k = 0; k < 140; k++) {
+      const x0 = Math.random() * W, amp = 2 + Math.random() * 8, f = 0.003 + Math.random() * 0.008, ph = Math.random() * 6;
+      g.strokeStyle = `rgba(${rgb},${(0.04 + Math.random() * 0.12) * v.a})`; g.lineWidth = 0.6 + Math.random() * 2.4; g.beginPath();
+      for (let y = 0; y <= H; y += 8) { const xx = x0 + Math.sin(y * f + ph) * amp; y ? g.lineTo(xx, y) : g.moveTo(xx, y); }
+      g.stroke();
+    }
   }
   const X = c => ox + c * s, Y = r => oy + r * s;
-  g.strokeStyle = '#d4ad55'; g.lineCap = 'round';
+  g.strokeStyle = B.ink; g.lineCap = 'round';
   // nét bút: dày mỏng nhẹ
   const line = (x1, y1, x2, y2, w) => { g.lineWidth = w; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
   for (let r = 0; r < 10; r++) line(X(0), Y(r), X(8), Y(r), r === 0 || r === 9 ? 5 : 2.6);
@@ -42,24 +53,25 @@ function boardTexture(maxAniso) {
   }
   [[0, 2], [7, 9]].forEach(([a, b]) => { line(X(3), Y(a), X(5), Y(b), 2.2); line(X(5), Y(a), X(3), Y(b), 2.2); });
   g.lineWidth = 7; g.strokeRect(X(0) - s * 0.2, Y(0) - s * 0.2, s * 8.4, s * 9.4);
-  g.fillStyle = 'rgba(212,173,85,.55)'; g.font = `700 ${s * 0.55}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = `rgba(${hexRgb(B.ink)},.55)`; g.font = `700 ${s * 0.55}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillText('楚 河', X(2), Y(4.5)); g.fillText('漢 界', X(6), Y(4.5));
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = maxAniso;
   return tex;
 }
-function faceTexture(ch, maxAniso) {
+function hexRgb(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(','); }
+function faceTexture(ch, maxAniso, PC) {
   const S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S;
-  const g = cv.getContext('2d'), side = sideOf(ch), col = side === 0 ? '#b3261e' : '#e6c77a';
+  const g = cv.getContext('2d'), side = sideOf(ch), F = side === 0 ? PC.red : PC.black, col = F.text;
   const rg = g.createRadialGradient(S * 0.36, S * 0.3, S * 0.05, S / 2, S / 2, S * 0.55);
-  if (side === 0) { rg.addColorStop(0, '#ffffff'); rg.addColorStop(0.6, '#eceee9'); rg.addColorStop(1, '#b4b9b1'); }
-  else { rg.addColorStop(0, '#55555c'); rg.addColorStop(0.55, '#1b1b1f'); rg.addColorStop(1, '#050506'); }
+  rg.addColorStop(0, F.g[0]); rg.addColorStop(0.58, F.g[1]); rg.addColorStop(1, F.g[2]);
+  const light = F.hl >= 0.5;
   g.fillStyle = rg; g.fillRect(0, 0, S, S);
   g.strokeStyle = col; g.lineWidth = 7; g.beginPath(); g.arc(S / 2, S / 2, S * 0.4, 0, Math.PI * 2); g.stroke();
   g.font = `700 ${S * 0.52}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
   const t = HAN[ch.toUpperCase()][side], ty = S / 2 + S * 0.02;
-  g.fillStyle = side === 0 ? 'rgba(255,255,255,.9)' : 'rgba(0,0,0,.8)'; g.fillText(t, S / 2 + 2.5, ty + 2.5);   // mép sáng (rãnh khắc hứng sáng)
-  g.fillStyle = side === 0 ? 'rgba(40,40,40,.45)' : 'rgba(255,240,200,.25)'; g.fillText(t, S / 2 - 1.5, ty - 1.5);      // bóng trong rãnh
+  g.fillStyle = light ? 'rgba(255,255,255,.9)' : 'rgba(0,0,0,.8)'; g.fillText(t, S / 2 + 2.5, ty + 2.5);   // mép sáng (rãnh khắc hứng sáng)
+  g.fillStyle = light ? 'rgba(40,40,40,.45)' : 'rgba(255,240,200,.25)'; g.fillText(t, S / 2 - 1.5, ty - 1.5);      // bóng trong rãnh
   g.fillStyle = col; g.fillText(t, S / 2, ty);
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = maxAniso;
@@ -87,6 +99,9 @@ function puffTexture() {
 }
 
 export function create(container, opts) {
+  const THM = opts.theme || {}, LIB = (typeof window !== 'undefined' && window.BTK_THEMES) || null;
+  const TB = THM.board || (LIB && LIB.get('board', 'hacthach')), TP = THM.pieces || (LIB && LIB.get('pieces', 'ngoc')), TF = THM.fx || (LIB && LIB.get('fx', 'bui'));
+  const col3 = h => new THREE.Color(h);
   opts = opts || {};
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   const dprCap = opts.lowPower ? 1.25 : 2;
@@ -116,13 +131,13 @@ export function create(container, opts) {
   table.rotation.x = -Math.PI / 2; table.position.y = -0.52; table.receiveShadow = true; scene.add(table);
   const frameTex = woodTexture(512, 512, '#7a4b26', 'rgba(40,18,4,A)', 140, aniso);
   const wood = new THREE.Mesh(new THREE.BoxGeometry(BW + 0.3, 0.5, BD + 0.3),
-    new THREE.MeshStandardMaterial({ color: 0x0d0d0f, roughness: 0.22 }));
+    new THREE.MeshStandardMaterial({ color: col3(TB.frame), roughness: 0.22 }));
   wood.castShadow = true;
-  const trim = new THREE.Mesh(new THREE.BoxGeometry(BW + 0.36, 0.04, BD + 0.36), new THREE.MeshStandardMaterial({ color: 0xd4ad55, metalness: 1, roughness: 0.3 }));
+  const trim = new THREE.Mesh(new THREE.BoxGeometry(BW + 0.36, 0.04, BD + 0.36), new THREE.MeshStandardMaterial({ color: col3(TB.trim), metalness: 1, roughness: 0.3 }));
   trim.position.y = -0.03; scene.add(trim);
   wood.position.y = -0.27; wood.receiveShadow = true; scene.add(wood);
   const paper = new THREE.Mesh(new THREE.PlaneGeometry(BW, BD),
-    new THREE.MeshStandardMaterial({ map: boardTexture(aniso), roughness: 0.14, metalness: 0.0, envMapIntensity: 1.4 }));
+    new THREE.MeshStandardMaterial({ map: boardTexture(aniso, TB), roughness: TB.rough, metalness: TB.metal || 0, envMapIntensity: TB.gloss ? 1.4 : 0.6 }));
   paper.rotation.x = -Math.PI / 2; paper.position.y = 0.001; paper.receiveShadow = true; scene.add(paper);
 
   // ---------- vật liệu & hình dùng chung ----------
@@ -130,11 +145,11 @@ export function create(container, opts) {
   const capGeo = new THREE.CircleGeometry(PR * 0.985, 40);
   const bevelGeo = new THREE.TorusGeometry(PR * 0.985, 0.022, 8, 40);
   const pieceWood = woodTexture(256, 64, '#d6b07a', 'rgba(110,70,30,A)', 40, aniso); pieceWood.repeat.set(2, 1);
-  const sideMat = [new THREE.MeshStandardMaterial({ color: 0xe9ebe6, roughness: 0.22 }), new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 0.16 })];
-  const gold = new THREE.MeshStandardMaterial({ color: 0xd9b45e, metalness: 1, roughness: 0.28 });
+  const sideMat = [TP.red, TP.black].map((F, k) => new THREE.MeshStandardMaterial({ color: col3(F.g[1]), roughness: TP.rough[k], metalness: TP.metal[k] }));
+  const gold = new THREE.MeshStandardMaterial({ color: col3(TP.rim), metalness: 1, roughness: 0.28 });
   const rimMat = [gold, gold];
   const faceMats = {};
-  const faceMat = ch => faceMats[ch] || (faceMats[ch] = new THREE.MeshStandardMaterial({ map: faceTexture(ch, aniso), roughness: sideOf(ch) === 0 ? 0.25 : 0.18 }));
+  const faceMat = ch => faceMats[ch] || (faceMats[ch] = new THREE.MeshStandardMaterial({ map: faceTexture(ch, aniso, TP), roughness: TP.rough[sideOf(ch)] + 0.03, metalness: TP.metal[sideOf(ch)] * 0.6 }));
   const stoneGeo = new THREE.DodecahedronGeometry(0.4, 0);
   const stoneMat = new THREE.MeshStandardMaterial({ color: 0x8a8e94, roughness: 0.95, flatShading: true });
 
@@ -251,7 +266,11 @@ export function create(container, opts) {
     const n = 26, geo = new THREE.BufferGeometry(), arr = new Float32Array(n * 3), vel = [];
     for (let k = 0; k < n; k++) { arr.set([p.x, 0.2, p.z], k * 3); vel.push(new THREE.Vector3((Math.random() - 0.5) * 3, 1.5 + Math.random() * 2.5, (Math.random() - 0.5) * 3)); }
     geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
-    const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color: col, size: 0.09, transparent: true }));
+    const cols = col === 'fx' ? TF.cols : [col], ca = new Float32Array(n * 3);
+    for (let k = 0; k < n; k++) { const c = col3(typeof cols[k % cols.length] === 'number' ? '#' + cols[k % cols.length].toString(16).padStart(6, '0') : cols[k % cols.length]); ca.set([c.r, c.g, c.b], k * 3); }
+    geo.setAttribute('color', new THREE.BufferAttribute(ca, 3));
+    const big = col === 'fx' && (TF.kind === 'petal' || TF.kind === 'ink') ? 0.16 : 0.09;
+    const pts = new THREE.Points(geo, new THREE.PointsMaterial({ vertexColors: true, size: big, transparent: true, blending: col === 'fx' && TF.kind === 'spark' ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: false }));
     fxGroup.add(pts);
     tween(700, k => {
       const a = geo.attributes.position.array;
@@ -287,7 +306,7 @@ export function create(container, opts) {
       if (seen.has(id)) return;
       pieces.delete(id);
       const g = p.g, start = g.position.clone(), dir = new THREE.Vector3((Math.random() - 0.5) * 2, 0, (Math.random() - 0.5) * 2);
-      burst(start, sideOf(p.ch) === 0 ? 0xc0392b : 0x243a36); if (!(opts.calm && opts.calm())) shake = 1;
+      burst(start, 'fx'); if (!(opts.calm && opts.calm())) shake = 1;
       if (opts.onImpact) opts.onImpact('capture');
       tween(520, k => {
         g.position.set(start.x + dir.x * k, start.y + Math.sin(Math.PI * k) * 1.4, start.z + dir.z * k);

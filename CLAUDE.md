@@ -4,7 +4,7 @@ Gọi chủ là **Sếp**, trả lời tiếng Việt dễ hiểu. Đọc phần
 
 ## Cấu trúc
 - 3D: `src/render3d.js` (three.js) → `npm run build3d` ra `render3d.js`. App Android: Capacitor (`android/`, `www/` do build.py tạo). Font OFL ở `fonts/`.
-- `engine.js` luật Cờ Tướng + 4 địa hình (pure, Node + trình duyệt). `setup.js` bản đồ + mua quân + mẫu. `ai.js` AI Dễ/Vừa. `index.html` giao diện. `build.py` gộp ra `dist\bi-tran-ky.html`. `selftest.js` 163 kiểm tra. `balance.js`/`analyze.js` mô phỏng cân bằng (dữ liệu trong `sim\`).
+- `engine.js` luật Cờ Tướng + 4 địa hình (pure, Node + trình duyệt). `setup.js` bản đồ + mua quân + mẫu. `ai.js` AI Dễ/Vừa. `index.html` giao diện. `build.py` gộp ra `dist\bi-tran-ky.html`. `selftest.js` 174 kiểm tra. `themes.js` (chất liệu bàn/quân/nền/hiệu ứng, 2D và 3D cùng đọc) + `wallet.js` (ví Ngân Lượng, chỉ đồ trang trí). `balance.js`/`analyze.js` mô phỏng cân bằng (dữ liệu trong `sim\`).
 - Tách rạch ròi: UI không chứa luật; muốn nối WebSocket thì thay `AI` bằng máy chủ gọi `engine.js`.
 
 ## Luật đã chốt (đừng đổi khi chưa hỏi Sếp)
