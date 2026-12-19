@@ -52,12 +52,15 @@
   function mirror(i) { return 89 - i; } // xoay 180° (r,c) → (9-r, 8-c)
 
   // ---------- M3: Bản đồ địa hình ----------
-  // 4 ô = 2 cặp đối xứng tâm; mỗi cặp một loại (2 trong 3: Linh Tuyền, Thành Lũy, Truyền Tống).
+  // 4 ô = 2 cặp đối xứng tâm; mỗi cặp một loại.
   // Tọa độ chọn ở nửa Đen rồi lật sang nửa Đỏ. Phục Địa (bẫy) có ở mọi ván, mỗi bên tự giấu.
-  var MAP_TYPES = ['spring', 'fort', 'gate'];
+  var CLASSIC_TYPES = ['spring', 'fort', 'gate'];
+  var MAP_TYPES = CLASSIC_TYPES.concat('marsh');
   function terrainCandidates(type) {
     var out = [], r, c;
-    if (type === 'fort') {
+    if (type === 'marsh') {
+      for (c = 0; c < 9; c++) out.push(E.idx(4, c));
+    } else if (type === 'fort') {
       for (r = 3; r <= 4; r++) for (c = 0; c < 9; c++) out.push(E.idx(r, c));
     } else if (type === 'gate') {
       for (r = 2; r <= 3; r++) for (c = 0; c < 9; c++) if (!(r === 2 && c >= 3 && c <= 5)) out.push(E.idx(r, c));
@@ -73,8 +76,8 @@
     }
     return out;
   }
-  function generateMap(seed) {
-    var rand = rng(seed), types = shuffle(MAP_TYPES, rand).slice(0, 2);
+  function generateTerrain(seed, pool) {
+    var rand = rng(seed), types = shuffle(pool, rand).slice(0, 2);
     var used = {}, out = [];
     types.forEach(function (type) {
       var cands = terrainCandidates(type).filter(function (i) { return !used[i] && !used[mirror(i)] && i !== mirror(i); });
@@ -84,9 +87,11 @@
     });
     return out;
   }
+  function generateMap(seed) { return generateTerrain(seed, MAP_TYPES); }
+  function generateClassicMap(seed) { return generateTerrain(seed, CLASSIC_TYPES); }
   // Chỉ dùng trong phép đo: thay một cặp, giữ nguyên cả bốn tọa độ của bản đối chứng.
   function generateMarshTrial(seed) {
-    var out = generateMap(seed), rand = rng(seed ^ 0x50a1e);
+    var out = generateClassicMap(seed), rand = rng(seed ^ 0x50a1e);
     var replaced = out[rand() < 0.5 ? 0 : 2].type;
     out.forEach(function (tile) { if (tile.type === replaced) tile.type = 'marsh'; });
     return out;
@@ -222,7 +227,8 @@
   return {
     BUDGET: BUDGET, CFG: CFG, budgetFor: budgetFor, GENERALS: GENERALS, general: general, priceOf: priceOf, PRICE: PRICE, LIMIT: LIMIT, NAME: NAME, BUYABLE: BUYABLE, PRESETS: PRESETS,
     MAP_TYPES: MAP_TYPES, trapRow: trapRow, validTrap: validTrap, trapCells: trapCells, randomTrap: randomTrap,
-    rng: rng, mirror: mirror, mirrorItems: mirrorItems, generateMap: generateMap, generateMarshTrial: generateMarshTrial, randomSeed: randomSeed,
+    rng: rng, mirror: mirror, mirrorItems: mirrorItems, generateMap: generateMap, generateClassicMap: generateClassicMap,
+    generateMarshTrial: generateMarshTrial, randomSeed: randomSeed,
     inZone: inZone, validCell: validCell, counts: counts, cost: cost, remaining: remaining,
     defaultItems: defaultItems, whyNot: whyNot, validate: validate, allCells: allCells,
     presetItems: presetItems, randomSetup: randomSetup, buildState: buildState

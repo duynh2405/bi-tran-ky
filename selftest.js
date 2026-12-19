@@ -242,10 +242,14 @@ const AI = require('./ai.js');
 group('11. M3 — Bản đồ địa hình');
 {
   let allOk = true, symOk = true, zoneOk = true, cntOk = true, detOk = true, typesSeen = {};
+  const pairs = new Set();
   for (let seed = 1; seed <= 500; seed++) {
     const m = SU.generateMap(seed), m2 = SU.generateMap(seed);
     if (JSON.stringify(m) !== JSON.stringify(m2)) detOk = false;
     if (m.length !== 4) cntOk = false;
+    const pair = [...new Set(m.map(t => t.type))].sort();
+    if (pair.length !== 2) cntOk = false;
+    pairs.add(pair.join('+'));
     const cells = new Set(m.map(t => t.r * 9 + t.c));
     if (cells.size !== 4) allOk = false;
     m.forEach(t => {
@@ -256,6 +260,7 @@ group('11. M3 — Bản đồ địa hình');
       if (t.type === 'fort' && (t.r < 3 || t.r > 6)) zoneOk = false;
       if (t.type === 'gate' && t.r !== 2 && t.r !== 3 && t.r !== 6 && t.r !== 7) zoneOk = false;
       if (t.type === 'spring' && (t.c < 2 || t.c > 6)) zoneOk = false;
+      if (t.type === 'marsh' && t.r !== 4 && t.r !== 5) zoneOk = false;
       typesSeen[t.type] = true;
     });
   }
@@ -263,8 +268,9 @@ group('11. M3 — Bản đồ địa hình');
   ok(cntOk, 'Luôn đúng 4 ô');
   ok(allOk, 'Các ô không trùng nhau');
   ok(symOk, 'Đối xứng tâm: mỗi ô có ô cùng loại ở vị trí lật 180°');
-  ok(zoneOk, 'Ô nằm đúng vùng (hàng 2-7, ngoài Cửu cung, Thành Lũy gần sông, cổng xa sông, Tuyền ở giữa)');
-  eq(Object.keys(typesSeen).sort(), ['fort', 'gate', 'spring'], 'Cả 3 loại ô bản đồ đều xuất hiện qua 500 seed');
+  ok(zoneOk, 'Ô nằm đúng vùng, Bãi Lầy ở hai bờ sông');
+  eq(Object.keys(typesSeen).sort(), ['fort', 'gate', 'marsh', 'spring'], 'Cả 4 loại địa hình đều xuất hiện qua 500 seed');
+  eq(pairs.size, 6, 'Bản mặc định sinh đủ 6 tổ hợp, mỗi bản đồ chỉ có 2 loại');
   ok(JSON.stringify(SU.generateMap(1)) !== JSON.stringify(SU.generateMap(2)), 'Seed khác nhau cho bản đồ khác nhau');
 }
 
@@ -597,15 +603,18 @@ group('Bãi Lầy thử nghiệm và nội dung Viễn Chinh');
   ok(!E.inCheck(st,0) && E.inCheck(E.fromRows(E.toRows(st),0),0), 'Bãi Lầy chắn cả đường Xe chiếu Tướng');
   ok(E.positionKey(st)!==E.positionKey(E.fromRows(E.toRows(st),0,[{r:5,c:4,type:'gate'}])), 'Khóa lặp thế phân biệt Bãi Lầy');
   ok(Array.from({length:100},(_,seed)=>{
-    const base=SU.generateMap(seed), trial=SU.generateMarshTrial(seed), cells=m=>m.map(t=>E.idx(t.r,t.c));
+    const base=SU.generateClassicMap(seed), trial=SU.generateMarshTrial(seed), cells=m=>m.map(t=>E.idx(t.r,t.c));
     const pair=trial.filter(t=>t.type==='marsh');
     return base.every(t=>t.type!=='marsh') && base.length===4 && trial.length===4 &&
       cells(base).join()===cells(trial).join() && pair.length===2 && cells(pair).reduce((a,b)=>a+b)===89;
   }).every(Boolean), '100 seed thử luôn có 4 tọa độ đối chứng, đúng một cặp Bãi Lầy đối xứng');
   ok(AD.CHAPTERS.every(c=>{
-    const ter=SU.generateMap(c.seed), foe=AD.enemy(c,ter);
+    const ter=SU.generateClassicMap(c.seed), foe=AD.enemy(c,ter);
     return SU.validate(1,foe.items,c.foe).ok && SU.validTrap(1,foe.trap,ter);
   }), '5 ải có đội hình địch và bẫy hợp lệ');
+  eq(AD.CHAPTERS.map(c=>SU.generateClassicMap(c.seed).filter((_,i)=>i%2===0).map(t=>t.type)),
+    [['fort','spring'],['spring','fort'],['fort','gate'],['gate','fort'],['gate','spring']],
+    'Các ải Viễn Chinh giữ nguyên loại và thứ tự địa hình đã thiết kế');
   ok(AD.unlocked([],AD.CHAPTERS[0].id) && !AD.unlocked([],AD.CHAPTERS[1].id) &&
      AD.unlocked([AD.CHAPTERS[0].id],AD.CHAPTERS[1].id) && !AD.unlocked([], 'missing'), 'Chỉ mở ải sau khi đã vượt ải liền trước');
   ok(AD.LESSONS.every(l=>{

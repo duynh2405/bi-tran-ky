@@ -6,8 +6,8 @@ for(let i=0;i<games;i++){
   const seed=seed0+i, rnd=SU.rng(seed*31+7);
   const terr=SU.generateMap(seed), types=[...new Set(terr.map(t=>t.type))];
   const g=new E.Game(SU.buildState(SU.randomSetup(0,rnd),SU.randomSetup(1,rnd),terr,null,[SU.randomTrap(0,rnd,terr),SU.randomTrap(1,rnd,terr)]));
-  const ev={occ:{mountain:[0,0],bridge:[0,0],tomb:[0,0],spring:[0,0],fort:[0,0],gate:[0,0]}, cap2:[0,0], leap:[0,0], spring:[0,0], stone:[0,0], tombArm:[0,0],
-    fortSave:[0,0], gateJump:[0,0], trap:[0,0], plies:0};
+  const ev={occ:{mountain:[0,0],bridge:[0,0],tomb:[0,0],spring:[0,0],fort:[0,0],gate:[0,0],marsh:[0,0]}, cap2:[0,0], leap:[0,0], spring:[0,0], stone:[0,0], tombArm:[0,0],
+    fortSave:[0,0], gateJump:[0,0], marsh:[0,0], trap:[0,0], plies:0};
   let res=null,n=0;
   while(!res&&n<160){
     const st=g.state, side=st.turn;
@@ -21,6 +21,7 @@ for(let i=0;i<games;i++){
     if(ty==='H'&&st.terr[m.from]==='bridge'){const dr=((m.to/9)|0)-((m.from/9)|0),dc=m.to%9-m.from%9;const leg=Math.abs(dr)===2?m.from+Math.sign(dr)*9:m.from+Math.sign(dc);if(st.b[leg]!=='.')ev.leap[side]++;}
     const armedBefore=st.terr.filter(t=>t==='tombArmed').length;
     if(st.terr[m.from]==='gate'&&m.to===89-m.from) ev.gateJump[side]++;
+    if(st.terr[m.to]==='marsh'&&(ty==='R'||ty==='C')&&m.skill!=='swap') ev.marsh[side]++;
     res=g.play(m); n++;
     const ns=g.state;
     if(ns.bonus&&!st.bonus&&!m.skill) ev.spring[side]++;

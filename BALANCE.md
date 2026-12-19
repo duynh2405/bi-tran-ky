@@ -50,7 +50,7 @@ Lỗi tìm được khi đo: hàm vẽ tia Pháo `between` lặp vô tận khi P
 
 ## Thử Bãi Lầy (19/12) — 144 cặp ván AI
 
-Luật thử buộc Xe và Pháo dừng ở Bãi Lầy khi đi theo hàng hoặc cột. Quân vẫn rời ô bình thường. Pháo được ăn quân trên Bãi Lầy khi có đúng ngòi, nhưng không bắn xuyên qua ô. Bản đồ mặc định và Viễn Chinh chưa sinh Bãi Lầy.
+Luật thử buộc Xe và Pháo dừng ở Bãi Lầy khi đi theo hàng hoặc cột. Quân vẫn rời ô bình thường. Pháo được ăn quân trên Bãi Lầy khi có đúng ngòi, nhưng không bắn xuyên qua ô. Ở giai đoạn thử này, Bãi Lầy chỉ xuất hiện trong mô phỏng.
 
 Mỗi seed chạy một ván đối chứng và một ván thử. Ván thử thay đúng một cặp đối xứng bằng Bãi Lầy, giữ nguyên bốn tọa độ công khai, đội hình, Tướng, bẫy và seed điều khiển AI. AI Vừa chạy độ sâu 2, đủ 36 cặp Tướng qua 4 vòng. Giới hạn 360 nửa nước. Ván còn dở khi chạm giới hạn được thống kê riêng.
 
@@ -68,6 +68,33 @@ Mỗi seed chạy một ván đối chứng và một ván thử. Ván thử tha
 Chỉ tính “dùng ô” khi Xe hoặc Pháo thực sự đi vào trong ván, kể cả nước ăn quân hợp lệ. Có 140 cặp kết thúc cả hai ván. Trong đó 29 cặp chỉ ván Bãi Lầy hòa, 23 cặp chỉ ván đối chứng hòa. Mức tăng quan sát là 3,5 điểm phần trăm khi tính từng nhánh trên số ván đã kết thúc. Chênh lệch này chưa đủ để kết luận Bãi Lầy làm tăng tỷ lệ hòa.
 
 Chạy qua `gon.py --log sim/bailay-144-7201.log -- node tools/marshstat.js 144 7201 8`. Log từng cặp nằm trong `sim/` trên máy.
+
+## Bãi Lầy trong bản đồ thường 0.12.1 — 288 cặp AI
+
+Bản mới chọn hai loại từ Linh Tuyền, Thành Lũy, Truyền Tống và Bãi Lầy. Mỗi loại có một cặp đối xứng, tổng cộng bốn ô công khai. Bãi Lầy đặt ở hai bờ sông. Các ải Viễn Chinh giữ bản đồ thiết kế riêng.
+
+288 seed (9001–9288), đủ 36 cặp Tướng qua 8 vòng. Mỗi seed đấu một ván với bộ ba cũ và một ván với bộ sinh mới, cùng đội hình, cùng Tướng, cùng seed AI và cùng ô bẫy hợp lệ trên cả hai bản đồ. AI Vừa chạy độ sâu 2. Ván dở khi chạm 360 nửa nước được thống kê riêng.
+
+| Chỉ số | Bộ ba cũ | Bộ bốn mới |
+|---|---:|---:|
+| Kết thúc theo luật | 286/288 | 280/288 |
+| Đỏ thắng | 105 (36,7%) | 94 (33,6%) |
+| Đen thắng | 80 (28,0%) | 91 (32,5%) |
+| Hòa | 101 (35,3%) | 95 (33,9%) |
+| Điểm Đỏ (thắng 1, hòa 0,5) | 54,4% | 50,5% |
+| Chạm giới hạn mô phỏng | 2 | 8 |
+
+Bãi Lầy có trên 154/288 bản đồ (53,5%). Xe hoặc Pháo đi vào trong 65/154 ván có Bãi Lầy (42,2%), tổng 129 lượt. Trong 148 ván có Bãi Lầy kết thúc theo luật, Đỏ và Đen cùng thắng 46 ván, 56 ván hòa.
+
+| Tổ hợp có Bãi Lầy | Ván | Hòa trên số đã kết thúc | Ván có Xe/Pháo vào |
+|---|---:|---:|---:|
+| Thành Lũy + Bãi Lầy | 54 | 24/52 (46,2%) | 23/54 |
+| Truyền Tống + Bãi Lầy | 54 | 18/53 (34,0%) | 22/54 |
+| Linh Tuyền + Bãi Lầy | 46 | 14/43 (32,6%) | 20/46 |
+
+Trong 278 cặp kết thúc cả hai ván, 60 cặp chỉ bộ cũ hòa và 56 cặp chỉ bộ mới hòa. Chênh lệch tỷ lệ hòa trên cặp là −1,4 điểm phần trăm (khoảng 95% xấp xỉ −9,0 đến +6,2). Điểm Đỏ giảm 3,6 điểm trong các cặp này (khoảng 95% xấp xỉ −9,3 đến +2,1). Số liệu hiện chỉ mô tả AI độ sâu 2.
+
+Lệnh chạy `gon.py --log sim/bailay-macdinh-288-9001.log -- node tools/marshstat.js 288 9001 8 default`.
 
 ## Chạy lại
 ```

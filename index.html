@@ -749,7 +749,7 @@ button.skill{background:linear-gradient(180deg,#342c18,#141109) padding-box,line
 <div id="help"><div class="box">
   <h2>Cách chơi</h2>
   <ol>
-    <li><b>Lộ bản đồ</b> — mỗi ván có 4 ô địa hình đối xứng (2 trong 3 loại: Linh Tuyền, Thành Lũy, Truyền Tống), hiện công khai trước khi mua quân.</li>
+    <li><b>Lộ bản đồ</b> — mỗi ván có 4 ô địa hình công khai, gồm hai cặp đối xứng. Ván thường chọn từ Linh Tuyền, Thành Lũy, Truyền Tống và Bãi Lầy.</li>
     <li><b>Phục Địa</b> — khi bày binh, mỗi bên giấu 1 bẫy ở hàng sát sông phía địch. Đối thủ không thấy bẫy của bạn.</li>
     <li><b>Bày binh mù</b> — 100 điểm mua quân (Đen đi sau được bù thêm 8 điểm), đặt vào 4 hàng sân nhà. Nửa sân địch bị sương che đến khi cả hai bấm Sẵn sàng.</li>
     <li><b>Chọn Tướng</b> — 6 vị Tướng, mỗi vị có một nội tại (giảm giá quân, thêm điểm…) và <b>một chiêu dùng 1 lần mỗi ván</b>. Bấm nút Dùng chiêu Tướng dưới bàn. Chiêu không bao giờ ăn Tướng.</li>
@@ -851,6 +851,7 @@ const TERR={
   spring:{name:'Linh Tuyền',col:'#38d6c8',rule:'Giữ yên một quân 3 lượt của mình để đi thêm 1 nước (không ăn Tướng). Dùng xong suối cạn.'},
   fort:{name:'Thành Lũy',col:'#d9a05a',rule:'Quân đứng trên ô này không bị Xe, Pháo ăn (Mã, Tốt, Sĩ, Tượng vẫn ăn được).'},
   gate:{name:'Truyền Tống',col:'#b48ef0',rule:'Hai cổng nối nhau: Xe, Pháo, Mã, Tốt đứng trên cổng được nhảy sang cổng kia (Tốt chỉ nhảy để tiến, không ăn Tướng).'},
+  marsh:{name:'Bãi Lầy',col:'#86b26d',rule:'Xe và Pháo phải dừng ở ô lầy. Pháo có đúng ngòi vẫn ăn được quân trên ô lầy, nhưng không bắn xuyên qua. Rời ô thì đi như thường.'},
   trap:{name:'Phục Địa',col:'#e0644f',rule:'Mỗi bên giấu 1 bẫy ở bờ sông phía địch. Quân địch (trừ Tướng) giẫm vào bị giữ chân 2 lượt.'}
 };
 const LEGACY={mountain:{name:'Cao Sơn',col:'#5fb89a',rule:'Pháo đứng trên ô này bắn qua 1 hoặc 2 ngòi.'},bridge:{name:'Cầu',col:'#d9a05a',rule:'Mã đứng trên ô này nhảy không bị cản chân.'},
@@ -859,11 +860,12 @@ const tinfo=k=>TERR[k]||LEGACY[k];
 const $=id=>document.getElementById(id);
 const svgEl=(t,a,parent)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(parent)parent.appendChild(e);return e;};
 const tkey=t=>t==='tombArmed'?'tomb':t==='springDry'?'spring':t;
-const BOARD_ART={spring:'img/terr-linhtuyen.webp',fort:'img/terr-thanhluy.webp',gate:'img/terr-truyentong.webp',trap:'img/terr-phucdia.webp',stone:'img/khoi-da.webp'};
+const BOARD_ART={spring:'img/terr-linhtuyen.webp',fort:'img/terr-thanhluy.webp',gate:'img/terr-truyentong.webp',marsh:'img/terr-bailay.webp',trap:'img/terr-phucdia.webp',stone:'img/khoi-da.webp'};
 const COIN_ART='img/coin.webp', CHEST_ART='img/ruong-256.webp';
 window.BTK_BOARD_ART=BOARD_ART;
 const terrainImage=(k,size=54)=>`<image href="${BOARD_ART[k]}" x="${-size/2}" y="${-size/2}" width="${size}" height="${size}"/>`;
 const terrainSymbol=k=>BOARD_ART[k]?terrainImage(k):ICON[k]();
+const hasTerrainSymbol=k=>!!(BOARD_ART[k]||ICON[k]);
 
 // ---------- biểu tượng ----------
 function spiral(){let d='';for(let i=0;i<=60;i++){const t=i/60*Math.PI*4.2,r=1.2+t*1.55;d+=(i?'L':'M')+(Math.cos(t)*r).toFixed(1)+' '+(Math.sin(t)*r).toFixed(1)+' ';}return d;}
@@ -1025,7 +1027,7 @@ function medal(k){ const c=(tinfo(k)||{}).col||'#999';
   return `<circle r="31" fill="#0f1112"/><circle r="31" fill="none" stroke="${c}" stroke-width="2.2" opacity=".85"/><circle r="27.2" fill="none" stroke="#e6c375" stroke-width=".9" opacity=".75"/>
     <path d="M-21 -19 A28 28 0 0 1 19 -21" stroke="#fff" stroke-width="1.4" fill="none" opacity=".12" stroke-linecap="round"/>${terrainSymbol(k)}`; }
 function medalSvg(k,px){ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-34 -34 68 68"${px?` width="${px}" height="${px}"`:''}>${medal(k)}</svg>`; }
-window.BTK_MEDAL=k=>ICON[k]?medalSvg(k,256):'';
+window.BTK_MEDAL=k=>hasTerrainSymbol(k)?medalSvg(k,256):'';
 function badge(type,x,y,s,parent){ const g=svgEl('g',{transform:`translate(${x} ${y}) scale(${s})`},parent); g.innerHTML=terrainSymbol(type); return g; }
 function drawTiles(){
   const st=G.st, t=$('tiles'), b=$('badges'), m=$('marks'); t.innerHTML=''; b.innerHTML=''; m.innerHTML='';
@@ -1376,6 +1378,7 @@ function doMoveCore(mv){
   if(next.sprung>=0){ const vic=SU.NAME[E.typeOf(next.b[to])]; setTimeout(()=>{ banner('Phục Địa! '+vic+' bị giữ chân'); SFX.stone(); buzz('heavy'); burst(to,'#e0644f'); },260);
     note=SIDE[mover]+' giẫm bẫy: '+vic+' bị giữ chân 2 lượt.'; }
   else if(st.terr[from]==='gate'&&st.terr[to]==='gate'&&to===89-from){ burst(from,'#b48ef0'); setTimeout(()=>burst(to,'#b48ef0'),200); note='Truyền Tống!'; SFX.bonus(); }
+  else if(st.terr[to]==='marsh'&&['R','C'].includes(E.typeOf(st.b[from]))) note=SU.NAME[E.typeOf(st.b[from])]+' dừng ở Bãi Lầy.';
   if(mv.skill){ const g=SU.general(st.gen[mover]); fxSkill(g,mover); SFX.bonus(); note=SIDE[mover]+' dùng chiêu '+g.skill+'.'; }
   afterMove(next,stoneBorn,wasBonus,note);
 }
@@ -1524,6 +1527,7 @@ let V3=null;
 function marks3d(){
   const out=[], st=G.st; if(!st) return out; const add=(i,k)=>out.push({i,k});
   if(G.phase==='play'){
+    st.terr.forEach((t,i)=>{ if(t==='marsh'&&E.isPiece(st.b[i])) add(i,'marsh-badge'); });
     if(G.lastMove){ add(G.lastMove.to,'last'); }
     [0,1].forEach(s=>{ const k=E.findKing(st.b,s); if(k>=0&&!G.over&&E.inCheck(st,s)) add(k,'chk'); });
     if(st.stuck) st.stuck.forEach((v,i)=>{ if(v>0&&E.isPiece(st.b[i])) add(i,'stuck'); });
@@ -1598,7 +1602,7 @@ function startCampaign(id){
   if(!c||!AD.unlocked(campaignWins(),id)) return;
   $('campaign').close();
   if(loadSave(id)) return resumeGame(id);
-  Object.assign(G,{chapter:id,mode:'ai',level:c.level,seed:c.seed,terrain:SU.generateMap(c.seed),last:[null,null]});
+  Object.assign(G,{chapter:id,mode:'ai',level:c.level,seed:c.seed,terrain:SU.generateClassicMap(c.seed),last:[null,null]});
   $('landing').hidden=true; $('app').hidden=false; setSub(); enterReveal();
 }
 function finishCampaign(r){
@@ -1697,7 +1701,7 @@ const PRULE={K:'Đi 1 ô ngang hoặc dọc trong cung. Hai Tướng không đư
   E:'Đi chéo đúng 2 ô, không qua sông, bị chặn nếu ô giữa có quân.',R:'Đi thẳng ngang hoặc dọc, bao xa cũng được.',
   C:'Đi như Xe. Muốn ăn phải nhảy qua đúng 1 quân làm ngòi.',H:'Đi hình chữ L. Bị cản chân nếu có quân sát cạnh hướng đi.',P:'Đi thẳng 1 ô. Qua sông thì được đi ngang.'};
 const ticon=k=>medalSvg(k);
-function terrInfo(k,extra){ const d=tinfo(k); return {m:ICON[k]?ticon(k):'', t:d.name, s:'Ô địa hình', p:d.rule+(extra?' '+extra:'')}; }
+function terrInfo(k,extra){ const d=tinfo(k); return {m:hasTerrainSymbol(k)?ticon(k):'', t:d.name, s:'Ô địa hình', p:d.rule+(extra?' '+extra:'')}; }
 function genInfo(g){ return {m:face(g.id,'big'), t:g.name, s:'Tướng', p:`<b>Nội tại:</b> ${g.passive}.<br><b>Chiêu ${g.skill}</b> (1 lần/ván): ${g.skillText}`, g:['Chiêu không ăn Tướng']}; }
 function cellInfo(i){
   const st=G.st, ch=st.b[i], t=st.terr[i], tags=[];
@@ -2080,7 +2084,7 @@ function renderPreview(){
 }
 $('shopL').onclick=openShop; $('purseL').onclick=openShop; $('shopX').onclick=()=>{ ac(); $('shop').classList.remove('on'); };
 
-const VERSION='0.12.0', BUILD='19.12.2026', AUTHOR='Nguyễn Hải Duy (duy.luma)';
+const VERSION='0.12.1', BUILD='19.12.2026', AUTHOR='Nguyễn Hải Duy (duy.luma)';
 document.querySelectorAll('.auth').forEach(e=>e.textContent=AUTHOR);
 document.querySelectorAll('.verS').forEach(e=>e.textContent='Phiên bản '+VERSION+' · '+BUILD);
 $('lver').textContent='v'+VERSION; document.querySelector('#credits .yr').textContent=BUILD.slice(-4);

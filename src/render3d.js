@@ -8,7 +8,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 
 const HAN = { K: ['帥', '將'], A: ['仕', '士'], E: ['相', '象'], R: ['俥', '車'], C: ['炮', '砲'], H: ['傌', '馬'], P: ['兵', '卒'] };
 const FONT = '"BTK Han", KaiTi, STKaiti, serif';
-const TCOL = { spring: 0x38d6c8, fort: 0xd9a05a, gate: 0xb48ef0, mountain: 0x5fb89a, bridge: 0xd9a05a, tomb: 0xa79bd0, tombArmed: 0xa79bd0 };
+const TCOL = { spring: 0x38d6c8, fort: 0xd9a05a, gate: 0xb48ef0, marsh: 0x86b26d, mountain: 0x5fb89a, bridge: 0xd9a05a, tomb: 0xa79bd0, tombArmed: 0xa79bd0 };
 const PR = 0.43, PH = 0.17; // bán kính, độ dày quân
 
 const pos = i => new THREE.Vector3((i % 9) - 4, 0, ((i / 9) | 0) - 4.5);
@@ -270,6 +270,11 @@ export function create(container, opts) {
     markGroup.clear();
     marks.forEach(m => {
       const p = pos(m.i), y = m.k === 'dot' || m.k === 'skdot' ? PH * 0 + 0.02 : 0.015;
+      if (m.k === 'marsh-badge') {
+        const badge = artMesh('marsh', 0.34);
+        if (badge) { badge.position.set(p.x + 0.34, PH + 0.03, p.z - 0.34); markGroup.add(badge); }
+        return;
+      }
       if (m.k === 'mytrap') {
         const trap = artMesh('trap', 0.80);
         if (trap) { trap.position.set(p.x, 0.021, p.z); markGroup.add(trap); }

@@ -36,7 +36,7 @@
       hint: 'Sĩ, Tốt hay quân của đối thủ đều có thể làm ngòi. Pháo đi thường khi đường trống.',
       from: I(7, 1), target: I(3, 1), pieces: [['C', 7, 1], ['P', 6, 1], ['p', 3, 1]] },
     { id: 'gate', name: 'Tận dụng địa hình', instruction: 'Chạm Mã ở cổng gần bạn rồi chọn cổng phía bên kia.',
-      hint: 'Truyền Tống nối hai cổng. Linh Tuyền cho thêm nước, Thành Lũy chắn Xe/Pháo, Phục Địa giữ chân địch.',
+      hint: 'Truyền Tống nối hai cổng. Linh Tuyền cho thêm nước, Thành Lũy bảo vệ quân, Bãi Lầy chặn đường Xe/Pháo, Phục Địa giữ chân địch.',
       from: I(7, 7), target: I(2, 1), pieces: [['H', 7, 7]],
       terrain: [{ r: 2, c: 1, type: 'gate' }, { r: 7, c: 7, type: 'gate' }] },
     { id: 'skill', name: 'Dùng chiêu Tướng', instruction: 'Bấm Dùng chiêu Tướng rồi chạm ô vàng để đặt Khối Đá.',
