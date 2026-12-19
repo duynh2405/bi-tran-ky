@@ -42,5 +42,6 @@ print('OK privacy.html')
 # Nhạc nền để tệp rời. Hiệu ứng ngắn đã được nhúng vào HTML.
 for dst in ['www', 'dist']:
     (root / dst / 'audio').mkdir(exist_ok=True)
-    shutil.copy(root / 'audio' / 'ky-dao.mp3', root / dst / 'audio' / 'ky-dao.mp3')
+    for f in ['ky-dao.mp3', *sorted(x.name for x in (root / 'audio').glob('bgm-*.mp3'))]:
+        shutil.copy(root / 'audio' / f, root / dst / 'audio' / f)
 print('OK audio/')
