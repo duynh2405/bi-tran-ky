@@ -16,7 +16,7 @@ const sideOf = ch => (ch === ch.toUpperCase() ? 0 : 1);
 const ease = t => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
 // ---------- kết cấu vẽ bằng canvas ----------
-function boardTexture(maxAniso, B) {
+function boardTexture(maxAniso, B, flip) {
   const W = 1024, H = Math.round(W * 10.1 / 9.1), cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
   const g = cv.getContext('2d'), s = W / 9.1, ox = s * 0.55, oy = s * 0.55;
@@ -54,7 +54,8 @@ function boardTexture(maxAniso, B) {
   [[0, 2], [7, 9]].forEach(([a, b]) => { line(X(3), Y(a), X(5), Y(b), 2.2); line(X(5), Y(a), X(3), Y(b), 2.2); });
   g.lineWidth = 7; g.strokeRect(X(0) - s * 0.2, Y(0) - s * 0.2, s * 8.4, s * 9.4);
   g.fillStyle = `rgba(${hexRgb(B.ink)},.55)`; g.font = `700 ${s * 0.24}px "Be Vietnam Pro", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText('SÔNG', X(4), Y(4.5));
+  if (flip) { g.save(); g.translate(X(4), Y(4.5)); g.rotate(Math.PI); g.fillText('SÔNG', 0, 0); g.restore(); } // người cầm Đen nhìn ngược bàn
+  else g.fillText('SÔNG', X(4), Y(4.5));
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = maxAniso;
   return tex;
@@ -335,7 +336,7 @@ export function create(container, opts) {
       const ch = snap.chars(id);
       if (!p) {
         const g = makePiece(ch), to = pos(i);
-        g.position.copy(to); pieceGroup.add(g);
+        g.position.copy(to); g.rotation.y = flipRot; pieceGroup.add(g);
         p = { g, ch, i }; pieces.set(id, p);
         if (!instant) { g.position.y = 2.2; const d = Math.random() * 180; tween(420 + d, k => { const e = Math.max(0, (k * (420 + d) - d) / 420); g.position.y = 2.2 * (1 - ease(e)); }); }
         return;
@@ -347,8 +348,8 @@ export function create(container, opts) {
         tween(instant ? 1 : 260 + dist * 28, k => {
           const e = ease(k);
           p.g.position.set(from.x + (to.x - from.x) * e, Math.sin(Math.PI * k) * (jump ? 2.2 : lift), from.z + (to.z - from.z) * e);
-          p.g.rotation.y = jump ? k * Math.PI * 2 : 0;
-        }, () => { p.g.position.copy(to); p.g.rotation.y = 0; });
+          p.g.rotation.y = (jump ? k * Math.PI * 2 : 0) + flipRot;
+        }, () => { p.g.position.copy(to); p.g.rotation.y = flipRot; });
       }
     });
     pieces.forEach((p, id) => {
@@ -366,6 +367,11 @@ export function create(container, opts) {
 
   // ---------- camera: nhìn gần như từ trên, nghiêng nhẹ ----------
   let W = 1, H = 1, tilt = opts.tilt == null ? 16 : opts.tilt;
+  let flip = false, flipRot = 0; // người cầm Đen online: nhìn từ phía Đen, chữ quân xoay theo
+  let paperFlipTex = null;
+  function setFlip(on) { flip = !!on; flipRot = flip ? Math.PI : 0;
+    if (flip && !paperFlipTex) { paperFlipTex = boardTexture(aniso, TB, true); paper.userData.tex0 = paper.material.map; }
+    if (paperFlipTex) { paper.material.map = flip ? paperFlipTex : paper.userData.tex0; paper.material.needsUpdate = true; } pieceGroup.children.forEach(g => { g.rotation.y = flipRot; }); fitCamera(); }
   function fitCamera() {
     const r = container.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height);
     renderer.setSize(W, H, false); cv.style.width = W + 'px'; cv.style.height = H + 'px';
@@ -373,8 +379,9 @@ export function create(container, opts) {
     const vfov = camera.fov * Math.PI / 180, hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
     const needW = (BW + 0.36) / 2 / Math.tan(hfov / 2), needH = (BD + 0.5) / 2 / Math.tan(vfov / 2) * Math.cos(tilt * Math.PI / 180);
     const dist = Math.max(needW, needH) * 1.01, a = tilt * Math.PI / 180;
-    camera.position.set(0, dist * Math.cos(a), dist * Math.sin(a));
-    camera.lookAt(0, 0, 0.12);
+    const fz = flip ? -1 : 1;
+    camera.position.set(0, dist * Math.cos(a), fz * dist * Math.sin(a));
+    camera.lookAt(0, 0, fz * 0.12);
     camera.updateProjectionMatrix(); dirty = true; kick();
   }
   const ro = new ResizeObserver(fitCamera); ro.observe(container);
@@ -449,5 +456,5 @@ export function create(container, opts) {
     const r = cv.getBoundingClientRect();
     return { x: r.left + (p.x + 1) / 2 * r.width, y: r.top + (1 - p.y) / 2 * r.height };
   }
-  return { update, dispose, setTilt, cellAt, project, get fps() { return fps; }, renderer };
+  return { update, dispose, setTilt, setFlip, cellAt, project, get fps() { return fps; }, renderer };
 }
