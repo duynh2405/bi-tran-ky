@@ -64,6 +64,7 @@ header .sp{flex:1}
 h1.t{font-size:19px;margin:0;letter-spacing:.5px}
 header small{color:var(--mut);display:block;font-size:12px;margin-top:1px}
 .icon{min-width:42px;padding:6px 10px;font-size:17px}
+@media (max-width:420px){header{gap:7px}header .icon{min-width:40px;padding:6px 7px}h1.t{white-space:nowrap;font-size:17px}}
 
 .stage{position:relative;justify-self:center;width:min(100%, calc((100dvh - 100px) * 0.899));min-width:300px}
 #boardWrap{position:relative;border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06)}
@@ -149,6 +150,11 @@ svg#board{display:block;width:100%;height:auto;touch-action:manipulation;user-se
 .gline .gh{font-family:var(--han);font-size:18px;color:var(--gold);width:24px;text-align:center}
 .gline.used{opacity:.45}
 .gline b{color:var(--text)}
+.btk3d{position:absolute;inset:0;border-radius:18px;touch-action:manipulation}
+#boardWrap.is3d #board{visibility:hidden}
+#boardWrap.is3d{background:radial-gradient(ellipse at 50% 40%,#2a3a33,#101a16);border-radius:18px}
+#banner,#over{z-index:5}
+#fps3d{position:absolute;left:8px;top:8px;z-index:6;font:600 11px/1 "Be Vietnam Pro",sans-serif;color:#cfe;background:rgba(0,0,0,.45);padding:4px 7px;border-radius:8px;pointer-events:none}
 button.trapb{border-color:#e0644f;color:#ffd9cf;flex:1}
 button.trapb.on{background:rgba(224,100,79,.28)}
 button.skill{background:linear-gradient(145deg,rgba(217,180,90,.28),rgba(217,180,90,.1));border-color:var(--gold);color:#fbe7ae;font-weight:700}
@@ -219,6 +225,7 @@ button.skill.on{background:linear-gradient(145deg,#e6c46a,#b88f2f);color:#2a1f05
     <div class="seal">陣</div>
     <div><h1 class="t">Bí Trận Kỳ</h1><small id="subT"></small></div>
     <div class="sp"></div>
+    <button class="icon" id="v3d" aria-label="Chuyển 2D/3D" style="font-weight:800;font-size:13px">3D</button>
     <button class="icon" id="snd" aria-label="Âm thanh">🔊</button>
     <button class="icon" id="helpB" aria-label="Hướng dẫn">?</button>
     <button class="icon" id="home" aria-label="Về màn đầu">⌂</button>
@@ -250,6 +257,7 @@ button.skill.on{background:linear-gradient(145deg,#e6c46a,#b88f2f);color:#2a1f05
         <g id="badges"></g>
         <g id="hit"></g>
       </svg>
+      <div id="fps3d" hidden></div>
       <div id="banner"></div>
       <div id="over"><div class="box"><h2 id="overT"></h2><p id="overP"></p>
         <div class="btns"><button class="pri" id="rematch">Chơi lại (Rematch)</button><button id="newmap">Đổi map mới</button></div></div></div>
@@ -316,6 +324,7 @@ button.skill.on{background:linear-gradient(145deg,#e6c46a,#b88f2f);color:#2a1f05
 <script src="engine.js" id="src-engine"></script>
 <script src="setup.js" id="src-setup"></script>
 <script src="ai.js" id="src-ai"></script>
+<script src="render3d.js" id="src-render3d"></script>
 <script>
 (function(){
 'use strict';
@@ -463,6 +472,7 @@ function syncPieces(instant){
     else place(g,i);
   });
   els.forEach((g,id)=>{ if(!used.has(id)){ g.remove(); els.delete(id);} });
+  if(V3) V3.update(snap3d(),instant);
 }
 
 // ---------- vẽ lớp động ----------
@@ -877,7 +887,48 @@ function updateUI(){
     const who=G.mode==='ai'?(s===0?'Bạn':'Máy'):SIDE[s];
     return `<div class="gline ${st.used[s]?'used':''}"><span class="gh">${g.han}</span><span><b>${who} · ${g.name}</b> — ${g.skill}: ${st.used[s]?'đã dùng':'còn'}</span></div>`; }).join(''):'';
 }
-function render(){ drawTiles(); drawHints(); updateUI(); }
+function render(){ drawTiles(); drawHints(); updateUI(); if(V3) V3.update(snap3d()); }
+
+// ---------- chế độ 3D (Giai đoạn 1, làm thử) ----------
+let V3=null;
+function marks3d(){
+  const out=[], st=G.st; if(!st) return out; const add=(i,k)=>out.push({i,k});
+  if(G.phase==='play'){
+    if(G.lastMove){ add(G.lastMove.to,'last'); }
+    [0,1].forEach(s=>{ const k=E.findKing(st.b,s); if(k>=0&&!G.over&&E.inCheck(st,s)) add(k,'chk'); });
+    if(st.stuck) st.stuck.forEach((v,i)=>{ if(v>0&&E.isPiece(st.b[i])) add(i,'stuck'); });
+    if(G.mode==='ai'&&st.traps&&st.traps[0]>=0) add(st.traps[0],'mytrap');
+    if(G.skill){
+      const kind=E.skillOf(st,st.turn);
+      if(kind==='stone') skillSources().forEach(i=>add(i,'skdot'));
+      else if(G.sel<0) skillSources().forEach(i=>add(i,'skring'));
+      else { add(G.sel,'skring'); skillTargets(G.sel).forEach(t=>add(t.to,E.isPiece(st.b[t.to])?'capgold':'skdot')); }
+    } else if(G.sel>=0){ add(G.sel,'sel'); G.selMoves.forEach(m=>add(m.to,m.capture?'cap':'dot')); }
+  } else if(G.phase==='setup'){
+    if(G.trap[G.side]!=null) add(G.trap[G.side],'mytrap');
+    if(G.pick&&G.pick.kind==='trap') SU.trapCells(G.side,G.terrain).forEach(i=>add(i,'trapzone'));
+    else if(G.pick){ const items=G.items[G.side], p=G.pick, type=p.kind==='new'?p.type:items[p.idx];
+      if(p.kind==='move') add(p.idx,'sel');
+      for(let i=0;i<90;i++) if(!items[i]&&SU.whyNot(G.side,items,type,i,p.kind==='move'?p.idx:null,G.gen[G.side])===null) add(i,'dot'); }
+  }
+  return out;
+}
+function snap3d(){ return { terr:G.st?G.st.terr:new Array(90).fill(null), sp:G.st?G.st.sp:[], ids:G.ids, chars:id=>meta.get(id), marks:marks3d(), fogSide:G.phase==='setup'?G.side:null }; }
+async function set3D(on){
+  const wrap=$('boardWrap');
+  if(on&&!V3){
+    if(typeof BTK3D==='undefined'){ toast('Không tải được bộ vẽ 3D'); return; }
+    try{ await document.fonts.load('700 60px "BTK Han"','帥將'); }catch(e){}
+    try{
+      V3=BTK3D.create(wrap,{ onCell:i=>onCell(i), onFps:(f,busy)=>{ $('fps3d').textContent=f+' FPS'+(busy?' · động':' · nghỉ'); } });
+    }catch(e){ V3=null; toast('Máy không hỗ trợ 3D (WebGL)'); return; }
+    wrap.insertBefore(V3.renderer.domElement,$('board').nextSibling);
+    wrap.classList.add('is3d'); $('fps3d').hidden=false; // làm thử: luôn hiện FPS
+    V3.update(snap3d(),true);
+  } else if(!on&&V3){ V3.dispose(); V3=null; wrap.classList.remove('is3d'); $('fps3d').hidden=true; }
+  $('v3d').textContent=V3?'2D':'3D';
+  try{ localStorage.setItem('btk3d',V3?'1':'0'); }catch(e){}
+}
 function buildLegend(){
   const html=Object.keys(TERR).map(k=>{const d=TERR[k], present=k==='trap'||G.terrain.some(t=>t.type===k);
     return `<div class="lg ${present||G.phase==='landing'?'':'dim'}"><svg viewBox="-34 -34 68 68"><circle r="32" fill="${d.col}" opacity=".3"/><circle r="32" fill="none" stroke="${d.col}" stroke-width="2"/>${ICON[k]()}</svg><div><b>${d.name}${present?' ●':''}</b><span>${d.rule}</span></div></div>`;}).join('');
@@ -896,6 +947,7 @@ $('lvMed').onclick=()=>{ G.level='medium'; $('lvMed').className='on'; $('lvEasy'
 $('toSetup').onclick=()=>{ if(G.mode==='local') cover(0); else startSetup(0); };
 $('reroll').onclick=newMap; $('newmap').onclick=newMap; $('rematch').onclick=rematch;
 $('skillB').onclick=toggleSkill;
+$('v3d').onclick=()=>{ ac(); set3D(!V3); };
 $('trapB').onclick=()=>{ ac(); G.pick=(G.pick&&G.pick.kind==='trap')?null:{kind:'trap'}; if(G.pick) setMsg('Chạm một ô sáng đỏ (bờ sông phía địch) để giấu bẫy.'); refreshSetup(); };
 $('rnd').onclick=()=>{ G.items[G.side]=SU.randomSetup(G.side,Math.random,G.gen[G.side]); applyItems(); setMsg('Đội hình ngẫu nhiên.'); };
 $('clr').onclick=()=>{ G.items[G.side]=SU.defaultItems(G.side); applyItems(); };
@@ -907,7 +959,8 @@ const openHelp=()=>$('help').classList.add('on'); $('helpB').onclick=openHelp; $
 $('help').onclick=e=>{ if(e.target===$('help')) $('help').classList.remove('on'); };
 
 drawGrid(); buildLegend();
-window.__btk={G,onCell,newMatch,beginPlay,undo,E,SU,AI};
+try{ if(localStorage.getItem('btk3d')==='1') set3D(true); }catch(e){}
+window.__btk={G,onCell,newMatch,beginPlay,undo,E,SU,AI,set3D,get V3(){return V3;}};
 })();
 </script>
 </body>

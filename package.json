@@ -5,15 +5,18 @@
   "description": "Bí Trận Kỳ — Cờ Tướng xếp mù + địa hình",
   "scripts": {
     "test": "node selftest.js",
-    "build": "python build.py",
-    "android:sync": "python build.py && npx cap sync android"
+    "build": "npm run build3d && python build.py",
+    "android:sync": "python build.py && npx cap sync android",
+    "build3d": "esbuild src/render3d.js --bundle --minify --format=iife --global-name=BTK3D --target=es2019 --outfile=render3d.js --legal-comments=eof"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.0",
     "@capacitor/core": "^9.2.0",
-    "@capacitor/haptics": "^9.0.0"
+    "@capacitor/haptics": "^9.0.0",
+    "three": "^0.187.0"
   },
   "devDependencies": {
-    "@capacitor/cli": "^9.2.0"
+    "@capacitor/cli": "^9.2.0",
+    "esbuild": "^0.28.2"
   }
 }

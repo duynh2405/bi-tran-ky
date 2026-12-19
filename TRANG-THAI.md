@@ -2,17 +2,20 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 19/12/2026 khuya, bởi Claude)
+## Hiện tại (cập nhật 19/12/2026 tối, bởi Claude)
 
-- Mục tiêu đang theo: luật hay hơn, content cuốn hơn. Thứ tự: Chọn Tướng (XONG) → địa hình mới (XONG, chờ Sếp chơi thử) → Viễn Chinh (roguelike, CHƯA LÀM).
-- Vừa xong: bộ địa hình mới Sếp duyệt (Linh Tuyền cạn sau 1 lần, Thành Lũy, Truyền Tống, Phục Địa bẫy ẩn mọi ván) + nước đầu ván không ăn Tướng + AI tránh lặp thế khi đang hơn. Đo 300 ván (xem `BALANCE.md`): mỗi ô có tác dụng 48–92% số ván. `node selftest.js` 163 đạt. Đã chụp PC + 360px. Đã push.
-- Đang dở / chưa kiểm: chưa ai chơi bằng tay. Hòa 33,7% (lặp thế), cao hơn bộ cũ (~27%). Linh Tuyền vẫn đi cùng chiến thắng 92% (có thể chỉ là tương quan). Chưa đo lại cân bằng 6 Tướng với địa hình mới (Địa Sư có thể yếu đi vì 1/3 số map không có Linh Tuyền). Chế độ 2 người: bẫy ẩn hết khi đánh, chưa thử bằng tay.
-- Chờ Sếp: chơi thử bộ địa hình mới, nói ô nào chán / quá mạnh.
-- Việc tiếp theo: 1. đo lại cân bằng Tướng (`node balance.js gen ...`); 2. Viễn Chinh; 3. nếu hòa vẫn nhiều: cho AI kế hoạch tấn công hoặc rút luật 60 nước.
-- Lệnh: test `node selftest.js`; chơi dev `python -m http.server 8731`; gộp `python build.py`; đo địa hình `node tools/terrstat.js 25 5001 > sim/terrX_0.jsonl` (chạy song song nhiều seed) rồi `node tools/terrsum.js terrX_`; đo Tướng `node balance.js gen 36 1 2 160 > sim/gen_0.jsonl` rồi `node tools/gensum.js gen_`. Push `main` → link https://duynh2405.github.io/bi-tran-ky/ tự cập nhật.
-- Đừng vấp: bẫy nằm trong `st.traps` (bí mật); AI `chooseMove` tự xóa bẫy của đối thủ trước khi tìm nước, đừng bỏ đoạn đó. Quân bị giữ: `st.stuck[i]` = số lượt còn lại. Nước nhảy cổng không thẳng hàng: hàm nào đi theo đường thẳng giữa from→to phải kiểm thẳng hàng trước. `st.n` đếm nước; `st.n===0` cấm ăn Tướng. Code Cao Sơn/Cầu/Cổ Mộ vẫn còn trong engine (chiêu Thần Xạ dùng chế độ 'mountain').
+- Mục tiêu đang theo: hoàn thiện để đăng CH Play miễn phí. Kế hoạch đồ họa 5 giai đoạn (gửi Sếp trong chat 19/12): 0 nền → 1 làm thử 3D → 2 quy chuẩn + cảnh mẫu → 3 sản xuất → 4 đóng gói Store → 5 thử kín. Sếp chốt hướng B (2.5D three.js, có chế độ 2D nhẹ).
+- Vừa xong Giai đoạn 0: nhúng font OFL cắt gọn (`fonts/`: LXGW WenKai TC 41 KB cho chữ Hán + tiêu đề, Be Vietnam Pro cho chữ thường); AI chạy ngầm (`ai-worker.js`, bản gộp dựng worker từ Blob), luồng giao diện đứng tối đa 18 ms khi máy nghĩ; viền bàn 34→28 nên ô 2D ở khổ 360px = 40×40px (9 cột nên không thể ≥44); rung phản hồi (`buzz`, Capacitor Haptics); khung app Android Capacitor 9 (`android/`, appId tạm `com.lumalab.bitranky`).
+- Vừa xong Giai đoạn 1 (làm thử): `src/render3d.js` (three.js, gói bằng esbuild ra `render3d.js`), nút 2D/3D trên thanh đầu trang (nhớ lựa chọn), hiện FPS. Có bàn gỗ, quân đĩa dày chữ khắc, bóng đổ, 3 địa hình dạng khối, sương bày binh, quân trượt theo cung, ăn quân văng ra + hạt + rung camera, nhảy cổng bay cao. Đo PC: 60 FPS khi có hoạt cảnh, nghỉ hãm 30 FPS (chỉ khi có suối/cổng, không thì ngừng vẽ). 360px: chạm trúng 90/90 ô, lệch 40% vẫn trúng; ô 3D hàng xa 36×33, gần 39×39px.
+- Chưa kiểm / còn dở: CHƯA đo FPS trên điện thoại Android thật (điều kiện 1 của làm thử). CHƯA build APK: máy thiếu JDK 21 + Android SDK 37 (khoảng 1,5 GB, cần Sếp đồng ý cài). Bản gộp 817 KB (three.js 560 KB). 3D chưa có: bảng hint chiêu/bẫy đẹp, hiệu ứng chiếu/bẫy sập riêng, sương mềm (đang là khối mờ).
+- Chờ Sếp: 1) mở link trên điện thoại, bấm nút 3D, chơi vài ván, báo số FPS góc trái + máy gì + có nóng không; 2) đồng ý cài JDK 21 + Android SDK để build APK; 3) chốt appId (đổi được trước lần tải lên Store đầu tiên, sau đó KHÔNG đổi được).
+- Việc tiếp theo: Sếp duyệt làm thử → Giai đoạn 2 (trang quy chuẩn hình ảnh + một cảnh mẫu hoàn chỉnh). Song song: Viễn Chinh.
+- Lệnh: test `node selftest.js`; build `npm run build` (= esbuild render3d + `python build.py` → `dist/` và `www/`); chơi dev `python -m http.server 8731`; đồng bộ app `npm run android:sync`. Push `main` → https://duynh2405.github.io/bi-tran-ky/.
+- Đừng vấp: sửa 3D thì sửa `src/render3d.js` rồi `npm run build3d` (đừng sửa tay `render3d.js` đã gói). 3D chỉ vẽ: đọc `snap3d()` trong index.html, chạm → `onCell`. Đo FPS phải hiện khung trình duyệt (ẩn thì bị hãm 1–2 FPS). Bẫy (`st.traps`) bí mật: AI tự xóa bẫy đối thủ trước khi nghĩ. `node_modules/`, `www/`, `sim/` không vào git.
 
 ## Quyết định còn hiệu lực
+
+- 19/12: đăng CH Play miễn phí. Đồ họa đi hướng B: 2.5D three.js + chế độ 2D nhẹ. Đóng gói bằng Capacitor (không dùng TWA). Font chỉ dùng loại OFL, có giấy phép trong `fonts/`.
 
 - 19/12: Sếp duyệt bộ địa hình mới thay Cao Sơn/Cầu/Cổ Mộ: Thành Lũy, Truyền Tống, Phục Địa (mọi ván), Linh Tuyền cạn sau 1 lần. Lỗi Pháo khai màn: em chọn cách cấm ăn Tướng ở nước đầu (Sếp chưa chọn, đổi được).
 
