@@ -8,8 +8,27 @@
   // ---------- Cấu hình (chỉnh cân bằng tại đây) ----------
   var BUDGET = 100;
   var CFG = { blackBonus: 8 }; // điểm bù cho Đen (đi sau). 19/12: mô phỏng 400 ván/mức: 0→Đỏ 57,5% · 4→56,1% · 8→52,1%
-  function budgetFor(side) { return BUDGET + (side === 1 ? CFG.blackBonus : 0); }
   var PRICE = { K: 0, R: 30, C: 16, H: 13, E: 4, A: 4, P: 3 };
+
+  // ---------- Tướng: nội tại (đổi giá/ngân sách) + chiêu 1 lần (luật chiêu ở engine.js) ----------
+  // price: giá riêng khi chọn Tướng này. budget: cộng thêm ngân sách. Chỉnh cân bằng tại đây.
+  var GENERALS = [
+    { id: 'muusi', name: 'Mưu Sĩ', han: '謀', passive: '+8 điểm ngân sách', skill: 'Hoán Vị',
+      skillText: 'Đổi chỗ 2 quân nhà khác loại (Xe, Pháo, Mã).', budget: 8 },
+    { id: 'manh', name: 'Mãnh Tướng', han: '猛', passive: 'Xe chỉ 28 điểm', skill: 'Xung Phong',
+      skillText: 'Đi 1 nước không ăn quân, rồi đi thêm 1 nước nữa (không ăn Tướng).', price: { R: 28 } },
+    { id: 'diasu', name: 'Địa Sư', han: '地', passive: 'Linh Tuyền chỉ cần giữ 2 lượt', skill: 'Dời Núi',
+      skillText: 'Đặt 1 Khối Đá vào ô trống ở 4 hàng giữa.' },
+    { id: 'thanxa', name: 'Thần Xạ', han: '射', passive: 'Pháo chỉ 13 điểm', skill: 'Xuyên Sơn',
+      skillText: '1 Pháo bắn qua 2 ngòi như đứng trên Cao Sơn.', price: { C: 13 } },
+    { id: 'ky', name: 'Kỵ Tướng', han: '騎', passive: 'Mã chỉ 11 điểm', skill: 'Phi Mã',
+      skillText: '1 Mã đi không bị cản chân như đứng trên Cầu.', price: { H: 11 } },
+    { id: 'thietbich', name: 'Thiết Bích', han: '盾', passive: 'Sĩ, Tượng chỉ 2 điểm', skill: 'Kim Thiền',
+      skillText: 'Tướng đổi chỗ với 1 Sĩ nhà để thoát hiểm.', price: { A: 2, E: 2 } }
+  ];
+  function general(id) { for (var i = 0; i < GENERALS.length; i++) if (GENERALS[i].id === id) return GENERALS[i]; return null; }
+  function budgetFor(side, gen) { var g = general(gen); return BUDGET + (side === 1 ? CFG.blackBonus : 0) + (g && g.budget || 0); }
+  function priceOf(type, gen) { var g = general(gen); return g && g.price && g.price[type] !== undefined ? g.price[type] : PRICE[type]; }
   var LIMIT = { K: 1, R: 2, C: 4, H: 3, E: 2, A: 2, P: 5 };
   var NAME = { K: 'Tướng', R: 'Xe', C: 'Pháo', H: 'Mã', E: 'Tượng', A: 'Sĩ', P: 'Tốt' };
   var BUYABLE = ['R', 'C', 'H', 'E', 'A', 'P'];
@@ -76,28 +95,28 @@
     Object.keys(items).forEach(function (k) { n[items[k]]++; });
     return n;
   }
-  function cost(items) {
-    var s = 0; Object.keys(items).forEach(function (k) { s += PRICE[items[k]]; }); return s;
+  function cost(items, gen) {
+    var s = 0; Object.keys(items).forEach(function (k) { s += priceOf(items[k], gen); }); return s;
   }
-  function remaining(items, side) { return budgetFor(side || 0) - cost(items); }
+  function remaining(items, side, gen) { return budgetFor(side || 0, gen) - cost(items, gen); }
   function defaultItems(side) { var o = {}; o[side === 0 ? E.idx(9, 4) : E.idx(0, 4)] = 'K'; return o; }
 
   // Lý do không đặt được (null nếu được). `ignore` = ô đang cầm lên để dời.
-  function whyNot(side, items, type, i, ignore) {
+  function whyNot(side, items, type, i, ignore, gen) {
     var it = items;
     if (ignore !== undefined && ignore !== null) { it = Object.assign({}, items); delete it[ignore]; }
     if (it[i]) return 'Ô đã có quân';
     if (!validCell(side, type, i)) return 'Không đặt được ' + NAME[type] + ' ở ô này';
     if (ignore === undefined || ignore === null || items[ignore] !== type) {
       if (counts(it)[type] >= LIMIT[type]) return 'Tối đa ' + LIMIT[type] + ' ' + NAME[type];
-      if (remaining(it, side) < PRICE[type]) return 'Không đủ điểm';
+      if (remaining(it, side, gen) < priceOf(type, gen)) return 'Không đủ điểm';
     }
     return null;
   }
-  function validate(side, items) {
+  function validate(side, items, gen) {
     var errs = [], n = counts(items), c;
     if (n.K !== 1) errs.push('Cần đúng 1 Tướng trong Cửu cung');
-    if (cost(items) > budgetFor(side)) errs.push('Vượt ngân sách ' + budgetFor(side) + ' điểm');
+    if (cost(items, gen) > budgetFor(side, gen)) errs.push('Vượt ngân sách ' + budgetFor(side, gen) + ' điểm');
     Object.keys(LIMIT).forEach(function (t) { if (n[t] > LIMIT[t]) errs.push('Quá số lượng ' + NAME[t]); });
     Object.keys(items).forEach(function (k) { if (!validCell(side, items[k], +k)) errs.push('Quân ' + NAME[items[k]] + ' đặt sai ô'); });
     if (n.A + n.E < 1) errs.push('Cần mua ít nhất 1 Sĩ hoặc 1 Tượng');
@@ -107,7 +126,7 @@
       var blocked = Object.keys(items).some(function (k) { return items[k] !== 'K' && (+k) % 9 === kIdx % 9; });
       if (!blocked) errs.push('Cột của Tướng cần ít nhất 1 quân nhà đứng chắn (tránh lộ mặt Tướng ngay đầu ván)');
     }
-    return { ok: errs.length === 0, errors: errs, cost: cost(items), left: remaining(items, side) };
+    return { ok: errs.length === 0, errors: errs, cost: cost(items, gen), left: remaining(items, side, gen) };
   }
   function allCells(side, type) {
     var out = [];
@@ -132,22 +151,22 @@
   }
 
   // ---------- Ngẫu nhiên ----------
-  function randomSetup(side, rand) {
+  function randomSetup(side, rand, gen) {
     rand = rand || Math.random;
     for (var attempt = 0; attempt < 200; attempt++) {
       var items = defaultItems(side), W = { R: 3, C: 3, H: 3, E: 1.2, A: 1.2, P: 2 };
       var first = rand() < .5 ? 'A' : 'E', ok = true;
       var order = [first];
       // chọn danh sách mua
-      var n = { K: 1, R: 0, C: 0, H: 0, E: 0, A: 0, P: 0 }, left = budgetFor(side);
-      n[first]++; left -= PRICE[first];
+      var n = { K: 1, R: 0, C: 0, H: 0, E: 0, A: 0, P: 0 }, left = budgetFor(side, gen);
+      n[first]++; left -= priceOf(first, gen);
       for (;;) {
-        var opts = BUYABLE.filter(function (t) { return n[t] < LIMIT[t] && PRICE[t] <= left; });
+        var opts = BUYABLE.filter(function (t) { return n[t] < LIMIT[t] && priceOf(t, gen) <= left; });
         if (!opts.length) break;
         var tot = 0; opts.forEach(function (t) { tot += W[t]; });
         var x = rand() * tot, pick = opts[0];
         for (var q = 0; q < opts.length; q++) { x -= W[opts[q]]; if (x <= 0) { pick = opts[q]; break; } }
-        n[pick]++; left -= PRICE[pick];
+        n[pick]++; left -= priceOf(pick, gen);
         if (left < 6 && rand() < .5) break;
       }
       // đặt: quân hạn chế vị trí trước
@@ -158,22 +177,25 @@
         if (!cells.length) { ok = false; break; }
         items[cells[0]] = seq[s];
       }
-      if (ok && validate(side, items).ok) return items;
+      if (ok && validate(side, items, gen).ok) return items;
     }
     return presetItems(side, 'balanced');
   }
 
   // ---------- Dựng trạng thái ván ----------
-  function buildState(redItems, blackItems, terrain) {
+  // gens: [idĐỏ, idĐen] (tùy chọn) — bật chiêu Tướng trong ván
+  function buildState(redItems, blackItems, terrain, gens) {
     var g = [];
     for (var r = 0; r < 10; r++) g.push('.........'.split(''));
     Object.keys(redItems).forEach(function (k) { g[(k / 9) | 0][k % 9] = redItems[k]; });
     Object.keys(blackItems).forEach(function (k) { g[(k / 9) | 0][k % 9] = blackItems[k].toLowerCase(); });
-    return E.fromRows(g.map(function (x) { return x.join(''); }), 0, terrain);
+    var st = E.fromRows(g.map(function (x) { return x.join(''); }), 0, terrain);
+    if (gens && (gens[0] || gens[1])) st.gen = [gens[0] || null, gens[1] || null];
+    return st;
   }
 
   return {
-    BUDGET: BUDGET, CFG: CFG, budgetFor: budgetFor, PRICE: PRICE, LIMIT: LIMIT, NAME: NAME, BUYABLE: BUYABLE, PRESETS: PRESETS,
+    BUDGET: BUDGET, CFG: CFG, budgetFor: budgetFor, GENERALS: GENERALS, general: general, priceOf: priceOf, PRICE: PRICE, LIMIT: LIMIT, NAME: NAME, BUYABLE: BUYABLE, PRESETS: PRESETS,
     rng: rng, mirror: mirror, mirrorItems: mirrorItems, generateMap: generateMap, randomSeed: randomSeed,
     inZone: inZone, validCell: validCell, counts: counts, cost: cost, remaining: remaining,
     defaultItems: defaultItems, whyNot: whyNot, validate: validate, allCells: allCells,

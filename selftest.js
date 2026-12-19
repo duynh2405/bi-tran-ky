@@ -383,5 +383,80 @@ group('14. Cân bằng đã chốt (bảng giá 19/12, Đen +8 điểm)');
   ok(rs.some(c => c > 100), 'Đen thật sự tận dụng phần điểm bù');
 }
 
+group('15. Chọn Tướng: nội tại + chiêu 1 lần');
+{
+  const G = (list, gens, terrain, turn) => { const st = pos(list, terrain, turn); st.gen = gens; return st; };
+  const sk = st => E.skillMoves(st);
+  // không chọn Tướng → không có chiêu
+  eq(sk(pos([['R', 9, 0], ['C', 7, 1]])).length, 0, 'Ván không chọn Tướng: không có chiêu');
+  // Mưu Sĩ: Hoán Vị
+  let st = G([['R', 9, 0], ['C', 7, 1], ['P', 6, 4]], ['muusi', null]);
+  let m = sk(st);
+  eq(m.map(x => x.skill), ['swap'], 'Mưu Sĩ: chỉ 1 cặp hoán vị (Xe–Pháo, Tốt không tính)');
+  let ns = E.play(st, m[0]);
+  ok(ns.b[at(9, 0)] === 'C' && ns.b[at(7, 1)] === 'R' && ns.used[0] && ns.turn === 1, 'Hoán Vị đổi chỗ, đánh dấu đã dùng, hết lượt');
+  ns.turn = 0; eq(sk(ns).length, 0, 'Chiêu chỉ dùng 1 lần mỗi ván');
+  ok(!E.isLegal(st, { from: at(9, 0), to: at(7, 1) }), 'Nước thường không được trùng với chiêu (phải có cờ skill)');
+  // Mãnh Tướng: Xung Phong
+  st = G([['R', 5, 0], ['p', 4, 0], ['P', 6, 8]], ['manh', null]);
+  m = sk(st);
+  ok(m.length > 0 && m.every(x => st.b[x.to] === '.'), 'Xung Phong: nước đầu không ăn quân');
+  ns = E.play(st, m.find(x => x.from === at(6, 8)));
+  ok(ns.turn === 0 && ns.bonus, 'Xung Phong: được đi tiếp ngay');
+  ok(E.legalMoves(ns).some(x => x.to === at(4, 0)) && !E.legalMoves(ns).some(x => x.skill), 'Nước thứ 2 ăn được quân thường, không dùng chiêu');
+  st = G([['R', 5, 3], ['P', 6, 8]], ['manh', null]); st.b[at(0, 3)] = 'k';
+  ns = E.applyMove(st, { from: at(6, 8), to: at(5, 8), skill: 'rush' });
+  ok(ns.bonus && !E.legalMoves(ns).some(x => x.to === at(0, 3)), 'Nước thứ 2 không ăn Tướng');
+  // Địa Sư: Dời Núi + Linh Tuyền 2 lượt
+  st = G([['R', 9, 0]], ['diasu', null], [{ r: 4, c: 4, type: 'mountain' }]);
+  m = sk(st);
+  ok(m.length > 0 && m.every(x => { const r = x.to / 9 | 0; return r >= 3 && r <= 6 && st.b[x.to] === '.' && !st.terr[x.to]; }), 'Dời Núi: chỉ ô trống không địa hình ở hàng 3–6');
+  ns = E.play(st, { from: at(5, 2), to: at(5, 2), skill: 'stone' });
+  ok(ns.b[at(5, 2)] === 'X', 'Dời Núi đặt Khối Đá');
+  st = G([['H', 5, 4], ['R', 9, 0]], ['diasu', null], [{ r: 5, c: 4, type: 'spring' }]);
+  ns = E.play(st, mv(9, 0, 9, 1)); ns = E.play(ns, mv(0, 3, 0, 4)); ns = E.play(ns, mv(9, 1, 9, 0));
+  ok(ns.bonus && ns.turn === 0, 'Địa Sư: Linh Tuyền cho nước thưởng sau 2 lượt');
+  // Thần Xạ: Xuyên Sơn
+  st = G([['C', 5, 0], ['p', 4, 0], ['p', 3, 0], ['r', 1, 0]], ['thanxa', null]);
+  m = sk(st);
+  eq(m.map(x => x.to), [at(1, 0)], 'Xuyên Sơn: Pháo ăn qua 2 ngòi');
+  st = G([['C', 5, 3], ['p', 4, 3], ['p', 2, 3]], ['thanxa', null]);
+  eq(sk(st).filter(x => x.to === at(0, 3)).length, 0, 'Xuyên Sơn không ăn Tướng');
+  // Kỵ Tướng: Phi Mã
+  st = G([['H', 7, 2], ['P', 6, 2]], ['ky', null]);
+  eq(sk(st).map(x => x.to).sort((a, b) => a - b), ids([5, 1], [5, 3]), 'Phi Mã: Mã nhảy qua chân bị cản');
+  // Thiết Bích: Kim Thiền
+  st = G([['A', 8, 4], ['K', 9, 4]], ['thietbich', null]);
+  m = sk(st);
+  ns = E.play(st, m[0]);
+  ok(ns.b[at(8, 4)] === 'K' && ns.b[at(9, 4)] === 'A', 'Kim Thiền: Tướng đổi chỗ với Sĩ');
+  st = G([['A', 9, 3], ['K', 9, 4], ['r', 0, 3]], ['thietbich', null]); st.b[at(0, 3)] = 'r'; st.b[at(0, 5)] = 'k';
+  eq(sk(st).length, 0, 'Kim Thiền không được đổi vào ô đang bị chiếu');
+  // chiêu không dùng trong nước thưởng; trạng thái lặp thế tính cả chiêu đã dùng
+  st = G([['R', 9, 0], ['C', 7, 1]], ['muusi', null]); st.bonus = true;
+  eq(sk(st).length, 0, 'Không dùng chiêu trong nước thưởng');
+  st = G([['R', 9, 0], ['C', 7, 1]], ['muusi', 'muusi']); ns = E.clone(st); ns.used[0] = true;
+  ok(E.positionKey(st) !== E.positionKey(ns), 'Khóa lặp thế phân biệt chiêu đã dùng');
+  // giá / ngân sách theo Tướng
+  eq([SU.priceOf('R', 'manh'), SU.priceOf('C', 'thanxa'), SU.priceOf('H', 'ky'), SU.priceOf('A', 'thietbich'), SU.priceOf('R', null)], [28, 13, 11, 2, 30], 'Giá quân đổi theo Tướng');
+  eq([SU.budgetFor(0, 'muusi'), SU.budgetFor(1, 'muusi'), SU.budgetFor(0, 'manh')], [108, 116, 100], 'Mưu Sĩ +8 ngân sách');
+  let bad = 0;
+  SU.GENERALS.forEach(g => { for (let i = 0; i < 30; i++) { const s2 = i % 2; const x = SU.randomSetup(s2, SU.rng(i), g.id); if (!SU.validate(s2, x, g.id).ok) bad++; } });
+  eq(bad, 0, 'Ngẫu nhiên theo từng Tướng: 180 đội hình hợp lệ');
+  const sx = SU.buildState(SU.defaultItems(0), SU.defaultItems(1), [], ['ky', 'manh']);
+  eq(sx.gen, ['ky', 'manh'], 'buildState gắn Tướng hai bên');
+  // AI tự chơi có Tướng: không lỗi, có dùng chiêu
+  let crash = 0, used = 0;
+  for (let gm = 0; gm < 6; gm++) {
+    try {
+      const r = SU.rng(500 + gm), gs = [SU.GENERALS[gm].id, SU.GENERALS[(gm + 3) % 6].id];
+      const g = new E.Game(SU.buildState(SU.randomSetup(0, r, gs[0]), SU.randomSetup(1, r, gs[1]), SU.generateMap(gm + 9), gs));
+      for (let n = 0; n < 60 && !g.over; n++) { const m2 = AI.chooseMove(g.state, n % 2 ? 'easy' : 'medium', r, { depth: 2, ms: 300 }); if (!m2) break; g.play(m2); }
+      used += g.state.used.filter(Boolean).length;
+    } catch (e) { crash++; console.log(e); }
+  }
+  ok(crash === 0 && used > 0, '6 ván AI có Tướng chạy không lỗi, có dùng chiêu (' + used + ' lần)');
+}
+
 console.log('\n==== ' + pass + ' đạt, ' + fail + ' lỗi ====');
 if (fail) { console.log('Lỗi: ' + failures.join(' | ')); process.exit(1); }

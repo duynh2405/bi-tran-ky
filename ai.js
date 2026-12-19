@@ -8,7 +8,7 @@
 })(typeof self !== 'undefined' ? self : this, function (E, SU) {
   'use strict';
   var VAL = { K: 0, R: 90, C: 46, H: 42, E: 18, A: 18, P: 10 };
-  var WIN = 100000;
+  var WIN = 100000, SKILL_VAL = 14;
 
   function evaluate(st, ai) {
     var score = 0, b = st.b;
@@ -29,6 +29,8 @@
       else if (tr === 'bridge' && t === 'H') v += 7;
       score += side === ai ? v : -v;
     }
+    // chiêu Tướng chưa dùng là một lá bài tẩy: giữ lại trừ khi dùng có lợi rõ
+    if (st.gen) for (var s2 = 0; s2 < 2; s2++) if (st.gen[s2] && !st.used[s2]) score += s2 === ai ? SKILL_VAL : -SKILL_VAL;
     return score;
   }
 
@@ -43,7 +45,8 @@
   function Timeout() {}
   function search(st, depth, alpha, beta, ai, ctx) {
     if (ctx.deadline && ((++ctx.nodes & 255) === 0) && Date.now() > ctx.deadline) throw new Timeout();
-    var ms = E.legalMoves(st);
+    var ms = E.legalMoves(st, true); // nút sâu: bỏ chiêu cho nhanh (chiêu chỉ xét ở gốc)
+    if (!ms.length && E.skillReady(st, st.turn)) ms = E.legalMoves(st);
     if (!ms.length) return st.turn === ai ? -WIN - depth : WIN + depth;
     if (depth === 0) return evaluate(st, ai);
     ms = orderMoves(st, ms);
@@ -110,14 +113,16 @@
   }
 
   // AI bày binh: chọn mẫu hoặc ngẫu nhiên, không biết gì về đối thủ.
-  function chooseSetup(side, level, rand) {
+  function chooseSetup(side, level, rand, gen) {
     rand = rand || Math.random;
     if (level !== 'easy' && rand() < 0.5) {
-      var p = SU.PRESETS[(rand() * SU.PRESETS.length) | 0];
-      return SU.presetItems(side, p.id);
+      var p = SU.PRESETS[(rand() * SU.PRESETS.length) | 0], it = SU.presetItems(side, p.id);
+      if (SU.validate(side, it, gen).ok) return it;
     }
-    return SU.randomSetup(side, rand);
+    return SU.randomSetup(side, rand, gen);
   }
+  // AI chọn Tướng ngẫu nhiên (không biết Tướng của người chơi)
+  function chooseGeneral(rand) { rand = rand || Math.random; return SU.GENERALS[(rand() * SU.GENERALS.length) | 0].id; }
 
-  return { evaluate: evaluate, chooseMove: chooseMove, chooseSetup: chooseSetup, easyMove: easyMove, mediumMove: mediumMove };
+  return { evaluate: evaluate, chooseMove: chooseMove, chooseSetup: chooseSetup, chooseGeneral: chooseGeneral, easyMove: easyMove, mediumMove: mediumMove };
 });

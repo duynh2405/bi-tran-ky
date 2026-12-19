@@ -18,6 +18,17 @@
   var SPRING_TURNS = 3;
   var DRAW_HALFMOVES = 120; // 60 nước mỗi bên không ăn quân
 
+  // Tướng (chọn trước ván). st.gen = [idĐỏ, idĐen] hoặc null (ván thường). Mỗi Tướng có 1 chiêu dùng 1 lần/ván.
+  //   swap  Hoán Vị   : đổi chỗ 2 quân nhà khác loại trong nhóm Xe/Pháo/Mã.
+  //   rush  Xung Phong: đi 1 nước không ăn quân rồi được đi thêm 1 nước (nước thêm không ăn Tướng).
+  //   stone Dời Núi   : đặt 1 Khối Đá vào ô trống không địa hình ở 4 hàng giữa (3–6).
+  //   pierce Xuyên Sơn: 1 Pháo ăn quân như đứng trên Cao Sơn (qua 2 ngòi).
+  //   leap  Phi Mã    : 1 Mã ăn/đi như đứng trên Cầu (không bị cản chân).
+  //   castle Kim Thiền: Tướng đổi chỗ với 1 Sĩ nhà.
+  // Chiêu không bao giờ ăn Tướng, không dùng trong nước thưởng.
+  var GEN_SKILL = { muusi: 'swap', manh: 'rush', diasu: 'stone', thanxa: 'pierce', ky: 'leap', thietbich: 'castle' };
+  function springTurns(st, side) { return st.gen && st.gen[side] === 'diasu' ? 2 : SPRING_TURNS; }
+
   // ---------- tiện ích ----------
   function rc(i) { return [(i / W) | 0, i % W]; }
   function idx(r, c) { return r * W + c; }
@@ -53,13 +64,14 @@
     for (var r = 0; r < H; r++) for (var c = 0; c < W; c++) b.push(rows[r][c]);
     if (Array.isArray(terrain)) terrain.forEach(function (t) { terr[idx(t.r, t.c)] = t.type; });
     else if (terrain) Object.keys(terrain).forEach(function (k) { terr[+k] = terrain[k]; });
-    var st = { b: b, terr: terr, sp: sp, turn: turn || 0, bonus: false, half: 0 };
+    var st = { b: b, terr: terr, sp: sp, turn: turn || 0, bonus: false, half: 0, gen: null, used: [false, false] };
     if (opts) for (var k in opts) st[k] = opts[k];
     return st;
   }
   function newGame(terrain) { return fromRows(START_ROWS, 0, terrain); }
   function clone(st) {
-    return { b: st.b.slice(), terr: st.terr.slice(), sp: st.sp.slice(), turn: st.turn, bonus: st.bonus, half: st.half };
+    return { b: st.b.slice(), terr: st.terr.slice(), sp: st.sp.slice(), turn: st.turn, bonus: st.bonus, half: st.half,
+      gen: st.gen || null, used: st.used ? st.used.slice() : [false, false] };
   }
   function findKing(b, side) {
     var ch = side === 0 ? 'K' : 'k';
@@ -73,7 +85,7 @@
   var HORSE = [[-2, -1, -1, 0], [-2, 1, -1, 0], [2, -1, 1, 0], [2, 1, 1, 0],
                [-1, -2, 0, -1], [1, -2, 0, -1], [-1, 2, 0, 1], [1, 2, 0, 1]];
 
-  function pseudoFrom(st, from, out) {
+  function pseudoFrom(st, from, out, mode) {
     var b = st.b, p = b[from], side = sideOf(p), t = typeOf(p);
     var r0 = (from / W) | 0, c0 = from % W, r, c, k, d;
     function add(to) { out.push({ from: from, to: to }); }
@@ -88,7 +100,7 @@
         }
       }
     } else if (t === 'C') {
-      var onMountain = st.terr[from] === 'mountain';
+      var onMountain = st.terr[from] === 'mountain' || mode === 'mountain';
       for (k = 0; k < 4; k++) {
         d = ORTH[k]; r = r0 + d[0]; c = c0 + d[1];
         while (inb(r, c) && b[idx(r, c)] === '.') { add(idx(r, c)); r += d[0]; c += d[1]; }
@@ -107,7 +119,7 @@
         }
       }
     } else if (t === 'H') {
-      var onBridge = st.terr[from] === 'bridge';
+      var onBridge = st.terr[from] === 'bridge' || mode === 'bridge';
       for (k = 0; k < 8; k++) {
         d = HORSE[k]; r = r0 + d[0]; c = c0 + d[1];
         if (!inb(r, c)) continue;
@@ -156,6 +168,43 @@
     return out;
   }
 
+  // ---------- chiêu của Tướng (giả, chưa lọc tự chiếu) ----------
+  function skillOf(st, side) { return st.gen && st.gen[side] ? GEN_SKILL[st.gen[side]] || null : null; }
+  function skillReady(st, side) { return !!skillOf(st, side) && !(st.used && st.used[side]) && !st.bonus; }
+  function skillPseudo(st, side) {
+    var out = [];
+    if (!skillReady(st, side)) return out;
+    var kind = skillOf(st, side), b = st.b, i, j;
+    function key(m) { return m.from * 100 + m.to; }
+    if (kind === 'swap') {
+      var own = [];
+      for (i = 0; i < N; i++) if (sideOf(b[i]) === side && 'RCH'.indexOf(typeOf(b[i])) >= 0) own.push(i);
+      for (i = 0; i < own.length; i++) for (j = i + 1; j < own.length; j++)
+        if (typeOf(b[own[i]]) !== typeOf(b[own[j]])) out.push({ from: own[i], to: own[j], skill: kind });
+    } else if (kind === 'rush') {
+      pseudoMoves(st, side).forEach(function (m) { if (b[m.to] === '.') out.push({ from: m.from, to: m.to, skill: kind }); });
+    } else if (kind === 'stone') {
+      for (i = 3 * W; i < 7 * W; i++) if (b[i] === '.' && !st.terr[i]) out.push({ from: i, to: i, skill: kind });
+    } else if (kind === 'pierce' || kind === 'leap') {
+      var t = kind === 'pierce' ? 'C' : 'H', mode = kind === 'pierce' ? 'mountain' : 'bridge';
+      for (i = 0; i < N; i++) {
+        if (sideOf(b[i]) !== side || typeOf(b[i]) !== t) continue;
+        var plain = [], ext = [], seen = {};
+        pseudoFrom(st, i, plain); pseudoFrom(st, i, ext, mode);
+        plain.forEach(function (m) { seen[key(m)] = 1; });
+        ext.forEach(function (m) {
+          if (seen[key(m)] || typeOf(b[m.to]) === 'K') return;
+          if (kind === 'pierce' && !isPiece(b[m.to])) return;
+          out.push({ from: m.from, to: m.to, skill: kind });
+        });
+      }
+    } else if (kind === 'castle') {
+      var k = findKing(b, side);
+      for (i = 0; i < N; i++) if (sideOf(b[i]) === side && typeOf(b[i]) === 'A') out.push({ from: k, to: i, skill: kind });
+    }
+    return out;
+  }
+
   // ---------- chiếu / lộ mặt ----------
   function kingsFacing(b) {
     var a = findKing(b, 0), d = findKing(b, 1);
@@ -174,26 +223,20 @@
   }
 
   // ---------- đi quân ----------
-  function applyMove(st, mv) {
-    var ns = clone(st), from = mv.from, to = mv.to;
-    var piece = ns.b[from], captured = ns.b[to], side = sideOf(piece);
-    ns.b[to] = piece; ns.b[from] = '.';
-    // Cổ Mộ: quân ăn rời ô → thành Khối Đá
-    if (st.terr[from] === 'tombArmed') { ns.b[from] = 'X'; ns.terr[from] = null; }
-    // Cổ Mộ: có quân (không phải Tướng) bị ăn tại ô
-    if (isPiece(captured) && typeOf(captured) !== 'K' && ns.terr[to] === 'tomb') ns.terr[to] = 'tombArmed';
-    ns.half = isPiece(captured) ? 0 : st.half + 1;
-
-    var wasBonus = st.bonus, gotBonus = false, i;
-    // Linh Tuyền
-    for (i = 0; i < N; i++) {
+  // Linh Tuyền: đếm lượt giữ yên; trả về true nếu được nước thưởng
+  function springTick(st, ns, side, from, to) {
+    var got = false;
+    for (var i = 0; i < N; i++) {
       if (ns.terr[i] !== 'spring') continue;
       if (to === i || from === i) { ns.sp[i] = 0; continue; }
-      if (!wasBonus && sideOf(ns.b[i]) === side && typeOf(ns.b[i]) !== 'K') {
+      if (!st.bonus && sideOf(ns.b[i]) === side && typeOf(ns.b[i]) !== 'K') {
         ns.sp[i]++;
-        if (ns.sp[i] >= SPRING_TURNS) { ns.sp[i] = 0; gotBonus = true; }
+        if (ns.sp[i] >= springTurns(st, side)) { ns.sp[i] = 0; got = true; }
       }
     }
+    return got;
+  }
+  function finishTurn(ns, side, gotBonus) {
     ns.bonus = false;
     if (gotBonus && findKing(ns.b, 1 - side) >= 0) {
       ns.bonus = true; ns.turn = side;
@@ -202,8 +245,33 @@
     return ns;
   }
 
-  function legalMoves(st) {
+  function applyMove(st, mv) {
+    var sk = mv.skill, ns, side;
+    if (sk === 'swap' || sk === 'stone' || sk === 'castle') {
+      ns = clone(st); side = st.turn;
+      if (sk === 'stone') ns.b[mv.from] = 'X';
+      else { var tmp = ns.b[mv.from]; ns.b[mv.from] = ns.b[mv.to]; ns.b[mv.to] = tmp; }
+      ns.used[side] = true; ns.half = st.half + 1;
+      return finishTurn(ns, side, springTick(st, ns, side, mv.from, mv.to));
+    }
+    ns = clone(st);
+    var from = mv.from, to = mv.to, piece = ns.b[from], captured = ns.b[to];
+    side = sideOf(piece);
+    ns.b[to] = piece; ns.b[from] = '.';
+    // Cổ Mộ: quân ăn rời ô → thành Khối Đá
+    if (st.terr[from] === 'tombArmed') { ns.b[from] = 'X'; ns.terr[from] = null; }
+    // Cổ Mộ: có quân (không phải Tướng) bị ăn tại ô
+    if (isPiece(captured) && typeOf(captured) !== 'K' && ns.terr[to] === 'tomb') ns.terr[to] = 'tombArmed';
+    ns.half = isPiece(captured) ? 0 : st.half + 1;
+    if (sk) ns.used[side] = true;
+    var got = springTick(st, ns, side, from, to);
+    return finishTurn(ns, side, got || sk === 'rush');
+  }
+
+  // noSkill = true: bỏ qua chiêu (AI dùng ở nút sâu cho nhanh)
+  function legalMoves(st, noSkill) {
     var side = st.turn, ms = pseudoMoves(st, side), out = [];
+    if (!noSkill) ms = ms.concat(skillPseudo(st, side));
     for (var i = 0; i < ms.length; i++) {
       var m = ms[i];
       if (st.bonus && typeOf(st.b[m.to]) === 'K' && isPiece(st.b[m.to])) continue; // nước thưởng không ăn Tướng
@@ -214,7 +282,8 @@
   }
   function isLegal(st, mv) {
     var ms = legalMoves(st);
-    for (var i = 0; i < ms.length; i++) if (ms[i].from === mv.from && ms[i].to === mv.to) return true;
+    for (var i = 0; i < ms.length; i++)
+      if (ms[i].from === mv.from && ms[i].to === mv.to && (ms[i].skill || null) === (mv.skill || null)) return true;
     return false;
   }
   function play(st, mv) {
@@ -234,7 +303,7 @@
   }
   function positionKey(st) {
     return st.b.join('') + '|' + st.terr.map(function (t) { return t ? t[0] : '-'; }).join('') + '|' +
-      st.sp.join('') + '|' + st.turn + (st.bonus ? 'b' : '');
+      st.sp.join('') + '|' + st.turn + (st.bonus ? 'b' : '') + (st.used ? (st.used[0] ? 'u' : '-') + (st.used[1] ? 'u' : '-') : '');
   }
 
   // Game: bọc state + lịch sử để bắt lặp thế (3 lần = hòa)
@@ -263,9 +332,14 @@
   }
   // Nước đi từ một ô, kèm loại: 'move' | 'capture'
   function movesFrom(st, from) {
-    return legalMoves(st).filter(function (m) { return m.from === from; }).map(function (m) {
+    return legalMoves(st, true).filter(function (m) { return m.from === from; }).map(function (m) {
       return { from: m.from, to: m.to, capture: isPiece(st.b[m.to]) };
     });
+  }
+  // Các nước chiêu hợp lệ hiện có (rỗng nếu không có Tướng/đã dùng)
+  function skillMoves(st) {
+    if (!skillReady(st, st.turn)) return [];
+    return legalMoves(st).filter(function (m) { return !!m.skill; });
   }
   function perft(st, depth) {
     if (depth === 0) return 1;
@@ -281,6 +355,7 @@
     pseudoMoves: pseudoMoves, legalMoves: legalMoves, isLegal: isLegal, movesFrom: movesFrom,
     applyMove: applyMove, play: play, inCheck: inCheck, kingsFacing: kingsFacing,
     status: status, positionKey: positionKey, Game: Game,
-    serialize: serialize, deserialize: deserialize, toRows: toRows, perft: perft
+    serialize: serialize, deserialize: deserialize, toRows: toRows, perft: perft,
+    GEN_SKILL: GEN_SKILL, skillOf: skillOf, skillReady: skillReady, skillMoves: skillMoves, springTurns: springTurns
   };
 });

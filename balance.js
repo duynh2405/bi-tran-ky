@@ -1,6 +1,7 @@
 /* Mô phỏng cân bằng: AI đánh AI. Dùng: node balance.js <chế độ> <số ván> <seed đầu> [độ sâu] [giới hạn nước]
  *   arch : giải đấu vòng tròn giữa các đội hình mẫu (mỗi cặp đổi màu)
  *   rand : đội hình ngẫu nhiên hợp lệ hai bên (để hồi quy giá quân)
+ *   gen  : mỗi bên một Tướng (xoay vòng 36 cặp), đội hình ngẫu nhiên theo giá của Tướng đó
  * In mỗi ván một dòng JSON. */
 'use strict';
 const E = require('./engine.js'), SU = require('./setup.js'), AI = require('./ai.js');
@@ -31,8 +32,8 @@ function fit(list) {
 const ARCH = {};
 Object.keys(LISTS).forEach(k => { ARCH[k] = fit(LISTS[k]); const v = SU.validate(0, ARCH[k]); if (!v.ok) throw new Error(k + ': ' + v.errors.join(';')); });
 
-function playGame(redItems, blackItems, mapSeed, rnd) {
-  const g = new E.Game(SU.buildState(redItems, blackItems, SU.generateMap(mapSeed)));
+function playGame(redItems, blackItems, mapSeed, rnd, gens) {
+  const g = new E.Game(SU.buildState(redItems, blackItems, SU.generateMap(mapSeed), gens));
   let res = null, n = 0;
   while (!res && n < maxPlies) {
     const m = AI.chooseMove(g.state, 'medium', rnd, { depth: depth, ms: 4000 });
@@ -43,21 +44,27 @@ function playGame(redItems, blackItems, mapSeed, rnd) {
     const ev = AI.evaluate(g.state, 0);
     res = { winner: Math.abs(ev) < 60 ? null : (ev > 0 ? 0 : 1), reason: 'cap' };
   }
-  return { winner: res.winner, reason: res.reason, plies: n };
+  return { winner: res.winner, reason: res.reason, plies: n, used: g.state.used };
 }
 function summary(items) { return SU.counts(items); }
 
 const names = Object.keys(ARCH);
 for (let i = 0; i < games; i++) {
   const seed = seed0 + i, rnd = SU.rng(seed * 31 + 7);
-  let red, black, tag = {};
+  let red, black, tag = {}, gens = null;
   if (mode === 'arch') {
     const k = i % (names.length * names.length), A = names[k % names.length], B = names[(k / names.length) | 0];
     red = ARCH[A]; black = SU.mirrorItems(ARCH[B]); tag = { red: A, black: B };
+  } else if (mode === 'gen') {
+    const ids = SU.GENERALS.map(x => x.id), k = (seed - 1) % 36;
+    gens = [ids[k % 6], ids[(k / 6) | 0]];
+    red = SU.randomSetup(0, rnd, gens[0]); black = SU.randomSetup(1, rnd, gens[1]);
+    tag = { rg: gens[0], bg: gens[1] };
   } else {
     red = SU.randomSetup(0, rnd); black = SU.randomSetup(1, rnd);
     tag = { rc: summary(red), bc: summary(black), rcost: SU.cost(red), bcost: SU.cost(black) };
   }
-  const t0 = Date.now(), r = playGame(red, black, seed, rnd);
+  const t0 = Date.now(), r = playGame(red, black, seed, rnd, gens);
+  if (gens) tag.used = r.used;
   console.log(JSON.stringify(Object.assign({ seed: seed, w: r.winner, why: r.reason, plies: r.plies, ms: Date.now() - t0 }, tag)));
 }

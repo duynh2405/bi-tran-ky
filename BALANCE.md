@@ -20,10 +20,17 @@ Kết luận: Xe rẻ so với sức mạnh; Sĩ/Tượng/Mã đắt.
 - Hòa khá nhiều (~27%) do lặp thế khi AI không có kế hoạch.
 - Đo bằng AI nên có thể thiên về cách AI chơi; cần kiểm lại sau khi Sếp chơi.
 
+## Tướng (19/12, chế độ `gen`: 36 cặp Tướng xoay vòng, đội hình ngẫu nhiên theo giá của Tướng)
+- Lần 1 (288 ván), Mãnh Tướng Xe 26 · Thần Xạ Pháo 14 · Mưu Sĩ +6: Mãnh Tướng 62,0% (quá mạnh), Thần Xạ 41,0% (yếu), còn lại 45,9–51,7%.
+- **Lần 2 (576 ván), Mãnh Tướng Xe 28 · Thần Xạ Pháo 13 · Mưu Sĩ +8: Thần Xạ 54,2 · Địa Sư 51,7 · Kỵ Tướng 50,0 · Thiết Bích 48,9 · Mãnh Tướng 48,6 · Mưu Sĩ 46,7%. Đỏ 50,0%. ĐƯỢC CHỌN.** (~180 ván/Tướng, sai số ±7%.)
+- AI dùng chiêu ~25–35% số ván (Mãnh Tướng 99% vì Xung Phong lúc nào cũng dùng được).
+- Phát hiện lỗi có sẵn từ trước: khoảng 7% ván ngẫu nhiên kết thúc ở nước 1–2 vì Pháo một bên đã ngắm thẳng Tướng bên kia qua đúng 1 ngòi lúc khai màn (bày binh mù không thấy nhau). Các ván này bị loại khỏi số đo. Chờ Sếp quyết cách sửa.
+
 ## Chạy lại
 ```
 node balance.js arch 36 1000 2 160     # giải đội hình mẫu (36 ván/lần chạy)
 node balance.js rand 50 9000 2 160     # ngẫu nhiên
 BTK_PRICE='{"R":30,"C":16,"H":13,"E":4,"A":4,"P":3}' BTK_BONUS=8 node balance.js rand 50 9000
 node analyze.js <tiền tố tệp trong sim>
+node balance.js gen 36 1 2 160 > sim/gen_0.jsonl   # Tướng; tổng hợp: node sim/gensum.js gen_
 ```

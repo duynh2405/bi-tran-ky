@@ -130,6 +130,21 @@ svg#board{display:block;width:100%;height:auto;touch-action:manipulation;user-se
 .readyrow{margin-top:10px}
 .errs{font-size:12.5px;color:#f0b19b;margin:8px 0 0;line-height:1.45}
 .errs.good{color:#9ae0c4}
+.gens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:6px}
+.gens button{display:flex;align-items:center;justify-content:flex-start;gap:5px;padding:5px 6px;min-height:44px;min-width:0}
+.gens button .gh{font-family:var(--han);font-size:22px;line-height:1;color:var(--gold)}
+.gens button span{font-size:12px;line-height:1.1;text-align:left;min-width:0}
+.gens button.sel{background:rgba(217,180,90,.2);border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.gdesc{font-size:12.5px;color:var(--mut);line-height:1.4;margin-bottom:10px;min-height:34px}
+.gdesc b{color:var(--text)}
+.gline{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mut);margin-top:4px}
+.gline .gh{font-family:var(--han);font-size:18px;color:var(--gold);width:24px;text-align:center}
+.gline.used{opacity:.45}
+.gline b{color:var(--text)}
+button.skill{background:linear-gradient(145deg,rgba(217,180,90,.28),rgba(217,180,90,.1));border-color:var(--gold);color:#fbe7ae;font-weight:700}
+button.skill.on{background:linear-gradient(145deg,#e6c46a,#b88f2f);color:#2a1f05}
+.skring{fill:rgba(240,194,74,.14);stroke:#f0c24a;stroke-width:3;filter:url(#glow)}
+.skdot{fill:#f0c24a;stroke:#fff6d8;stroke-width:2;animation:pulse 1.4s infinite}
 .sub{font-size:12px;color:var(--mut);margin:10px 0 6px}
 .legend{display:grid;gap:9px}
 .lg{display:grid;grid-template-columns:38px 1fr;gap:10px;align-items:center;font-size:13px;line-height:1.35}
@@ -242,6 +257,9 @@ svg#board{display:block;width:100%;height:auto;touch-action:manipulation;user-se
     <!-- Pha 2 -->
     <div class="card" id="pSetup" hidden>
       <p class="phase" id="setupPhase">Pha 2 · Bày binh mù</p>
+      <div class="sub" style="margin-top:0">Chọn Tướng (đối thủ chỉ biết khi khai màn)</div>
+      <div class="gens" id="gens"></div>
+      <div class="gdesc" id="gdesc"></div>
       <div class="budget"><div class="bar"><i id="barFill"></i></div><span id="budTxt"></span></div>
       <div class="pal" id="pal"></div>
       <div class="msg" id="msgS"></div>
@@ -257,8 +275,9 @@ svg#board{display:block;width:100%;height:auto;touch-action:manipulation;user-se
     <div class="card" id="pPlay" hidden>
       <p class="phase">Pha 3 · Sát cục</p>
       <div class="turn"><div class="chip r" id="chip">帥</div><div id="tt">Lượt Đỏ</div></div>
+      <div id="genInfo"></div>
       <div class="msg" id="msgP"></div>
-      <div class="btns" style="margin-top:6px"><button id="undo">↶ Đi lại</button><button id="resign">Đầu hàng</button></div>
+      <div class="btns" style="margin-top:6px"><button class="skill" id="skillB">✦ Chiêu</button><button id="undo">↶ Đi lại</button><button id="resign">Đầu hàng</button></div>
     </div>
     <div class="card" id="legendCard">
       <p class="lab">Ô địa hình</p>
@@ -274,6 +293,7 @@ svg#board{display:block;width:100%;height:auto;touch-action:manipulation;user-se
   <ol>
     <li><b>Lộ bản đồ</b> — mỗi ván có 4 ô địa hình đối xứng, hiện công khai trước khi mua quân.</li>
     <li><b>Bày binh mù</b> — 100 điểm mua quân (Đen đi sau được bù thêm 8 điểm), đặt vào 4 hàng sân nhà. Nửa sân địch bị sương che đến khi cả hai bấm Sẵn sàng.</li>
+    <li><b>Chọn Tướng</b> — 6 vị Tướng, mỗi vị có một nội tại (giảm giá quân, thêm điểm…) và <b>một chiêu dùng 1 lần mỗi ván</b>. Bấm nút ✦ Chiêu khi đánh để dùng. Chiêu không bao giờ ăn Tướng.</li>
     <li><b>Sát cục</b> — luật Cờ Tướng đầy đủ (cản chân Mã, ngòi Pháo, lộ mặt Tướng, chiếu bí). Đỏ đi trước. 3 lần lặp thế hoặc 60 nước không ăn quân là hòa.</li>
   </ol>
   <div class="legend" id="helpLegend"></div>
@@ -343,7 +363,7 @@ const SFX={
 };
 
 // ---------- trạng thái ----------
-const G={ mode:'ai', level:'medium', seed:0, terrain:[], phase:'landing', side:0, items:[{},{}], last:[null,null], sids:[{},{}],
+const G={ gen:[null,null], lastGen:[null,null], skill:false, mode:'ai', level:'medium', seed:0, terrain:[], phase:'landing', side:0, items:[{},{}], last:[null,null], sids:[{},{}],
           pick:null, st:null, ids:new Array(90).fill(null), hist:[], sel:-1, selMoves:[], lastMove:null, over:null, aiBusy:false, tok:0 };
 let seq=0; const els=new Map(), meta=new Map();
 function newId(ch){const id=++seq; meta.set(id,ch); return id;}
@@ -446,7 +466,14 @@ function between(a,b){
 }
 function drawHints(){
   const h=$('hints'); h.innerHTML='';
-  if(G.phase==='play'&&G.sel>=0){
+  if(G.phase==='play'&&G.skill){
+    const kind=E.skillOf(G.st,G.st.turn);
+    if(kind==='stone') skillSources().forEach(i=>svgEl('circle',{cx:cx(i%9),cy:cy((i/9)|0),r:8,class:'skdot'},h));
+    else if(G.sel<0) skillSources().forEach(i=>svgEl('circle',{cx:cx(i%9),cy:cy((i/9)|0),r:30,class:'skring'},h));
+    else { svgEl('circle',{cx:cx(G.sel%9),cy:cy((G.sel/9)|0),r:30,fill:'none',stroke:'#f0c24a','stroke-width':3.5},h);
+      skillTargets(G.sel).forEach(t=>{ const x=cx(t.to%9), y=cy((t.to/9)|0);
+        if(E.isPiece(G.st.b[t.to])) svgEl('circle',{cx:x,cy:y,r:30,class:'capring gold'},h); else svgEl('circle',{cx:x,cy:y,r:8,class:'skdot'},h); }); }
+  } else if(G.phase==='play'&&G.sel>=0){
     const st=G.st, sel=G.sel, sx=cx(sel%9), sy=cy((sel/9)|0);
     svgEl('circle',{cx:sx,cy:sy,r:30,fill:'none',stroke:'#2eb086','stroke-width':3,opacity:.9},h);
     G.selMoves.forEach(m=>{
@@ -462,7 +489,7 @@ function drawHints(){
     if(p.kind==='move') svgEl('circle',{cx:cx(p.idx%9),cy:cy((p.idx/9)|0),r:30,fill:'none',stroke:'#2eb086','stroke-width':3},h);
     for(let i=0;i<90;i++){
       if(items[i]) continue;
-      if(SU.whyNot(G.side,items,type,i,p.kind==='move'?p.idx:null)===null){
+      if(SU.whyNot(G.side,items,type,i,p.kind==='move'?p.idx:null,G.gen[G.side])===null){
         svgEl('rect',{x:cx(i%9)-27,y:cy((i/9)|0)-27,width:54,height:54,rx:12,class:'zone'},h);
         svgEl('circle',{cx:cx(i%9),cy:cy((i/9)|0),r:5.5,class:'dot'},h);
       }
@@ -521,18 +548,32 @@ function enterReveal(){
 function startSetup(side){
   G.phase='setup'; G.side=side; G.pick=null; G.tok++; $('banner').classList.remove('show');
   G.items[side]=SU.defaultItems(side); G.sids[side]={}; G.items[side]&&Object.keys(G.items[side]).forEach(k=>G.sids[side][k]=newId(side===0?'K':'k'));
-  clearPieces(); drawFog(side); show('pSetup'); buildPalette(); buildPresets();
+  G.gen[side]=G.lastGen[side]||SU.GENERALS[(Math.random()*SU.GENERALS.length)|0].id;
+  clearPieces(); drawFog(side); show('pSetup'); buildGens(); buildPalette(); buildPresets();
   $('setupPhase').textContent='Pha 2 · Bày binh mù · '+(G.mode==='local'?'Phe '+SIDE[side]:'Quân của bạn');
   G.st=viewState(); setupIdsToBoard(); syncPieces(); render(); updateSetupUI();
   setMsg('Chọn quân bên dưới rồi chạm ô sáng để đặt. Chạm quân đã đặt để dời hoặc gỡ.'+(side===1?' Phe Đen đi sau nên được thêm '+SU.CFG.blackBonus+' điểm.':''));
 }
+function buildGens(){
+  const side=G.side, box=$('gens'); box.innerHTML='';
+  SU.GENERALS.forEach(g=>{ const b=document.createElement('button'); b.dataset.g=g.id;
+    b.innerHTML=`<span class="gh">${g.han}</span><span>${g.name}</span>`;
+    b.onclick=()=>{ ac(); G.gen[side]=g.id; SFX.place(); refreshGens(); buildPalette(); updateSetupUI(); };
+    box.appendChild(b); });
+  refreshGens();
+}
+function refreshGens(){
+  const g=SU.general(G.gen[G.side]);
+  [...$('gens').children].forEach(b=>b.classList.toggle('sel',b.dataset.g===g.id));
+  $('gdesc').innerHTML=`<b>${g.han} ${g.name}</b> · Nội tại: ${g.passive}.<br>Chiêu <b>${g.skill}</b> (1 lần): ${g.skillText}`;
+}
 function updateSetupUI(){
-  const side=G.side, items=G.items[side], v=SU.validate(side,items), left=v.left;
-  const bud=SU.budgetFor(side); $('barFill').style.width=Math.max(0,left)/bud*100+'%'; $('budTxt').textContent=left+' / '+bud+' điểm';
+  const side=G.side, gen=G.gen[side], items=G.items[side], v=SU.validate(side,items,gen), left=v.left;
+  const bud=SU.budgetFor(side,gen); $('barFill').style.width=Math.max(0,left)/bud*100+'%'; $('budTxt').textContent=left+' / '+bud+' điểm';
   const n=SU.counts(items);
   [...$('pal').children].forEach(b=>{
     const t=b.dataset.t; b.querySelector('em').textContent=n[t]+'/'+SU.LIMIT[t];
-    const full=n[t]>=SU.LIMIT[t], poor=left<SU.PRICE[t];
+    const full=n[t]>=SU.LIMIT[t], poor=left<SU.priceOf(t,gen);
     b.disabled=(full||poor)&&!(G.pick&&G.pick.kind==='new'&&G.pick.type===t);
     b.classList.toggle('sel',!!(G.pick&&G.pick.kind==='new'&&G.pick.type===t));
   });
@@ -542,13 +583,13 @@ function updateSetupUI(){
   $('errs').className='errs'+(v.ok?' good':''); $('errs').innerHTML=v.ok?'✓ Đội hình hợp lệ — bấm SẴN SÀNG khi xong.':'• '+v.errors.join('<br>• ');
 }
 function buildPalette(){
-  const side=G.side; $('pal').innerHTML='';
+  const side=G.side, gen=G.gen[side]; $('pal').innerHTML='';
   SU.BUYABLE.forEach(t=>{
     const b=document.createElement('button'); b.dataset.t=t;
-    b.innerHTML=`<span class="chip ${side===0?'r':'b'}">${NAMES[t][side]}</span><b>${SU.NAME[t]}</b><i>${SU.PRICE[t]}đ</i><em>0/${SU.LIMIT[t]}</em>`;
+    b.innerHTML=`<span class="chip ${side===0?'r':'b'}">${NAMES[t][side]}</span><b>${SU.NAME[t]}</b><i>${SU.priceOf(t,gen)}đ${SU.priceOf(t,gen)<SU.PRICE[t]?' ↓':''}</i><em>0/${SU.LIMIT[t]}</em>`;
     b.onclick=()=>{ ac(); const items=G.items[side], n=SU.counts(items);
       if(n[t]>=SU.LIMIT[t]) return toast('Tối đa '+SU.LIMIT[t]+' '+SU.NAME[t]);
-      if(SU.remaining(items,side)<SU.PRICE[t]) return toast('Không đủ điểm');
+      if(SU.remaining(items,side,gen)<SU.priceOf(t,gen)) return toast('Không đủ điểm');
       G.pick=(G.pick&&G.pick.kind==='new'&&G.pick.type===t)?null:{kind:'new',type:t}; refreshSetup(); };
     $('pal').appendChild(b);
   });
@@ -571,13 +612,13 @@ function onSetupCell(i){
   }
   if(!p) return;
   if(p.kind==='new'){
-    const why=SU.whyNot(side,items,p.type,i);
+    const why=SU.whyNot(side,items,p.type,i,null,G.gen[side]);
     if(why){ setMsg(why,true); return toast(why); }
     items[i]=p.type; G.sids[side][i]=newId(side===0?p.type:p.type.toLowerCase()); SFX.place();
-    const n=SU.counts(items); if(n[p.type]>=SU.LIMIT[p.type]||SU.remaining(items,side)<SU.PRICE[p.type]) G.pick=null;
+    const n=SU.counts(items); if(n[p.type]>=SU.LIMIT[p.type]||SU.remaining(items,side,G.gen[side])<SU.priceOf(p.type,G.gen[side])) G.pick=null;
     setMsg(''); return refreshSetup();
   }
-  const type=items[p.idx], why=SU.whyNot(side,items,type,i,p.idx);
+  const type=items[p.idx], why=SU.whyNot(side,items,type,i,p.idx,G.gen[side]);
   if(why){ setMsg(why,true); return toast(why); }
   items[i]=type; delete items[p.idx]; G.sids[side][i]=G.sids[side][p.idx]; delete G.sids[side][p.idx];
   G.pick=null; SFX.place(); setMsg(''); refreshSetup();
@@ -588,9 +629,9 @@ function removePicked(){
   delete G.items[side][p.idx]; delete G.sids[side][p.idx]; G.pick=null; refreshSetup();
 }
 function ready(){
-  const side=G.side, v=SU.validate(side,G.items[side]); if(!v.ok) return;
-  G.last[side]=Object.assign({},G.items[side]);
-  if(G.mode==='ai'){ G.items[1]=AI.chooseSetup(1,G.level); beginPlay(); }
+  const side=G.side, v=SU.validate(side,G.items[side],G.gen[side]); if(!v.ok) return;
+  G.last[side]=Object.assign({},G.items[side]); G.lastGen[side]=G.gen[side];
+  if(G.mode==='ai'){ G.gen[1]=AI.chooseGeneral(); G.items[1]=AI.chooseSetup(1,G.level,null,G.gen[1]); beginPlay(); }
   else if(side===0){ cover(1); }
   else beginPlay();
 }
@@ -602,10 +643,11 @@ function cover(side){
 }
 function beginPlay(){
   G.phase='play'; G.over=null; G.hist=[]; G.sel=-1; G.selMoves=[]; G.lastMove=null; G.pick=null; G.tok++;
-  clearPieces(); G.st=SU.buildState(G.items[0],G.items[1],G.terrain);
+  G.skill=false; clearPieces(); G.st=SU.buildState(G.items[0],G.items[1],G.terrain,G.gen);
   G.ids=G.st.b.map(ch=>E.isPiece(ch)?newId(ch):null);
-  show('pPlay'); syncPieces(false); liftFog(); banner('Khai màn!'); SFX.start();
-  render(); setMsg(G.mode==='ai'?'Bạn là Đỏ, đi trước. Chạm một quân để xem nước đi.':'Đỏ đi trước.');
+  const g0=SU.general(G.gen[0]), g1=SU.general(G.gen[1]);
+  show('pPlay'); syncPieces(false); liftFog(); banner(g0.han+' '+g0.name+'  vs  '+g1.name+' '+g1.han); SFX.start();
+  render(); setMsg((G.mode==='ai'?'Bạn là Đỏ, đi trước. ':'Đỏ đi trước. ')+'Đối thủ chọn '+g1.name+': chiêu '+g1.skill+' — '+g1.skillText);
 }
 
 // ---------- nước đi ----------
@@ -615,6 +657,7 @@ function onCell(i){
   if(G.phase==='reveal'){ const k=tkey(G.st.terr[i]); if(k) setMsg(TERR[k].name+': '+TERR[k].rule); return; }
   if(G.phase!=='play'||G.over||G.aiBusy) return;
   if(G.mode==='ai'&&G.st.turn===1) return;
+  if(G.skill) return onSkillCell(i);
   const st=G.st, ch=st.b[i];
   if(G.sel>=0){ const mv=G.selMoves.find(m=>m.to===i); if(mv) return doMove(mv); }
   els.forEach(e=>e.classList.remove('sel'));
@@ -631,8 +674,44 @@ function onCell(i){
   }
   render();
 }
+// ---------- chiêu Tướng ----------
+function skillList(){ return E.skillMoves(G.st); }
+// nước chiêu có thể bắt đầu từ ô i (Hoán Vị/Kim Thiền chọn đầu nào cũng được)
+function skillTargets(sel){
+  const kind=E.skillOf(G.st,G.st.turn), out=[];
+  skillList().forEach(m=>{ if(m.from===sel) out.push({to:m.to,mv:m});
+    else if((kind==='swap')&&m.to===sel) out.push({to:m.from,mv:m}); });
+  return out;
+}
+function skillSources(){
+  const kind=E.skillOf(G.st,G.st.turn), set=new Set();
+  skillList().forEach(m=>{ set.add(m.from); if(kind==='swap') set.add(m.to); });
+  return [...set];
+}
+function toggleSkill(){
+  if(G.phase!=='play'||G.over||G.aiBusy) return;
+  if(G.mode==='ai'&&G.st.turn===1) return;
+  if(G.skill){ G.skill=false; G.sel=-1; G.selMoves=[]; setMsg('Đã hủy chiêu.'); return render(); }
+  if(!skillList().length) return toast(E.skillReady(G.st,G.st.turn)?'Lúc này chưa có cách dùng chiêu':'Chiêu đã dùng');
+  const g=SU.general(G.gen[G.st.turn]); G.skill=true; G.sel=-1; G.selMoves=[]; ac(); SFX.bonus();
+  els.forEach(e=>e.classList.remove('sel'));
+  setMsg('✦ '+g.skill+': '+g.skillText+(E.skillOf(G.st,G.st.turn)==='stone'?' Chạm ô vàng để đặt đá.':' Chạm quân có vòng vàng.')+' Bấm lại nút để hủy.');
+  render();
+}
+function onSkillCell(i){
+  const kind=E.skillOf(G.st,G.st.turn);
+  if(kind==='stone'){ const m=skillList().find(x=>x.from===i); if(m) return doMove(m); return toast('Chọn ô vàng'); }
+  if(G.sel>=0){ const t=skillTargets(G.sel).find(x=>x.to===i); if(t) return doMove(t.mv); }
+  els.forEach(e=>e.classList.remove('sel'));
+  if(skillSources().includes(i)){ G.sel=i; const el=els.get(G.ids[i]); if(el) el.classList.add('sel'); }
+  else G.sel=-1;
+  render();
+}
 function doMove(mv){
-  G.hist.push(snap());
+  if(mv.skill) return doSkill(mv);
+  G.hist.push(snap()); doMoveCore(mv);
+}
+function doMoveCore(mv){
   const st=G.st, from=mv.from,to=mv.to, movId=G.ids[from], capId=G.ids[to], mover=st.turn;
   const next=E.applyMove(st,mv), capturedCh=st.b[to];
   els.forEach(e=>e.classList.remove('sel'));
@@ -643,14 +722,32 @@ function doMove(mv){
   const g=els.get(movId); if(g){ $('pieces').appendChild(g); void g.getBoundingClientRect(); }
   const wasBonus=st.bonus; G.st=next; G.lastMove={from,to}; G.sel=-1; G.selMoves=[];
   syncPieces();
+  let note='';
+  if(mv.skill){ const g=SU.general(st.gen[mover]); banner('✦ '+g.name+' · '+g.skill); SFX.bonus(); note=SIDE[mover]+' dùng chiêu '+g.skill+'.'; }
+  afterMove(next,stoneBorn,wasBonus,note);
+}
+function doSkill(mv){
+  G.hist.push(snap());
+  const st=G.st, mover=st.turn, g=SU.general(st.gen[mover]), kind=mv.skill;
+  if(kind==='rush'||kind==='pierce'||kind==='leap'){ G.skill=false; doMoveCore(mv); return; }
+  const next=E.applyMove(st,mv);
+  els.forEach(e=>e.classList.remove('sel'));
+  if(kind==='stone'){ G.ids[mv.from]=newId('X'); SFX.stone(); burst(mv.from,'#8a8e94'); }
+  else { const a=G.ids[mv.from]; G.ids[mv.from]=G.ids[mv.to]; G.ids[mv.to]=a; SFX.move(); burst(mv.from,'#f0c24a'); burst(mv.to,'#f0c24a'); }
+  G.st=next; G.lastMove={from:mv.from,to:mv.to}; G.sel=-1; G.selMoves=[]; G.skill=false;
+  syncPieces(); banner('✦ '+g.name+' · '+g.skill);
+  afterMove(next,false,false,SIDE[mover]+' dùng chiêu '+g.skill+'.');
+}
+function afterMove(next,stoneBorn,wasBonus,note){
   let r=E.status(next);
   if(!r.over){ const k=E.positionKey(next); let n=0; G.hist.forEach(h=>{ if(E.positionKey(h.st)===k) n++; }); if(n>=2) r={over:true,winner:null,reason:'repetition'}; }
   if(r.over) finish(r);
   else {
-    if(next.bonus){ banner('✦ Linh Tuyền — đi thêm 1 nước'); SFX.bonus(); setMsg(SIDE[next.turn]+' nhận nước đi thưởng (không được ăn Tướng).'); }
-    else if(E.inCheck(next,next.turn)){ banner('Chiếu!'); SFX.check(); setMsg(SIDE[next.turn]+' đang bị chiếu.'); }
+    if(next.bonus&&!note){ banner('✦ Linh Tuyền — đi thêm 1 nước'); SFX.bonus(); setMsg(SIDE[next.turn]+' nhận nước đi thưởng (không được ăn Tướng).'); }
+    else if(next.bonus){ setMsg(note+' Đi thêm 1 nước (không được ăn Tướng).'); }
+    else if(E.inCheck(next,next.turn)){ banner('Chiếu!'); SFX.check(); setMsg((note?note+' ':'')+SIDE[next.turn]+' đang bị chiếu.'); }
     else if(stoneBorn) setMsg('Cổ Mộ hóa Khối Đá: vĩnh viễn chặn ô này.');
-    else setMsg(wasBonus?'Nước thưởng đã đi xong.':'');
+    else setMsg(note||(wasBonus?'Nước thưởng đã đi xong.':''));
   }
   render(); maybeAI();
 }
@@ -677,7 +774,7 @@ function undo(){
   G.tok++; G.aiBusy=false;
   do{ const h=G.hist.pop(); G.st=h.st; G.ids=h.ids; G.lastMove=h.last; }
   while(G.mode==='ai'&&G.hist.length&&(G.st.turn!==0||G.st.bonus));
-  G.over=null; G.sel=-1; G.selMoves=[]; $('over').classList.remove('on'); els.forEach(e=>e.classList.remove('sel'));
+  G.over=null; G.sel=-1; G.selMoves=[]; G.skill=false; $('over').classList.remove('on'); els.forEach(e=>e.classList.remove('sel'));
   syncPieces(); render(); setMsg('Đã đi lại.');
   if(G.mode==='ai'&&G.st.turn===1) maybeAI();
 }
@@ -690,6 +787,15 @@ function updateUI(){
   $('chip').className='chip '+(t===0?'r':'b'); $('chip').textContent=t===0?'帥':'將';
   $('tt').textContent=G.over?'Hết ván':((G.mode==='ai'?(t===0?'Lượt của bạn (Đỏ)':'Máy (Đen) đang đi'):'Lượt '+SIDE[t])+(G.st.bonus?'  ·  +1 thưởng':''));
   $('undo').disabled=!G.hist.length||G.aiBusy;
+  const st=G.st, me=G.mode==='ai'?0:t, gm=st.gen&&SU.general(st.gen[me]);
+  if(gm){
+    $('skillB').hidden=false; $('skillB').textContent=(G.skill?'✕ Hủy ':'✦ ')+gm.skill+(st.used[me]?' (đã dùng)':'');
+    $('skillB').classList.toggle('on',G.skill);
+    $('skillB').disabled=!!G.over||G.aiBusy||st.used[me]||(G.mode==='ai'&&t!==0)||st.bonus;
+  } else $('skillB').hidden=true;
+  $('genInfo').innerHTML=st.gen?[0,1].map(s=>{ const g=SU.general(st.gen[s]); if(!g) return '';
+    const who=G.mode==='ai'?(s===0?'Bạn':'Máy'):SIDE[s];
+    return `<div class="gline ${st.used[s]?'used':''}"><span class="gh">${g.han}</span><span><b>${who} · ${g.name}</b> — ${g.skill}: ${st.used[s]?'đã dùng':'còn'}</span></div>`; }).join(''):'';
 }
 function render(){ drawTiles(); drawHints(); updateUI(); }
 function buildLegend(){
@@ -709,7 +815,8 @@ $('lvEasy').onclick=()=>{ G.level='easy'; $('lvEasy').className='on'; $('lvMed')
 $('lvMed').onclick=()=>{ G.level='medium'; $('lvMed').className='on'; $('lvEasy').className=''; };
 $('toSetup').onclick=()=>{ if(G.mode==='local') cover(0); else startSetup(0); };
 $('reroll').onclick=newMap; $('newmap').onclick=newMap; $('rematch').onclick=rematch;
-$('rnd').onclick=()=>{ G.items[G.side]=SU.randomSetup(G.side); applyItems(); setMsg('Đội hình ngẫu nhiên.'); };
+$('skillB').onclick=toggleSkill;
+$('rnd').onclick=()=>{ G.items[G.side]=SU.randomSetup(G.side,Math.random,G.gen[G.side]); applyItems(); setMsg('Đội hình ngẫu nhiên.'); };
 $('clr').onclick=()=>{ G.items[G.side]=SU.defaultItems(G.side); applyItems(); };
 $('reuse').onclick=()=>{ if(G.last[G.side]){ G.items[G.side]=Object.assign({},G.last[G.side]); applyItems(); setMsg('Đã dùng lại đội hình ván trước.'); } };
 $('rm').onclick=removePicked; $('ready').onclick=ready;
