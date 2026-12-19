@@ -21,15 +21,17 @@ function boardTexture(maxAniso) {
   cv.width = W; cv.height = H;
   const g = cv.getContext('2d'), s = W / 9.1, ox = s * 0.55, oy = s * 0.55;
   const grd = g.createLinearGradient(0, 0, W, H);
-  grd.addColorStop(0, '#f3e8cd'); grd.addColorStop(0.55, '#e9d8ae'); grd.addColorStop(1, '#dcc592');
+  grd.addColorStop(0, '#232327'); grd.addColorStop(0.5, '#121214'); grd.addColorStop(1, '#1d1d21');
   g.fillStyle = grd; g.fillRect(0, 0, W, H);
-  // vân giấy
-  for (let k = 0; k < 2600; k++) {
-    g.fillStyle = `rgba(90,61,18,${Math.random() * 0.05})`;
-    g.fillRect(Math.random() * W, Math.random() * H, 1 + Math.random() * 2, 1 + Math.random() * 2);
+  // vân cẩm thạch: các đường cong trắng mảnh, mờ
+  for (let k = 0; k < 26; k++) {
+    let x = Math.random() * W, y = Math.random() * H, a = Math.random() * Math.PI * 2;
+    g.strokeStyle = `rgba(235,236,240,${0.05 + Math.random() * 0.16})`; g.lineWidth = 0.6 + Math.random() * 1.8; g.beginPath(); g.moveTo(x, y);
+    for (let j = 0; j < 60; j++) { a += (Math.random() - 0.5) * 0.5; x += Math.cos(a) * 14; y += Math.sin(a) * 14; g.lineTo(x, y); }
+    g.stroke();
   }
   const X = c => ox + c * s, Y = r => oy + r * s;
-  g.strokeStyle = '#5a4527'; g.lineCap = 'round';
+  g.strokeStyle = '#d4ad55'; g.lineCap = 'round';
   // nét bút: dày mỏng nhẹ
   const line = (x1, y1, x2, y2, w) => { g.lineWidth = w; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
   for (let r = 0; r < 10; r++) line(X(0), Y(r), X(8), Y(r), r === 0 || r === 9 ? 5 : 2.6);
@@ -40,7 +42,7 @@ function boardTexture(maxAniso) {
   }
   [[0, 2], [7, 9]].forEach(([a, b]) => { line(X(3), Y(a), X(5), Y(b), 2.2); line(X(5), Y(a), X(3), Y(b), 2.2); });
   g.lineWidth = 7; g.strokeRect(X(0) - s * 0.2, Y(0) - s * 0.2, s * 8.4, s * 9.4);
-  g.fillStyle = 'rgba(109,86,50,.62)'; g.font = `700 ${s * 0.55}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = 'rgba(212,173,85,.55)'; g.font = `700 ${s * 0.55}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillText('楚 河', X(2), Y(4.5)); g.fillText('漢 界', X(6), Y(4.5));
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = maxAniso;
@@ -48,15 +50,16 @@ function boardTexture(maxAniso) {
 }
 function faceTexture(ch, maxAniso) {
   const S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S;
-  const g = cv.getContext('2d'), side = sideOf(ch), col = side === 0 ? '#b3261e' : '#1d2b2a';
+  const g = cv.getContext('2d'), side = sideOf(ch), col = side === 0 ? '#b3261e' : '#e6c77a';
   const rg = g.createRadialGradient(S * 0.36, S * 0.3, S * 0.05, S / 2, S / 2, S * 0.55);
-  rg.addColorStop(0, '#fdf6e1'); rg.addColorStop(0.65, '#ecd8a8'); rg.addColorStop(1, '#c9a96d');
+  if (side === 0) { rg.addColorStop(0, '#ffffff'); rg.addColorStop(0.6, '#eceee9'); rg.addColorStop(1, '#b4b9b1'); }
+  else { rg.addColorStop(0, '#55555c'); rg.addColorStop(0.55, '#1b1b1f'); rg.addColorStop(1, '#050506'); }
   g.fillStyle = rg; g.fillRect(0, 0, S, S);
   g.strokeStyle = col; g.lineWidth = 7; g.beginPath(); g.arc(S / 2, S / 2, S * 0.4, 0, Math.PI * 2); g.stroke();
   g.font = `700 ${S * 0.52}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
   const t = HAN[ch.toUpperCase()][side], ty = S / 2 + S * 0.02;
-  g.fillStyle = 'rgba(255,250,235,.85)'; g.fillText(t, S / 2 + 2.5, ty + 2.5);   // mép sáng (rãnh khắc hứng sáng)
-  g.fillStyle = 'rgba(60,35,10,.55)'; g.fillText(t, S / 2 - 1.5, ty - 1.5);      // bóng trong rãnh
+  g.fillStyle = side === 0 ? 'rgba(255,255,255,.9)' : 'rgba(0,0,0,.8)'; g.fillText(t, S / 2 + 2.5, ty + 2.5);   // mép sáng (rãnh khắc hứng sáng)
+  g.fillStyle = side === 0 ? 'rgba(40,40,40,.45)' : 'rgba(255,240,200,.25)'; g.fillText(t, S / 2 - 1.5, ty - 1.5);      // bóng trong rãnh
   g.fillStyle = col; g.fillText(t, S / 2, ty);
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = maxAniso;
@@ -96,7 +99,7 @@ export function create(container, opts) {
   const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
   const scene = new THREE.Scene();
-  try { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.35; pm.dispose(); } catch (e) { /* máy yếu: bỏ qua */ }
+  try { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.6; pm.dispose(); } catch (e) { /* máy yếu: bỏ qua */ }
   const camera = new THREE.PerspectiveCamera(20, 1, 0.1, 200); // góc hẹp: phối cảnh nhẹ, hàng xa không bé đi nhiều
   scene.add(new THREE.HemisphereLight(0xfff4dc, 0x3a2a14, 1.15));
   const sun = new THREE.DirectionalLight(0xfff0d0, 2.1);
@@ -108,16 +111,18 @@ export function create(container, opts) {
 
   // ---------- bàn ----------
   const BW = 9.1, BD = 10.1; // giấy sát lưới hơn để quân to hơn trên điện thoại
-  const tableTex = woodTexture(1024, 1024, '#2a1810', 'rgba(8,3,1,A)', 260, aniso); tableTex.repeat.set(2, 2);
-  const table = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ map: tableTex, roughness: 0.55, color: 0x9a7a66 }));
+  const tableTex = woodTexture(1024, 1024, '#121214', 'rgba(255,255,255,A)', 60, aniso); tableTex.repeat.set(2, 2);
+  const table = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ map: tableTex, roughness: 0.35, color: 0x777777 }));
   table.rotation.x = -Math.PI / 2; table.position.y = -0.52; table.receiveShadow = true; scene.add(table);
   const frameTex = woodTexture(512, 512, '#7a4b26', 'rgba(40,18,4,A)', 140, aniso);
   const wood = new THREE.Mesh(new THREE.BoxGeometry(BW + 0.3, 0.5, BD + 0.3),
-    new THREE.MeshStandardMaterial({ map: frameTex, roughness: 0.5, color: 0xd8b494 }));
+    new THREE.MeshStandardMaterial({ color: 0x0d0d0f, roughness: 0.22 }));
   wood.castShadow = true;
+  const trim = new THREE.Mesh(new THREE.BoxGeometry(BW + 0.36, 0.04, BD + 0.36), new THREE.MeshStandardMaterial({ color: 0xd4ad55, metalness: 1, roughness: 0.3 }));
+  trim.position.y = -0.03; scene.add(trim);
   wood.position.y = -0.27; wood.receiveShadow = true; scene.add(wood);
   const paper = new THREE.Mesh(new THREE.PlaneGeometry(BW, BD),
-    new THREE.MeshStandardMaterial({ map: boardTexture(aniso), roughness: 0.92 }));
+    new THREE.MeshStandardMaterial({ map: boardTexture(aniso), roughness: 0.14, metalness: 0.0, envMapIntensity: 1.4 }));
   paper.rotation.x = -Math.PI / 2; paper.position.y = 0.001; paper.receiveShadow = true; scene.add(paper);
 
   // ---------- vật liệu & hình dùng chung ----------
@@ -125,10 +130,11 @@ export function create(container, opts) {
   const capGeo = new THREE.CircleGeometry(PR * 0.985, 40);
   const bevelGeo = new THREE.TorusGeometry(PR * 0.985, 0.022, 8, 40);
   const pieceWood = woodTexture(256, 64, '#d6b07a', 'rgba(110,70,30,A)', 40, aniso); pieceWood.repeat.set(2, 1);
-  const sideMat = [new THREE.MeshStandardMaterial({ map: pieceWood, color: 0xf0d9b5, roughness: 0.48 }), new THREE.MeshStandardMaterial({ map: pieceWood, color: 0xdcc39c, roughness: 0.48 })];
-  const rimMat = [new THREE.MeshStandardMaterial({ color: 0xa3261c, roughness: 0.28 }), new THREE.MeshStandardMaterial({ color: 0x1f2e2c, roughness: 0.28 })];
+  const sideMat = [new THREE.MeshStandardMaterial({ color: 0xe9ebe6, roughness: 0.22 }), new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 0.16 })];
+  const gold = new THREE.MeshStandardMaterial({ color: 0xd9b45e, metalness: 1, roughness: 0.28 });
+  const rimMat = [gold, gold];
   const faceMats = {};
-  const faceMat = ch => faceMats[ch] || (faceMats[ch] = new THREE.MeshStandardMaterial({ map: faceTexture(ch, aniso), roughness: 0.6 }));
+  const faceMat = ch => faceMats[ch] || (faceMats[ch] = new THREE.MeshStandardMaterial({ map: faceTexture(ch, aniso), roughness: sideOf(ch) === 0 ? 0.25 : 0.18 }));
   const stoneGeo = new THREE.DodecahedronGeometry(0.4, 0);
   const stoneMat = new THREE.MeshStandardMaterial({ color: 0x8a8e94, roughness: 0.95, flatShading: true });
 
@@ -194,7 +200,7 @@ export function create(container, opts) {
     });
   }
   const markMat = {
-    dot: new THREE.MeshBasicMaterial({ color: 0x2eb086 }),
+    dot: new THREE.MeshBasicMaterial({ color: 0xf3dd9b }),
     cap: new THREE.MeshBasicMaterial({ color: 0xd64a3a, transparent: true, opacity: 0.9 }),
     gold: new THREE.MeshBasicMaterial({ color: 0xf0c24a }),
     sel: new THREE.MeshBasicMaterial({ color: 0x2eb086 }),

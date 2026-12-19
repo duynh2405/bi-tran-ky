@@ -1,6 +1,6 @@
 # Quy chuẩn hình ảnh — Bí Trận Kỳ
 
-Chủ đề: **"Sa bàn mực tàu"**: một bàn cờ thật đặt trên án thư gỗ, mặt giấy dó, quân gỗ khắc chữ. Mọi màn hình theo đúng trang này. Muốn đổi thì sửa ở đây trước rồi mới sửa mã.
+Chủ đề mặc định (19/12, thay "Sa bàn mực tàu"): **"Hắc Thạch Kim Tuyến"**: đen, trắng ngọc, chỉ vàng, một chấm son. Bàn cẩm thạch đen đánh bóng, vân trắng mảnh, lưới dát vàng. Quân Đỏ là ngọc trắng chữ son, quân Đen là hắc thạch chữ vàng, cả hai có viền vàng. Giao diện tông than chì, viền vàng lá. Màn chính tranh thủy mặc đen trắng, chỉ một mặt trời son. 2D và 3D phải dùng cùng một bộ màu và chất liệu. Điện thoại chỉ cầm dọc. Các bảng màu bên dưới là bộ cũ (sẽ thành bộ "Giấy Dó cổ" trong shop). Mọi màn hình theo đúng trang này. Muốn đổi thì sửa ở đây trước rồi mới sửa mã.
 
 ## 1. Bảng màu
 | Vai trò | Mã | Dùng cho |
