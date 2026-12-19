@@ -1,6 +1,6 @@
 {
   "name": "bi-tran-ky",
-  "version": "0.13.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Bí Trận Kỳ — Cờ Tướng xếp mù + địa hình",
   "scripts": {
@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.2",
     "@capacitor/core": "^9.2.0",
     "@capacitor/haptics": "^9.0.0",
     "three": "^0.187.0"

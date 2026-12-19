@@ -1828,6 +1828,8 @@ function finishCampaign(r){
 
 // ---------- chơi online (2 điện thoại) ----------
 // Máy chủ chỉ chuyển tin + lưu nhật ký (server/). Mỗi máy tự kiểm nước đi bằng engine.js.
+const IS_APP=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+const STORE_URL='https://play.google.com/store/apps/details?id=com.lumalab.bitranky';
 const NET_URL=new URLSearchParams(location.search).get('ws')||'wss://bi-tran-ky.haiduy2405.workers.dev';
 const NET={ws:null,code:'',seat:-1,peer:false,g:-1,i:-1,pending:0,want:false,retry:0,ready:[null,null]};
 function netToken(){ if(NET.tok) return NET.tok; let t=''; try{ t=localStorage.getItem('btkNetId')||''; }catch(e){} if(!/^[\w-]{8,40}$/.test(t)){ t='p'+Math.random().toString(36).slice(2,12)+Date.now().toString(36); try{ localStorage.setItem('btkNetId',t); }catch(e){} } return NET.tok=t; }
@@ -1841,7 +1843,7 @@ $('onX').onclick=()=>{ if(G.mode!=='online'||G.phase==='landing'||!$('app').hidd
 $('onCreate').onclick=()=>{ ac(); netOpen(String(1000+Math.floor(Math.random()*9000)),true); };
 $('onJoin').onclick=()=>{ ac(); const c=$('onCode').value.trim(); if(!/^\d{4}$/.test(c)) return onMsg('Mã phòng gồm 4 chữ số.'); netOpen(c,false); };
 $('onCode').addEventListener('keydown',e=>{ if(e.key==='Enter') $('onJoin').click(); });
-$('onShare').onclick=()=>{ const txt='Vào chơi Bí Trận Kỳ với mình: mã phòng '+NET.code+' · '+location.origin+location.pathname;
+$('onShare').onclick=()=>{ const txt='Vào chơi Bí Trận Kỳ với mình: mã phòng '+NET.code+' · '+(IS_APP?STORE_URL:location.origin+location.pathname);
   if(navigator.share) navigator.share({title:'Bí Trận Kỳ',text:txt}).catch(()=>{}); else navigator.clipboard?.writeText(txt).then(()=>toast('Đã chép lời mời.')); };
 function netWire(ws,tries){
   ws.onmessage=e=>{ let d; try{ d=JSON.parse(e.data); }catch(x){ return; } netOnMsg(d,tries||0); };
@@ -1922,6 +1924,18 @@ $('goAI').onclick=()=>{ ac(); newMatch('ai'); };
 $('goLocal').onclick=()=>{ ac(); $('friendSheet').hidden=true; newMatch('local'); };
 $('goFriend').onclick=()=>{ ac(); $('friendSheet').hidden=false; };
 $('friendX').onclick=()=>$('friendSheet').hidden=true;
+// nút Back của Android: đóng lớp trên cùng → về màn chính → thoát app
+(function(){ const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App; if(!A||!A.addListener) return;
+  A.addListener('backButton',()=>{
+    const dlg=document.querySelector('dialog[open]'); if(dlg){ dlg.close(); return; }
+    const mods=[...document.querySelectorAll('.modal.on')]; if(mods.length){ const m=mods[mods.length-1]; if(m.id==='online') $('onX').click(); else m.classList.remove('on'); return; }
+    if(!$('friendSheet').hidden){ $('friendSheet').hidden=true; return; }
+    if($('info')&&$('info').classList.contains('on')){ hideInfo(); return; }
+    if(!$('landing').hidden){ A.exitApp(); return; }
+    if(G.mode==='online'&&G.phase!=='landing'&&!G.over&&!confirm('Rời phòng chơi online?')) return;
+    toLanding();
+  });
+})();
 $('friendSheet').onclick=e=>{ if(e.target===$('friendSheet')) $('friendSheet').hidden=true; };
 $('goOnline').onclick=()=>{ ac(); $('friendSheet').hidden=true; if(typeof openOnline==='function') openOnline(); else toast('Chơi online sắp có.'); };
 $('goCampaign').onclick=()=>{ ac(); openCampaign(); };
@@ -2388,7 +2402,7 @@ function renderPreview(){
 }
 $('shopL').onclick=openShop; $('purseL').onclick=openShop; $('shopX').onclick=()=>{ ac(); $('shop').classList.remove('on'); };
 
-const VERSION='0.13.0', BUILD='19.12.2026', AUTHOR='Nguyễn Hải Duy (duy.luma)';
+const VERSION='1.0.0', BUILD='19.12.2026', AUTHOR='Nguyễn Hải Duy (duy.luma)';
 document.querySelectorAll('.auth').forEach(e=>e.textContent=AUTHOR);
 document.querySelectorAll('.verS').forEach(e=>e.textContent='Phiên bản '+VERSION+' · '+BUILD);
 $('lver').textContent='v'+VERSION; document.querySelector('#credits .yr').textContent=BUILD.slice(-4);
