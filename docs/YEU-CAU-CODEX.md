@@ -4,6 +4,22 @@ Claude lo mã và triển khai; Codex sinh ảnh. Ảnh giao vào `nguon/codex-<
 
 **Điều khoản:** game sẽ đăng CH Play miễn phí. Theo Điều khoản sử dụng của OpenAI (đã tra 19/12/2026), người dùng sở hữu đầu ra và OpenAI chuyển mọi quyền của họ trên đầu ra cho người dùng; đầu ra có thể không độc nhất. Vì vậy: không yêu cầu bắt chước tác phẩm, nhân vật hay phong cách của họa sĩ/thương hiệu có thật; không có chữ ký, logo, watermark. Trước khi đăng Store, Sếp đọc lại bản điều khoản hiện hành tại openai.com/policies.
 
+## ĐỢT 2 — VIỆC CẦN VẼ (gửi Codex, 19/12/2026)
+Đã dùng từ đợt 1: 6 chân dung Tướng (đã gắn vào game). Chưa dùng: icon, ảnh bìa, splash (vẽ theo phong cách cũ, giữ lại làm nguồn cho bộ "Giấy Dó cổ").
+Giao vào `nguon/codex-dot2-<ngày>/` kèm `GIAO.md`. Tham chiếu phong cách: mở https://duynh2405.github.io/bi-tran-ky/ (màn chính, Cửa hàng, bàn cờ).
+
+| # | Ưu tiên | Tệp | Cỡ | Nội dung |
+|---|---|---|---|---|
+| 1 | Cao | `icon-512.png` + `icon-fg-432.png` | 512 RGB · 432 alpha | Theo YC-01b bên dưới: quân ngọc trắng viền vàng, chữ 陣 son, nền cẩm thạch đen. |
+| 2 | Cao | `feature-1024x500.png` | 1024×500 | Theo YC-01b: bàn cẩm thạch đen lưới vàng, bóng gương, 40% trái tối để đặt chữ. |
+| 3 | Cao | `splash-1080x2400.png` | 1080×2400 | Theo YC-01b: thủy mặc đen trắng trên nền than chì, 1 mặt trời son. |
+| 4 | Vừa | `bg-thuymac.webp`, `bg-binhminh.webp`, `bg-trangthu.webp`, `bg-tuyet.webp`, `bg-cungdien.webp` | 1080×2400 | Nền màn chính cho 5 món "Nền" trong Cửa hàng. Hiện game vẽ núi bằng mã; ảnh thật sẽ thay vào. Bảng màu từng nền xem `themes.js` (mục `bg`). Mặt trời/trăng ở góc trên phải, khoảng 30% trên cùng thoáng để đặt ví và phiên bản, 45% dưới tối dần để đặt nút. Cung điện đêm: mái cung đình xa trong sương, đèn lồng son rất nhỏ. |
+| 5 | Vừa | `coin-ngan-luong-128.png` | 128 alpha | Đồng bạc tròn có lỗ vuông kiểu cổ, chữ 銀, viền vàng mảnh. Thay cho đồng xu vẽ bằng CSS ở ví. |
+| 6 | Vừa | `terr-linhtuyen.png`, `terr-thanhluy.png`, `terr-truyentong.png`, `terr-phucdia.png`, `khoi-da.png` | 256 alpha, nhìn từ trên xuống hơi chéo | Biểu tượng địa hình đặt lên ô bàn cờ (thay biểu tượng vẽ bằng mã): suối ngọc có lá sen; tường thành đá nhỏ; cổng đá xoáy tím; bẫy chông che lá; tảng đá xám. Cùng ánh sáng xiên trái, nét tinh, không viền đen dày; phải đọc rõ ở 40 px. |
+| 7 | Thấp | `ruong-256.png` | 256 alpha | Rương sơn mài đen viền vàng (dùng khi làm tính năng rương). |
+
+YC-03 (ảnh chụp màn hình Store) Claude tự chụp từ game thật.
+
 ## YC-01 — Bộ ảnh Store + biểu tượng (ưu tiên cao)
 | Tệp | Cỡ | Nội dung |
 |---|---|---|
