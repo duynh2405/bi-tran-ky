@@ -1828,7 +1828,7 @@ function finishCampaign(r){
 
 // ---------- chơi online (2 điện thoại) ----------
 // Máy chủ chỉ chuyển tin + lưu nhật ký (server/). Mỗi máy tự kiểm nước đi bằng engine.js.
-const NET_URL=new URLSearchParams(location.search).get('ws')||'wss://bi-tran-ky.duynh2405.workers.dev';
+const NET_URL=new URLSearchParams(location.search).get('ws')||'wss://bi-tran-ky.haiduy2405.workers.dev';
 const NET={ws:null,code:'',seat:-1,peer:false,g:-1,i:-1,pending:0,want:false,retry:0,ready:[null,null]};
 function netToken(){ if(NET.tok) return NET.tok; let t=''; try{ t=localStorage.getItem('btkNetId')||''; }catch(e){} if(!/^[\w-]{8,40}$/.test(t)){ t='p'+Math.random().toString(36).slice(2,12)+Date.now().toString(36); try{ localStorage.setItem('btkNetId',t); }catch(e){} } return NET.tok=t; }
 function netCanSend(){ return NET.ws&&NET.ws.readyState===1; }
