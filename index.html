@@ -601,11 +601,70 @@ button.skill{background:linear-gradient(180deg,#342c18,#141109) padding-box,line
 .guide-head h2{margin:0;font-size:21px;color:#f1d79a}
 .guide-head button{min-width:40px;min-height:40px;padding:4px}
 .guide-sub,.guide-hint{margin:7px 0;font-size:12px;color:#ccc0a9}
-#chapters{display:grid;gap:8px;margin-top:11px}
-.chapter-card{display:grid;grid-template-columns:34px 1fr auto;align-items:center;text-align:left;gap:9px;min-height:61px;padding:7px 10px;background:linear-gradient(90deg,#111116f5,#111116ba),var(--chapter-art) center 41%/cover;border-color:#ae8b4666}
-.chapter-card .chapter-no{display:grid;place-items:center;border:1px solid #c29f5199;border-radius:50%;width:30px;height:30px;color:#efd38c}
-.chapter-card strong,.chapter-card small{display:block}.chapter-card strong{font-size:14px}.chapter-card small{font-size:11px;color:#ded2b9;margin-top:2px}
-.chapter-card .chapter-status{font-size:10px;color:#f2d18e;text-align:right}.chapter-card:disabled{opacity:.65}
+/* ---- Viễn Chinh: bản đồ hành quân ---- */
+.vc{box-sizing:border-box;width:100vw;max-width:520px;height:100dvh;max-height:100dvh;margin:0 auto;padding:0;border:0;color:#efe6d2;background:#0b0a09;overflow:hidden}
+.vc::backdrop{background:#050404}
+.vc[open]{display:flex;flex-direction:column}
+.vc-head{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:linear-gradient(#0b0a09,#0b0a09e6 70%,transparent);position:relative;z-index:3}
+.vc-head>div{flex:1;min-width:0}
+.vc-head h2{margin:0;font-size:22px;letter-spacing:.5px;color:#f1d79a}
+.vc-head p{margin:1px 0 0;font-size:12px;color:#ad9f86}
+.vc-total{display:flex;align-items:center;gap:5px;padding:5px 11px;border:1px solid #d8b66566;border-radius:99px;font-weight:700;font-size:14px;color:#f6e3a6;background:#17120d}
+.vc-total::before{content:"";width:13px;height:13px;background:#e9c46a;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.vc-head .icon{width:36px;height:36px;min-width:36px;padding:0;display:grid;place-items:center;flex:none}
+.vc-scroll{flex:1;overflow:auto;overscroll-behavior:contain;padding:0 0 calc(28px + env(safe-area-inset-bottom))}
+.vc-ch{position:relative;margin:0 10px 14px;border:1px solid #d8b66540;border-radius:18px;overflow:hidden;
+  background:linear-gradient(180deg,#0b0a09d0,#0b0a0966 30%,#0b0a09aa 70%,#0b0a09f0),var(--art) center/cover}
+.vc-ch.locked{filter:grayscale(.85) brightness(.6)}
+.vc-ch-head{padding:16px 16px 4px;position:relative;z-index:2}
+.vc-ch-head small{display:block;font-size:11px;letter-spacing:2px;color:#d8b665}
+.vc-ch-head b{display:block;font-size:24px;line-height:1.15;color:#fbf0d2;text-shadow:0 2px 12px #000}
+.vc-ch-head span{display:block;margin-top:3px;font-size:12.5px;color:#d9ceb6;max-width:30ch;text-shadow:0 1px 6px #000}
+.vc-path{position:relative;height:520px}
+.vc-path svg.route{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.vc-node{position:absolute;transform:translate(-50%,-50%);width:58px;height:58px;padding:0;border-radius:50%;display:grid;place-items:center;
+  border:2px solid #d8b665;background:radial-gradient(circle at 36% 30%,#3a332a,#15110d 70%);box-shadow:0 6px 18px #000c,inset 0 0 0 4px #0b0a09,inset 0 0 0 5px #d8b66555;color:#f6e3a6;font-weight:700;font-size:19px}
+.vc-node.puzzle{border-radius:14px;transform:translate(-50%,-50%) rotate(45deg)}
+.vc-node.puzzle>*{transform:rotate(-45deg)}
+.vc-node.boss{width:80px;height:80px;border-width:3px;background:#15110d;overflow:hidden}
+.vc-node.boss .face{width:100%;height:100%;border-radius:50%}
+.vc-node.cleared{border-color:#e9c46a;background:radial-gradient(circle at 36% 30%,#5a4a2a,#211a10 70%)}
+.vc-node.locked{border-color:#6b6356;color:#6b6356;background:#141210;box-shadow:0 4px 10px #0008}
+.vc-node.locked svg{width:18px;height:18px}
+.vc-node.next{box-shadow:0 0 0 6px #e9c46a2e,0 0 26px #e9c46a77,inset 0 0 0 4px #0b0a09,inset 0 0 0 5px #d8b66555}
+.vc-node.next::after{content:"";position:absolute;inset:-9px;border-radius:inherit;border:1.5px solid #e9c46a;opacity:.6;animation:vcPulse 2.2s ease-out infinite}
+@keyframes vcPulse{from{transform:scale(.92);opacity:.7}to{transform:scale(1.18);opacity:0}}
+@media (prefers-reduced-motion:reduce){.vc-node.next::after{animation:none}}
+.calm .vc-node.next::after{animation:none}
+.vc-label{position:absolute;transform:translateX(-50%);text-align:center;pointer-events:none;white-space:nowrap}
+.vc-label b{display:block;font-size:13px;color:#f3e7cc;text-shadow:0 1px 6px #000,0 0 2px #000}
+.vc-label.locked b{color:#8a8070}
+.vc-stars{display:flex;justify-content:center;gap:2px;margin-top:2px}
+.vc-stars i{width:11px;height:11px;background:#4a4236;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.vc-stars i.on{background:#f0c24a}
+.vc-sheet{position:absolute;inset:0;z-index:5;display:flex;align-items:flex-end;background:#0007}
+.vc-card{width:100%;padding:16px 16px calc(16px + env(safe-area-inset-bottom));border-top:1px solid #d8b66599;border-radius:20px 20px 0 0;background:linear-gradient(#1d1712,#110d0a);box-shadow:0 -12px 40px #000c;animation:vcUp .22s ease-out}
+@keyframes vcUp{from{transform:translateY(30px);opacity:0}}
+.vc-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.vc-kicker{font-size:12px;letter-spacing:1px;color:#d8b665}
+.vc-kind{font-size:11.5px;padding:3px 9px;border-radius:99px;border:1px solid #d8b66566;color:#f6e3a6}
+.vc-kind.puzzle{border-color:#5fae8f99;color:#a8e3cc}
+.vc-card h3{margin:6px 0 4px;font-size:24px;color:#fbf0d2}
+.vc-card p{margin:0 0 10px;font-size:14px;line-height:1.45;color:#d9ceb6}
+.vc-foe{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:13px;color:#ad9f86}
+.vc-foe:empty{display:none}
+.vc-foe .face{width:40px;height:40px;border-radius:50%;border:1.5px solid #d8b66599}
+.vc-foe b{display:block;color:#efe6d2;font-size:14px}
+.vc-goals{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:6px}
+.vc-goals li{display:flex;align-items:center;gap:9px;font-size:13.5px;color:#d9ceb6}
+.vc-goals li i{flex:none;width:15px;height:15px;background:#4a4236;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.vc-goals li.on i{background:#f0c24a}
+.vc-btns{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.vc-btns button{min-height:48px}
+.ostars{display:flex;justify-content:center;gap:8px;margin:2px 0 8px}
+.ostars i{width:30px;height:30px;background:#3a3328;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);transform:scale(.6);opacity:.5;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .3s}
+.ostars i.on{background:linear-gradient(#ffe7a0,#e0a93a);transform:scale(1);opacity:1}
+.ostars:empty{display:none}
 .lesson-steps{display:flex;gap:5px;margin:9px 0}.lesson-steps button{flex:1;min-height:34px;padding:4px}.lesson-steps .on{border-color:#f1ce78;color:#f1ce78}
 .guide-instruction{min-height:36px;margin:6px 0;font-size:13px}.guide-actions button{min-height:40px;padding:5px 8px;font-size:12px;white-space:nowrap}
 .practice-board{display:grid;gap:2px;grid-template-columns:repeat(9,minmax(0,1fr));width:min(100%,340px);margin:auto;padding:3px;border:1px solid #ae8b46;border-radius:7px;background:#131319}
@@ -694,7 +753,7 @@ button.skill{background:linear-gradient(180deg,#342c18,#141109) padding-box,line
       <div id="banner"></div>
       <div id="fx"></div>
       <div id="over"><div class="box"><div class="stamp" id="overS"></div><h2 id="overT"></h2><p id="overP"></p>
-        <div class="ostats" id="overStats"></div>
+        <div class="ostars" id="overStars"></div><div class="ostats" id="overStats"></div>
         <div class="loot" id="overLoot" hidden></div><p id="questEnd" hidden></p>
         <div class="btns"><button class="gold" id="campaignNext" hidden>Ải tiếp theo</button><button class="gold" id="rematch">Chơi lại</button><button id="newmap">Map mới</button></div>
         <div class="btns" style="margin-top:8px"><button id="overView">Xem bàn cờ</button><button id="overHome">Về menu</button></div></div></div>
@@ -757,10 +816,23 @@ button.skill{background:linear-gradient(180deg,#342c18,#141109) padding-box,line
   <div class="legend" id="helpLegend"></div>
   <div class="btns" style="margin-top:16px"><button class="pri" id="helpPractice">Tập có hướng dẫn</button><button id="helpClose">Đóng</button></div>
 </div></div>
-<dialog id="campaign" class="guide-dialog" aria-labelledby="campaignTitle">
-  <div class="guide-head"><h2 id="campaignTitle">Viễn Chinh</h2><button id="campaignClose" aria-label="Đóng">✕</button></div>
-  <p class="guide-sub" id="campaignStatus"></p>
-  <div id="chapters"></div>
+<dialog id="campaign" class="vc" aria-labelledby="campaignTitle">
+  <header class="vc-head">
+    <div><h2 id="campaignTitle">Viễn Chinh</h2><p id="campaignStatus"></p></div>
+    <span class="vc-total" id="vcTotal"></span>
+    <button class="icon" id="campaignClose" aria-label="Đóng"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </header>
+  <div class="vc-scroll" id="chapters"></div>
+  <div class="vc-sheet" id="vcSheet" hidden>
+    <div class="vc-card">
+      <div class="vc-card-top"><span class="vc-kicker" id="vcKicker"></span><span class="vc-kind" id="vcKind"></span></div>
+      <h3 id="vcName"></h3>
+      <p id="vcText"></p>
+      <div class="vc-foe" id="vcFoe"></div>
+      <ul class="vc-goals" id="vcGoals"></ul>
+      <div class="vc-btns"><button id="vcBack">Đóng</button><button class="gold" id="vcGo">Xuất trận</button></div>
+    </div>
+  </div>
 </dialog>
 <dialog id="practice" class="guide-dialog" aria-labelledby="practiceTitle">
   <div class="guide-head"><h2 id="practiceTitle">Tập chơi</h2><button id="practiceClose" aria-label="Đóng">✕</button></div>
@@ -835,7 +907,7 @@ button.skill{background:linear-gradient(180deg,#342c18,#141109) padding-box,line
 <script src="engine.js?v=67ee2ecf" id="src-engine"></script>
 <script src="setup.js?v=549b33e5" id="src-setup"></script>
 <script src="ai.js?v=22ef5543" id="src-ai"></script>
-<script src="adventure.js?v=09aa5906" id="src-adventure"></script>
+<script src="adventure.js?v=79deed4d" id="src-adventure"></script>
 <script src="render3d.js?v=b970a1d7" id="src-render3d"></script>
 <script>
 (function(){
@@ -1147,8 +1219,8 @@ function show(id){ ['pReveal','pSetup','pPlay'].forEach(x=>$(x).hidden=(x!==id))
   const pl=id==='pPlay'; ['ps0','ps1','actbar','msgP'].forEach(x=>$(x).hidden=!pl); $('app').classList.toggle('playing',pl); }
 let casualLevel='medium';
 function setSub(){
-  const c=AD.chapter(G.chapter);
-  $('subT').textContent=c?'Viễn Chinh · '+c.name:G.mode==='ai'?'Người vs AI · '+(G.level==='easy'?'Dễ':'Vừa'):'2 người cùng máy';
+  const c=G.chapter&&AD.stage(G.chapter);
+  $('subT').textContent=c?'Viễn Chinh · '+c.id+' '+c.name:G.mode==='ai'?'Người vs AI · '+(G.level==='easy'?'Dễ':'Vừa'):'2 người cùng máy';
 }
 
 function newMatch(mode){
@@ -1165,9 +1237,8 @@ function enterReveal(){
     return `<button class="tchip" data-k="${k}">${ticon(k)}${d.name}<small>${k==='trap'?'ẩn':'×2'}</small></button>`;}).join('');
   [...$('found').children].forEach(b=>b.onclick=e=>{ e.stopPropagation(); showInfo(terrInfo(b.dataset.k),b); });
   $('msgR').textContent='Chạm giữ ô hoặc biểu tượng để xem luật.'; $('msgR').classList.remove('err');
-  const chapter=AD.chapter(G.chapter);
-  $('reroll').hidden=!!chapter;
-  if(chapter) $('msgR').textContent=chapter.text;
+  const chapter=null;
+  $('reroll').hidden=false;
   syncPieces(true); render(); phaseFx('1','Bản đồ trận','4 ô địa hình lộ diện'); SFX.place();
   buildLegend(); tipReset(); if(!chapter) tip('reveal');
 }
@@ -1268,11 +1339,7 @@ function removePicked(){
 function ready(){
   const side=G.side, v=SU.validate(side,G.items[side],G.gen[side]); if(!v.ok) return;
   G.last[side]=Object.assign({},G.items[side]); G.lastGen[side]=G.gen[side]; G.lastTrap[side]=G.trap[side];
-  if(G.chapter){
-    const c=AD.chapter(G.chapter), foe=AD.enemy(c,G.terrain);
-    G.gen[1]=c.foe; G.items[1]=foe.items; G.trap[1]=foe.trap; beginPlay();
-  }
-  else if(G.mode==='ai'){ G.gen[1]=AI.chooseGeneral(); G.items[1]=AI.chooseSetup(1,G.level,null,G.gen[1]); G.trap[1]=AI.chooseTrap(1,Math.random,G.terrain); beginPlay(); }
+  if(G.mode==='ai'){ G.gen[1]=AI.chooseGeneral(); G.items[1]=AI.chooseSetup(1,G.level,null,G.gen[1]); G.trap[1]=AI.chooseTrap(1,Math.random,G.terrain); beginPlay(); }
   else if(side===0){ cover(1); }
   else beginPlay();
 }
@@ -1407,6 +1474,7 @@ function logQuestAction(st,next,mv,capture){
 function afterMove(next,stoneBorn,wasBonus,note){
   let r=E.status(next);
   if(!r.over){ const k=E.positionKey(next); let n=0; G.hist.forEach(h=>{ if(E.positionKey(h.st)===k) n++; }); if(n>=2) r={over:true,winner:null,reason:'repetition'}; }
+  if(!r.over&&G.chapter){ const s=AD.stage(G.chapter); if(s&&s.kind==='puzzle'&&next.turn===1&&vcPlayerMoves()>=s.moves) r={over:true,winner:1,reason:'limit'}; }
   if(r.over) finish(r);
   else {
     if(next.bonus&&!note){ banner('✦ Linh Tuyền · +1 nước'); SFX.bonus(); setMsg('+1 nước thưởng'); }
@@ -1456,18 +1524,18 @@ function maybeAI(){
 }
 function finish(r){
   G.over=r; const T=$('overT'), P=$('overP');
-  const why={checkmate:'Chiếu bí',stalemate:'Hết nước đi (bí)','king-captured':'Mất Tướng',repetition:'Lặp thế 3 lần','no-capture':'60 nước không ăn quân'}[r.reason]||r.reason;
+  const why={limit:'Hết số nước cho phép',checkmate:'Chiếu bí',stalemate:'Hết nước đi (bí)','king-captured':'Mất Tướng',repetition:'Lặp thế 3 lần','no-capture':'60 nước không ăn quân'}[r.reason]||r.reason;
   let title; if(r.winner===null) title='Hòa'; else if(G.mode==='ai') title=r.winner===0?'Bạn thắng!':'Máy thắng'; else title=SIDE[r.winner]+' thắng';
   T.textContent=title; P.textContent=why+(G.mode==='ai'&&r.winner===0?' — chúc mừng!':'');
   const lose=G.mode==='ai'&&r.winner===1, S=$('overS');
   S.textContent=r.winner===null?'Hòa':lose?'Thua':'Thắng'; S.className='stamp'+(r.winner===null?' draw':lose?' lose':'');
   const L=G.mode==='ai'?['Bạn ăn','Máy ăn']:['Đỏ ăn','Đen ăn'];
-  $('overStats').innerHTML=`<div><b>${Math.ceil((G.st.n||0)/2)}</b>Số nước</div><div><b>${capsOf(1).length}</b>${L[0]}</div><div><b>${capsOf(0).length}</b>${L[1]}</div>`;
+  $('overStats').innerHTML=`<div><b>${G.chapter?vcPlayerMoves():Math.ceil((G.st.n||0)/2)}</b>Số nước</div><div><b>${capsOf(1).length}</b>${L[0]}</div><div><b>${capsOf(0).length}</b>${L[1]}</div>`;
   setMsg(title+' — '+why+'.');
   if(lose) SFX.lose(); else SFX.win();
   if(G.chapter) finishCampaign(r);
   else {
-    $('campaignNext').hidden=true; $('newmap').textContent='Map mới';
+    $('overStars').innerHTML=''; $('campaignNext').hidden=true; $('newmap').textContent='Map mới';
     if(G.mode==='ai') addRecord(r.winner===null?'d':r.winner===0?'w':'l');
     grantReward(r);
   }
@@ -1480,7 +1548,7 @@ function recText(){ try{ const R=JSON.parse(localStorage.getItem('btkRec')||'{}'
   return out.length?'Thành tích với máy — '+out.join('  |  '):''; }catch(e){ return ''; } }
 function undo(){
   if(!G.hist.length||G.aiBusy&&false) return;
-  G.tok++; G.aiBusy=false;
+  G.tok++; G.aiBusy=false; if(G.chapter) G.vcUndo=true;
   do{ const h=G.hist.pop(); G.st=h.st; G.ids=h.ids; G.lastMove=h.last; }
   while(G.mode==='ai'&&G.hist.length&&(G.st.turn!==0||G.st.bonus));
   G.over=null; G.sel=-1; G.selMoves=[]; G.skill=false; $('over').classList.remove('on'); els.forEach(e=>e.classList.remove('sel'));
@@ -1570,54 +1638,96 @@ function buildLegend(){
 
 // ---------- điều hướng ----------
 function toLanding(){ G.tok++; G.phase='landing'; G.aiBusy=false; tipReset(); $('cover').classList.remove('on'); $('app').hidden=true; $('landing').hidden=false; refreshLanding(); }
-function rematch(){ G.tok++; $('over').classList.remove('on'); if(G.chapter) startCampaign(G.chapter); else if(G.mode==='local') cover(0); else startSetup(0); }
+function rematch(){ G.tok++; $('over').classList.remove('on'); if(G.chapter){ clearSave(); startCampaign(G.chapter); } else if(G.mode==='local') cover(0); else startSetup(0); }
 function newMap(){
   if(G.chapter){ toLanding(); openCampaign(); return; }
   G.seed=SU.randomSeed(); G.terrain=SU.generateMap(G.seed); G.last=[null,null]; $('over').classList.remove('on'); enterReveal();
 }
 
-const transientWins=new Set();
-function campaignWins(){
-  let value=[];
-  try { value=JSON.parse(localStorage.getItem('btkCampaign')||'[]'); }catch(e){}
-  return [...new Set([...transientWins,...(Array.isArray(value)?value.filter(id=>AD.chapter(id)):[])])];
-}
+// ---------- Viễn Chinh: bản đồ ải ----------
+const AIM_SVG='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg>';
+const STAR_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+function vcStars(){ let v={}; try{ v=JSON.parse(localStorage.getItem('btkVC')||'{}')||{}; }catch(e){} return v; }
+function vcSave(v){ try{ localStorage.setItem('btkVC',JSON.stringify(v)); }catch(e){ toast('Không lưu được tiến độ Viễn Chinh.'); } }
+const starRow=(n,cls)=>`<span class="${cls||'vc-stars'}">${[0,1,2].map(k=>`<i class="${k<n?'on':''}"></i>`).join('')}</span>`;
+const VC_X=[30,70,36,68,50], VC_Y=[70,170,270,370,462];
 function openCampaign(){
-  const modal=$('campaign'), wins=campaignWins();
-  $('campaignStatus').textContent=`Đã vượt ${wins.length}/${AD.CHAPTERS.length} ải · Thắng để mở ải kế tiếp.`;
-  $('chapters').replaceChildren(...AD.CHAPTERS.map((c,i)=>{
-    const b=document.createElement('button'), bg=TH.get('bg',c.art), available=AD.unlocked(wins,c.id);
-    b.className='chapter-card'; b.disabled=!available;
-    b.style.setProperty('--chapter-art',`url("${bg.art}")`);
-    b.innerHTML=`<span class="chapter-no">${i+1}</span><span><strong>${c.name}</strong><small>${c.text}</small></span>
-      <span class="chapter-status">${!available?'Đang khóa':loadSave(c.id)?'Tiếp tục':wins.includes(c.id)?'Đã vượt':c.level==='easy'?'Dễ':'Vừa'}</span>`;
-    b.onclick=()=>{ ac(); startCampaign(c.id); };
-    return b;
-  }));
+  const modal=$('campaign'), stars=vcStars();
+  const total=AD.STAGES.reduce((a,s)=>a+(stars[s.id]||0),0), cleared=AD.STAGES.filter(s=>stars[s.id]).length;
+  const next=AD.STAGES.find(s=>!stars[s.id]&&AD.stageUnlocked(stars,s.id));
+  $('vcTotal').textContent=total+'/'+AD.STAGES.length*3;
+  $('campaignStatus').textContent=cleared===AD.STAGES.length?'Đã vượt toàn bộ 15 ải':`Đã vượt ${cleared}/${AD.STAGES.length} ải`;
+  $('chapters').innerHTML=AD.CHAPTERS.map((c,ci)=>{
+    const list=AD.STAGES.filter(s=>s.ch===ci), open=AD.stageUnlocked(stars,list[0].id), art=TH.get('bg',c.art).art;
+    const pts=list.map((_,i)=>[VC_X[i],VC_Y[i]]);
+    const d=pts.map((p,i)=>i?`C${pts[i-1][0]} ${(pts[i-1][1]+p[1])/2} ${p[0]} ${(pts[i-1][1]+p[1])/2} ${p[0]} ${p[1]}`:`M${p[0]} ${p[1]}`).join(' ');
+    const done=list.filter(s=>stars[s.id]).length, dd=pts.slice(0,Math.max(1,done+ (done<list.length&&open?1:0))).map((p,i,a)=>i?`C${a[i-1][0]} ${(a[i-1][1]+p[1])/2} ${p[0]} ${(a[i-1][1]+p[1])/2} ${p[0]} ${p[1]}`:`M${p[0]} ${p[1]}`).join(' ');
+    const nodes=list.map((s,i)=>{ const st=stars[s.id]||0, un=AD.stageUnlocked(stars,s.id), cls=['vc-node',s.kind,s.boss?'boss':'',st?'cleared':'',un?'':'locked',next&&next.id===s.id?'next':''].join(' ');
+      const inner=!un?STAR_SVG:s.boss?face(s.gen[1],''):(s.kind==='puzzle'?`<span>${AIM_SVG}</span>`:`<span>${i+1}</span>`);
+      return `<button class="${cls}" data-id="${s.id}" style="left:${VC_X[i]}%;top:${VC_Y[i]}px" aria-label="Ải ${s.id} ${s.name}${un?'':', đang khóa'}">${inner}</button>
+        <div class="vc-label ${un?'':'locked'}" style="left:${VC_X[i]}%;top:${VC_Y[i]+(s.boss?46:36)}px"><b>${s.name}</b>${un?starRow(st):''}</div>`; }).join('');
+    return `<section class="vc-ch ${open?'':'locked'}" style="--art:url('${art}')">
+      <div class="vc-ch-head"><small>${c.sub}</small><b>${c.name}</b><span>${c.text}</span></div>
+      <div class="vc-path"><svg class="route" viewBox="0 0 100 520" preserveAspectRatio="none">
+        <path d="${d}" stroke="#d8b665" stroke-opacity=".28" stroke-width="2.2" stroke-dasharray="1 6" stroke-linecap="round" fill="none" vector-effect="non-scaling-stroke"/>
+        <path d="${dd}" stroke="#e9c46a" stroke-opacity=".85" stroke-width="2.4" stroke-linecap="round" fill="none" vector-effect="non-scaling-stroke"/></svg>${nodes}</div></section>`;
+  }).join('');
+  $('chapters').querySelectorAll('.vc-node').forEach(b=>b.onclick=()=>{ ac(); openStageSheet(b.dataset.id); });
+  $('vcSheet').hidden=true;
   if(!modal.open) modal.showModal();
+  const cur=next&&$('chapters').querySelector(`[data-id="${next.id}"]`); if(cur) requestAnimationFrame(()=>cur.scrollIntoView({block:'center'}));
 }
+function openStageSheet(id){
+  const s=AD.stage(id), stars=vcStars(), have=stars[id]||0;
+  if(!AD.stageUnlocked(stars,id)){ toast('Vượt ải trước để mở ải này.'); return; }
+  const c=AD.CHAPTERS[s.ch];
+  $('vcKicker').textContent=c.sub+' · Ải '+(AD.STAGES.filter(x=>x.ch===s.ch).indexOf(s)+1)+(s.boss?' · Trận chủ tướng':'');
+  const k=$('vcKind'); k.textContent=s.kind==='puzzle'?'Phá thế · '+s.moves+' nước':'Trận dàn sẵn'; k.className='vc-kind '+s.kind;
+  $('vcName').textContent=s.name; $('vcText').textContent=s.text;
+  const foe=s.gen[1]&&SU.general(s.gen[1]), mine=s.gen[0]&&SU.general(s.gen[0]);
+  $('vcFoe').innerHTML=s.kind==='battle'?`${foe?face(foe.id,''):''}<span><b>${foe?foe.name:'Quân trấn ải'}</b>Máy ${s.level==='easy'?'Dễ':'Vừa'}${mine?' · Ta cầm '+mine.name+' ('+mine.skill+')':''}</span>`:'';
+  const goals=s.kind==='puzzle'?[['Chiếu hết trong '+s.moves+' nước',2],['Không dùng Đi lại',3]]:[['Thắng trận',1],['Thắng trong '+s.par+' nước',2],['Không dùng Đi lại',3]];
+  $('vcGoals').innerHTML=goals.map(([t,n])=>`<li class="${have>=n?'on':''}"><i></i>${t}</li>`).join('');
+  $('vcGo').textContent=loadSave(id)?'Tiếp tục ải':have?'Đánh lại':'Xuất trận';
+  $('vcGo').onclick=()=>{ ac(); startCampaign(id); };
+  $('vcSheet').hidden=false;
+}
+$('vcBack').onclick=()=>$('vcSheet').hidden=true;
+$('vcSheet').onclick=e=>{ if(e.target===$('vcSheet')) $('vcSheet').hidden=true; };
 function startCampaign(id){
-  const c=AD.chapter(id);
-  if(!c||!AD.unlocked(campaignWins(),id)) return;
-  $('campaign').close();
+  const s=AD.stage(id);
+  if(!s||!AD.stageUnlocked(vcStars(),id)) return;
+  if($('campaign').open) $('campaign').close();
   if(loadSave(id)) return resumeGame(id);
-  Object.assign(G,{chapter:id,mode:'ai',level:c.level,seed:c.seed,terrain:SU.generateClassicMap(c.seed),last:[null,null]});
-  $('landing').hidden=true; $('app').hidden=false; setSub(); enterReveal();
+  G.tok++; G.chapter=id; G.mode='ai'; G.level=s.kind==='puzzle'?'medium':s.level; G.vcUndo=false;
+  G.terrain=(s.terrain||[]).map(t=>({r:t.r,c:t.c,type:t.type})); G.gen=[s.gen[0]||null,s.gen[1]||null]; G.items=[null,null]; G.trap=[-1,-1];
+  $('landing').hidden=true; $('app').hidden=false; $('over').classList.remove('on'); setSub();
+  G.phase='play'; G.over=null; G.hist=[]; G.sel=-1; G.selMoves=[]; G.lastMove=null; G.pick=null; G.skill=false; G.aiBusy=false;
+  G.rewarded=false; G.matchId='vc-'+id+'-'+Date.now().toString(36);
+  $('overLoot').hidden=true; $('questEnd').hidden=true; $('campaignNext').hidden=true;
+  clearPieces(); G.st=AD.stageBoard(s); G.ids=G.st.b.map(ch=>E.isPiece(ch)?newId(ch):null); G.initCnt=[0,1].map(x=>cntOf(x));
+  show('pPlay'); syncPieces(true); noFog(); buildLegend();
+  phaseFx(s.id.split('-')[1],s.name,s.kind==='puzzle'?'Chiếu hết trong '+s.moves+' nước':(s.gen[1]?'Đối thủ: '+SU.general(s.gen[1]).name:'Thắng để qua ải'));
+  SFX.start(); render(); setMsg(s.kind==='puzzle'?'Đỏ đi trước · chiếu hết trong '+s.moves+' nước':'Đỏ đi trước'); saveGame(); tipReset();
 }
+function vcPlayerMoves(){ return G.hist.filter(h=>h.st.turn===0&&!h.skillOnly).length; }
 function finishCampaign(r){
-  const id=G.chapter, wins=campaignWins(), idx=AD.CHAPTERS.findIndex(c=>c.id===id);
-  const won=r.winner===0, next=won?AD.CHAPTERS[idx+1]:null;
-  if(won&&!wins.includes(id)){
-    wins.push(id);
-    transientWins.add(id);
-    try { localStorage.setItem('btkCampaign',JSON.stringify(wins)); }catch(e){ toast('Không lưu được tiến độ Viễn Chinh.'); }
-  }
-  $('overT').textContent=won?(next?'Đã vượt ải':'Hoàn thành Viễn Chinh'):r.winner===null?'Hòa ở '+AD.chapter(id).name:'Chưa vượt qua '+AD.chapter(id).name;
-  if(won) $('overP').textContent=next?`Đã mở ${next.name}.`:'Đã vượt đủ 5 ải.';
-  $('overLoot').hidden=true; $('questEnd').hidden=true;
-  $('campaignNext').hidden=!next;
-  $('campaignNext').onclick=next?()=>startCampaign(next.id):null;
-  $('newmap').textContent='Danh sách ải';
+  const s=AD.stage(G.chapter), stars=vcStars(), prev=stars[s.id]||0, idx=AD.stageIndex(s.id);
+  const won=r.winner===0, got=AD.starsFor(s,{won,moves:vcPlayerMoves(),undo:G.vcUndo});
+  if(got>prev){ stars[s.id]=got; vcSave(stars); }
+  const gain=AD.stageReward(prev,got);
+  if(gain&&!G.rewarded){ G.rewarded=true; WAL.coins+=gain; WAL.earned=(WAL.earned||0)+gain; saveWallet(); refreshPurse(); }
+  const next=won?AD.STAGES[idx+1]:null, chEnd=won&&next&&next.ch!==s.ch;
+  $('overT').textContent=won?(next?(chEnd?'Hoàn thành '+AD.CHAPTERS[s.ch].name:'Qua ải '+s.name):'Hoàn thành Viễn Chinh'):r.reason==='limit'?'Chưa phá được thế':r.winner===null?'Hòa ở '+s.name:'Chưa qua '+s.name;
+  if(won) $('overP').textContent=next?(chEnd?'Đã mở '+AD.CHAPTERS[next.ch].sub+': '+AD.CHAPTERS[next.ch].name+'.':'Đã mở ải '+next.name+'.'):'Bạn đã vượt cả 15 ải.';
+  else if(r.reason==='limit') $('overP').textContent='Cần chiếu hết trong '+s.moves+' nước. Thử lại nhé.';
+  const os=$('overStars'); os.innerHTML=won?[0,1,2].map(()=>'<i></i>').join(''):'';
+  if(won) [...os.children].forEach((e,k)=>setTimeout(()=>{ if(k<got){ e.classList.add('on'); SFX.bonus&&k===got-1&&SFX.bonus(); } },900+k*260));
+  const L=$('overLoot'); L.hidden=!gain; if(gain) L.innerHTML=`<div class="tot"><i class="coin art" aria-hidden="true"></i><span>+${gain}</span></div><small>${prev?'Sao mới':'Lần đầu qua ải'}</small>`;
+  $('questEnd').hidden=true;
+  $('campaignNext').hidden=!next; $('campaignNext').textContent=chEnd?'Chương tiếp theo':'Ải tiếp theo';
+  $('campaignNext').onclick=next?()=>{ $('over').classList.remove('on'); startCampaign(next.id); }:null;
+  $('newmap').textContent='Bản đồ ải';
 }
 
 $('goAI').onclick=()=>{ ac(); newMatch('ai'); };
@@ -1678,13 +1788,13 @@ function refreshLanding(){ $('rec').textContent=recText(); $('resumeB').hidden=!
 const saveKey=chapter=>chapter?'btkCampaignSave:'+chapter:'btkSave';
 function saveGame(){ try{ if(G.phase!=='play'||G.over) return clearSave();
   localStorage.setItem(saveKey(G.chapter),JSON.stringify({v:1,mode:G.mode,level:G.level,seed:G.seed,terrain:G.terrain,gen:G.gen,items:G.items,trap:G.trap,init:G.initCnt,st:G.st,last:G.lastMove,
-    hist:G.hist.map(h=>h.st),events:G.hist.map(h=>h.events||null),matchId:G.matchId})); }catch(e){} }
+    hist:G.hist.map(h=>h.st),events:G.hist.map(h=>h.events||null),matchId:G.matchId,vcUndo:!!G.vcUndo})); }catch(e){} }
 function clearSave(){ try{ localStorage.removeItem(saveKey(G.chapter)); }catch(e){} }
 function loadSave(chapter){ try{ const d=JSON.parse(localStorage.getItem(saveKey(chapter))||'null'); return d&&d.v===1&&d.st?d:null; }catch(e){ return null; } }
 function resumeGame(chapter){
   const d=loadSave(chapter); if(!d) return refreshLanding();
   Object.assign(G,{chapter:chapter||null,mode:d.mode,level:d.level,seed:d.seed,terrain:d.terrain,gen:d.gen,items:d.items,trap:d.trap,initCnt:d.init,rewarded:false});
-  G.matchId=d.matchId||'legacy-'+d.seed;
+  G.matchId=d.matchId||'legacy-'+d.seed; G.vcUndo=!!d.vcUndo;
   if(!chapter){ casualLevel=G.level; $('lvEasy').className=G.level==='easy'?'on':''; $('lvMed').className=G.level==='easy'?'':'on'; }
   G.tok++; $('landing').hidden=true; $('app').hidden=false; setSub();
   Object.assign(G,{phase:'play',over:null,sel:-1,selMoves:[],pick:null,skill:false,aiBusy:false});
@@ -2083,7 +2193,7 @@ function renderPreview(){
 }
 $('shopL').onclick=openShop; $('purseL').onclick=openShop; $('shopX').onclick=()=>{ ac(); $('shop').classList.remove('on'); };
 
-const VERSION='0.12.1', BUILD='19.12.2026', AUTHOR='Nguyễn Hải Duy (duy.luma)';
+const VERSION='0.13.0', BUILD='19.12.2026', AUTHOR='Nguyễn Hải Duy (duy.luma)';
 document.querySelectorAll('.auth').forEach(e=>e.textContent=AUTHOR);
 document.querySelectorAll('.verS').forEach(e=>e.textContent='Phiên bản '+VERSION+' · '+BUILD);
 $('lver').textContent='v'+VERSION; document.querySelector('#credits .yr').textContent=BUILD.slice(-4);

@@ -608,15 +608,17 @@ group('Bãi Lầy thử nghiệm và nội dung Viễn Chinh');
     return base.every(t=>t.type!=='marsh') && base.length===4 && trial.length===4 &&
       cells(base).join()===cells(trial).join() && pair.length===2 && cells(pair).reduce((a,b)=>a+b)===89;
   }).every(Boolean), '100 seed thử luôn có 4 tọa độ đối chứng, đúng một cặp Bãi Lầy đối xứng');
-  ok(AD.CHAPTERS.every(c=>{
-    const ter=SU.generateClassicMap(c.seed), foe=AD.enemy(c,ter);
-    return SU.validate(1,foe.items,c.foe).ok && SU.validTrap(1,foe.trap,ter);
-  }), '5 ải có đội hình địch và bẫy hợp lệ');
-  eq(AD.CHAPTERS.map(c=>SU.generateClassicMap(c.seed).filter((_,i)=>i%2===0).map(t=>t.type)),
-    [['fort','spring'],['spring','fort'],['fort','gate'],['gate','fort'],['gate','spring']],
-    'Các ải Viễn Chinh giữ nguyên loại và thứ tự địa hình đã thiết kế');
-  ok(AD.unlocked([],AD.CHAPTERS[0].id) && !AD.unlocked([],AD.CHAPTERS[1].id) &&
-     AD.unlocked([AD.CHAPTERS[0].id],AD.CHAPTERS[1].id) && !AD.unlocked([], 'missing'), 'Chỉ mở ải sau khi đã vượt ải liền trước');
+  const LAB = require('./tools/stagelab.js');
+  eq([AD.CHAPTERS.length, AD.STAGES.length, AD.STAGES.filter(s=>s.kind==='puzzle').length], [3, 15, 6], 'Viễn Chinh có 3 chương, 15 ải, 6 ải phá thế');
+  ok(AD.STAGES.every(s=>{ const st=AD.stageBoard(s); return s.rows.length===10 && s.rows.every(r=>r.length===9) &&
+    !E.status(st).over && !E.inCheck(st,0) && !E.inCheck(st,1) && E.findKing(st.b,0)>=0 && E.findKing(st.b,1)>=0; }), 'Mọi ải dàn sẵn hợp lệ: đủ hai Tướng, không ai bị chiếu, chưa kết thúc');
+  ok(AD.STAGES.filter(s=>s.kind==='puzzle').every(s=>{ const st=AD.stageBoard(s);
+    return LAB.solutions(st,s.moves).length>=1 && (s.moves===1 || LAB.solutions(st,s.moves-1).length===0); }), 'Mọi ải phá thế chiếu hết được đúng trong số nước đã ghi (Đen phòng thủ tốt nhất)');
+  ok(AD.stageUnlocked({},'1-1') && !AD.stageUnlocked({},'1-2') && AD.stageUnlocked({'1-1':1},'1-2') && !AD.stageUnlocked({'1-1':1},'1-3'), 'Chỉ mở ải sau khi ải liền trước có sao');
+  const bt=AD.stage('1-1'), pz=AD.stage('1-2');
+  eq([AD.starsFor(bt,{won:false}), AD.starsFor(bt,{won:true,moves:99}), AD.starsFor(bt,{won:true,moves:10,undo:true}), AD.starsFor(bt,{won:true,moves:10}),
+      AD.starsFor(pz,{won:true,undo:true}), AD.starsFor(pz,{won:true})], [0,1,2,3,2,3], 'Tính sao: thắng, đúng hạn nước, không Đi lại');
+  eq([AD.stageReward(0,1), AD.stageReward(1,3), AD.stageReward(3,3), AD.stageReward(2,1)], [60,40,0,0], 'Thưởng Ngân Lượng chỉ cho lần đầu và sao mới');
   ok(AD.LESSONS.every(l=>{
     const board=AD.lessonBoard(l);
     if(l.id==='setup'){
