@@ -559,40 +559,79 @@ button.skill{background:linear-gradient(180deg,#342c18,#141109) padding-box,line
   .stage{width:min(100%, calc((100dvh - 62px) * 0.899))}
   header small,#legendCard{display:none}
 }
+/* Nút chiêu và phần thưởng */
+#landing.with-art .sun,#landing.with-art .scape,#landing.with-art .mist{visibility:hidden}
+#nativeIntro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#101012 center/cover no-repeat;color:#f4d98d;font:800 clamp(30px,9vw,64px) "Be Vietnam Pro",sans-serif;text-shadow:0 2px 12px #000;pointer-events:none}
+#nativeIntro[hidden]{display:none}
+.emblem .bp{font-family:"Be Vietnam Pro",sans-serif;font-size:clamp(15px,4.8vw,31px)}
+.coin.art{background:var(--coin-art) center/contain no-repeat;border:0;box-shadow:none;display:inline-block;vertical-align:middle}
+.lquests{position:absolute;top:38px;left:13px;z-index:2;min-height:38px;padding:4px 10px;border-radius:18px;font-size:12px}
+.lquests .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#f6d47d;margin-left:5px}
+.actbar{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.app.playing .stage{width:min(100%,max(264px,calc((100dvh - 318px) * .899)))}
+#skillB{grid-column:1/-1;display:flex;align-items:center;text-align:left;min-height:50px;padding:6px 10px;border-radius:11px;gap:10px}
+#skillB[hidden]{display:none}
+#skillB .skill-symbol{font-size:23px;flex:none}
+#skillB .skill-copy{display:grid;gap:1px;min-width:0}
+#skillB .skill-copy b{font-size:15px;line-height:1.12}
+#skillB .skill-copy small{font-size:11px;line-height:1.2;color:inherit;opacity:.88}
+#skillB .skill-state{margin-left:auto;flex:none;font-size:10px;font-weight:800;padding:4px 6px;border-radius:6px;background:#0002}
+#skillB.ready{background:linear-gradient(#f2db97,#d1a64d);color:#21170b;border:1px solid #ffe3a0;box-shadow:0 0 15px #d9a84a43}
+#skillB.on{background:#232319;color:#ffdf87;border:1px solid #ffdf87}
+#skillB:disabled{opacity:.58}
+#overS{font:800 clamp(22px,5vw,42px)/1.05 'Be Vietnam Pro',sans-serif;letter-spacing:0;height:auto;min-height:56px}
+#pfxH{font:800 clamp(34px,10vw,84px)/1 'Be Vietnam Pro',sans-serif}
+.rewardbox{width:min(94vw,460px);max-height:94dvh;overflow:auto;padding:18px}
+.reward-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.reward-head h2{margin:0;color:#f2dcab}
+#questList{display:grid;gap:7px;margin:14px 0}
+.quest-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:center;padding:9px;border:1px solid #ad8d454c;border-radius:9px;background:#18181d}
+.quest-row strong{display:block;font-size:13px}.quest-row small,.chest-card small{color:#c5bfb0;font-size:11px}
+.quest-row progress{display:block;width:100%;height:6px;margin-top:5px;accent-color:#dfbd68}
+.quest-row button,#openChest{min-height:38px;font-size:12px;padding:4px 9px}
+.chest-card{display:grid;grid-template-columns:54px minmax(0,1fr);align-items:center;gap:9px;padding:9px;border:1px solid #ad8d454c;border-radius:9px}
+.chest-card img{width:54px;height:54px;object-fit:contain}.chest-card small{display:block;margin-top:3px}
+.chest-card button,.chest-card p{grid-column:1/-1}.chest-card p{margin:0;font-size:12px;color:#f0d58e}
+.chest-card details{grid-column:1/-1;font-size:11px;color:#c5bfb0}
+#questEnd{font-size:11px;color:#d9c48c;margin:6px 0}
+.snote button{min-height:32px;padding:3px 10px;font-size:12px}
+#sprev img,.swt img{width:100%;height:100%;object-fit:cover;object-position:center 40%;display:block}
 </style>
 </head>
 <body>
 
 <!-- ===== MÀN VÀO GAME ===== -->
+<div id="nativeIntro" hidden>Bí Trận Kỳ</div>
 <div id="landing">
   <div class="sun"></div>
   <svg class="scape" id="scape" preserveAspectRatio="xMidYMax slice" viewBox="0 0 400 700" aria-hidden="true"></svg>
   <div class="mist"></div>
   <div class="lver" id="lver"></div>
-  <button class="purse" id="purseL" aria-label="Ngân Lượng, mở cửa hàng"><i class="coin">銀</i><b id="coinsL">0</b></button>
+  <button class="lquests" id="rewardsL">Nhiệm vụ <i class="dot" id="rewardsDot" hidden></i></button>
+  <button class="purse" id="purseL" aria-label="Ngân Lượng, mở cửa hàng"><i class="coin art" aria-hidden="true"></i><b id="coinsL">0</b></button>
   <div class="lbox">
-    <div class="emblem" aria-hidden="true"><span class="halo"></span><i class="bp r">帥</i><i class="bp b">將</i></div>
+    <div class="emblem" aria-hidden="true"><span class="halo"></span><i class="bp r">Đỏ</i><i class="bp b">Đen</i></div>
     <h1>Bí Trận Kỳ</h1>
     <p class="tag">Cờ Tướng · Bày binh mù · Địa hình chiến thuật</p>
-    <button class="gold big" id="resumeB" hidden><span class="gh">續</span>Tiếp tục ván dở</button>
-    <button class="gold big" id="goAI"><span class="gh">帥</span>Chơi với máy</button>
+    <button class="gold big" id="resumeB" hidden><span class="gh" aria-hidden="true">↻</span>Tiếp tục ván dở</button>
+    <button class="gold big" id="goAI"><span class="gh" aria-hidden="true">▶</span>Chơi với máy</button>
     <div class="lvrow">Độ khó <div class="seg"><button id="lvEasy">Dễ</button><button id="lvMed" class="on">Vừa</button></div></div>
-    <button class="big" id="goLocal"><span class="gh">將</span>2 người cùng máy</button>
-    <button class="big soon" disabled><span class="gh">遠</span>Viễn Chinh <small>SẮP RA MẮT</small></button>
+    <button class="big" id="goLocal"><span class="gh" aria-hidden="true">◈</span>2 người cùng máy</button>
+    <button class="big soon" disabled><span class="gh" aria-hidden="true">✦</span>Viễn Chinh <small>SẮP RA MẮT</small></button>
     <div class="lrow">
-      <button id="shopL"><i class="coin sm">寶</i>Cửa hàng</button>
+      <button id="shopL"><i class="coin art sm" aria-hidden="true"></i>Cửa hàng</button>
       <button id="helpL"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.6M12 17.2v.1"/></svg>Cách chơi</button>
       <button id="setL"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Cài đặt</button>
     </div>
     <div class="rec" id="rec"></div>
-    <button class="sign" id="creditsL"><span class="aseal">維</span><span>from <b class="handle">duy.luma</b><small>Ghi công</small></span></button>
+    <button class="sign" id="creditsL"><span class="aseal">D</span><span>from <b class="handle">duy.luma</b><small>Ghi công</small></span></button>
   </div>
 </div>
 
 <!-- ===== KHUNG GAME ===== -->
 <div class="app" id="app" hidden>
   <header>
-    <div class="seal">陣</div>
+    <div class="seal" aria-hidden="true">✦</div>
     <div><h1 class="t">Bí Trận Kỳ</h1><small id="subT"></small></div>
     <div class="sp"></div>
     <button class="icon" id="v3d" aria-label="Chuyển 2D/3D" style="font-weight:800;font-size:13px">3D</button>
@@ -602,7 +641,7 @@ button.skill{background:linear-gradient(180deg,#342c18,#141109) padding-box,line
   </header>
 
   <div class="stage">
-    <div class="pstrip" id="ps1" hidden><div class="chip b">將</div><div class="pn"><b></b><small></small></div><div class="caps"></div></div>
+    <div class="pstrip" id="ps1" hidden><div class="chip b" aria-hidden="true"></div><div class="pn"><b></b><small></small></div><div class="caps"></div></div>
     <div id="boardWrap">
       <svg id="board" viewBox="0 0 552 614" xmlns="http://www.w3.org/2000/svg" aria-label="Bàn cờ">
         <defs>
@@ -612,7 +651,6 @@ button.skill{background:linear-gradient(180deg,#342c18,#141109) padding-box,line
           <radialGradient id="obsG" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#55555c"/><stop offset=".5" stop-color="#1b1b1f"/><stop offset="1" stop-color="#050506"/></radialGradient>
           <radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
           <radialGradient id="pieceG" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fdf6e1"/><stop offset=".6" stop-color="#e8d3a2"/><stop offset="1" stop-color="#c7a96d"/></radialGradient>
-          <linearGradient id="stoneG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9bcc0"/><stop offset=".5" stop-color="#8a8e94"/><stop offset="1" stop-color="#5c6066"/></linearGradient>
           <linearGradient id="fogG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c0c0e"/><stop offset="1" stop-color="#2a2b2f"/></linearGradient>
           <filter id="paperN" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".004 .012" numOctaves="4" seed="11"/><feComponentTransfer><feFuncA type="table" tableValues="0 0 0 0 0 0 0 0 .1 1 .1 0 0 0 0 0 0 0 0 0"/><feFuncR type="linear" slope="0" intercept=".92"/><feFuncG type="linear" slope="0" intercept=".93"/><feFuncB type="linear" slope="0" intercept=".95"/></feComponentTransfer></filter>
           <filter id="blur2"><feGaussianBlur stdDeviation="2.4"/></filter>
@@ -635,15 +673,15 @@ button.skill{background:linear-gradient(180deg,#342c18,#141109) padding-box,line
       <div id="fps3d" hidden></div>
       <div id="banner"></div>
       <div id="fx"></div>
-      <div id="over"><div class="box"><div class="stamp" id="overS">勝</div><h2 id="overT"></h2><p id="overP"></p>
+      <div id="over"><div class="box"><div class="stamp" id="overS"></div><h2 id="overT"></h2><p id="overP"></p>
         <div class="ostats" id="overStats"></div>
-        <div class="loot" id="overLoot" hidden></div>
+        <div class="loot" id="overLoot" hidden></div><p id="questEnd" hidden></p>
         <div class="btns"><button class="gold" id="rematch">Chơi lại</button><button id="newmap">Map mới</button></div>
         <div class="btns" style="margin-top:8px"><button id="overView">Xem bàn cờ</button><button id="overHome">Về menu</button></div></div></div>
     </div>
-    <div class="pstrip" id="ps0" hidden><div class="chip r">帥</div><div class="pn"><b></b><small></small></div><div class="caps"></div></div>
+    <div class="pstrip" id="ps0" hidden><div class="chip r" aria-hidden="true"></div><div class="pn"><b></b><small></small></div><div class="caps"></div></div>
     <div class="msg hintline" id="msgP" hidden></div>
-    <div class="actbar" id="actbar" hidden><button class="skill" id="skillB">✦ Chiêu</button><button id="undo">↶ Đi lại</button><button id="resign">Đầu hàng</button></div>
+    <div class="actbar" id="actbar" hidden><button class="skill" id="skillB" aria-pressed="false"><span class="skill-symbol" aria-hidden="true">✦</span><span class="skill-copy"><b>Dùng chiêu Tướng</b><small></small></span><span class="skill-state"></span></button><button id="undo">↶ Đi lại</button><button id="resign">Đầu hàng</button></div>
   </div>
 
   <div class="panel">
@@ -662,7 +700,7 @@ button.skill{background:linear-gradient(180deg,#342c18,#141109) padding-box,line
       <div class="gdesc" id="gdesc"></div>
       <div class="budget"><div class="bar"><i id="barFill"></i></div><span id="budTxt"></span></div>
       <div class="pal" id="pal"></div>
-      <div class="btns"><button id="trapB" class="trapb">伏 Dời bẫy Phục Địa</button></div>
+      <div class="btns"><button id="trapB" class="trapb">Dời bẫy Phục Địa</button></div>
       <div class="msg" id="msgS"></div>
       <div class="sub">Mẫu nhanh</div>
       <div class="btns" id="presets"></div>
@@ -675,7 +713,7 @@ button.skill{background:linear-gradient(180deg,#342c18,#141109) padding-box,line
     <!-- Pha 3 -->
     <div class="card" id="pPlay" hidden>
       <p class="phase">Pha 3 · Sát cục</p>
-      <div class="turn"><div class="chip r" id="chip">帥</div><div id="tt">Lượt Đỏ</div></div>
+      <div class="turn"><div class="chip r" id="chip">●</div><div id="tt">Lượt Đỏ</div></div>
       <div id="genInfo"></div>
     </div>
     <div class="card" id="legendCard">
@@ -685,7 +723,7 @@ button.skill{background:linear-gradient(180deg,#342c18,#141109) padding-box,line
   </div>
 </div>
 
-<div id="cover"><div class="box"><div class="chip r" id="cvChip">帥</div><h2 id="cvT"></h2><p id="cvP"></p><button class="gold" id="cvGo" style="min-width:200px">BẮT ĐẦU</button></div></div>
+<div id="cover"><div class="box"><div class="chip r" id="cvChip">●</div><h2 id="cvT"></h2><p id="cvP"></p><button class="gold" id="cvGo" style="min-width:200px">BẮT ĐẦU</button></div></div>
 
 <div id="help"><div class="box">
   <h2>Cách chơi</h2>
@@ -703,7 +741,7 @@ button.skill{background:linear-gradient(180deg,#342c18,#141109) padding-box,line
 <div id="rotate"><div><svg class="ph" viewBox="0 0 40 64" width="40" height="64"><rect x="2" y="2" width="36" height="60" rx="7" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="15" y="7" width="10" height="2.4" rx="1.2" fill="currentColor"/></svg><p>Xoay dọc điện thoại để chơi</p></div></div>
 <div id="info" role="dialog"><div class="ih"><div class="im" id="infoM"></div><div><div class="it" id="infoT"></div><div class="is" id="infoS"></div></div></div><p id="infoP"></p><div class="tags" id="infoG"></div></div>
 <div id="phaseFx"><div class="band"><b id="pfxH"></b><span id="pfxT"></span></div></div>
-<div id="tip"><div class="th"><span class="gh">訣</span><span id="tipT">Mẹo</span></div><p id="tipP"></p>
+<div id="tip"><div class="th"><span class="gh" aria-hidden="true">✦</span><span id="tipT">Mẹo</span></div><p id="tipP"></p>
   <div class="btns"><button id="tipOff">Tắt mẹo</button><button class="pri" id="tipOk">Đã hiểu</button></div></div>
 <div class="modal" id="settings"><div class="box">
   <h2>Cài đặt</h2>
@@ -718,17 +756,29 @@ button.skill{background:linear-gradient(180deg,#342c18,#141109) padding-box,line
 </div></div>
 
 <div class="modal" id="shop"><div class="box shopbox">
-  <div class="shead"><h2>Cửa hàng</h2><span class="purse in"><i class="coin">銀</i><b id="coinsS">0</b></span>
+  <div class="shead"><h2>Cửa hàng</h2><span class="purse in"><i class="coin art" aria-hidden="true"></i><b id="coinsS">0</b></span>
     <button class="icon" id="shopX" aria-label="Đóng"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="sprev" id="sprev"></div>
   <div class="sinfo"><div><b id="spName"></b><span class="tier" id="spTier"></span><p id="spDesc"></p></div><button id="spAct"></button></div>
   <div class="stabs" id="stabs" role="tablist"></div>
   <div class="sgrid" id="sgrid"></div>
-  <p class="snote">Thắng ván, nhận quà mỗi ngày để có thêm Ngân Lượng. Đồ trang trí không ảnh hưởng thắng thua.</p>
+  <div class="snote"><button id="shopRewards">Nhiệm vụ ngày và rương</button></div>
 </div></div>
 
+<div class="modal" id="rewards"><section class="box rewardbox" role="dialog" aria-modal="true" aria-labelledby="rewardsTitle">
+  <div class="reward-head"><h2 id="rewardsTitle">Nhiệm vụ ngày</h2><button id="rewardsX" aria-label="Đóng">✕</button></div>
+  <p class="snote">Đánh xong ván với máy để ghi tiến độ. Nhiệm vụ đổi lúc 0 giờ.</p>
+  <div id="questList"></div>
+  <div class="chest-card">
+    <img id="chestArt" alt="">
+    <div><strong>Rương trang trí</strong><small id="chestCount"></small></div>
+    <details><summary>Tỷ lệ và bảo hiểm</summary>Thường 70%, Quý 22%, Hiếm 7%, Huyền thoại 1%. Bậc đã có đủ món được loại khỏi lượt quay. Rương thứ 10 liên tiếp bảo đảm Hiếm trở lên nếu còn món. Khi đã đủ bộ, rương trả lại 300 Ngân Lượng.</details>
+    <button id="openChest" class="gold"></button><p id="chestResult" role="status" hidden></p>
+  </div>
+</section></div>
+
 <div class="modal" id="credits"><div class="box cred">
-  <div class="cseal">維</div>
+  <div class="cseal">D</div>
   <h2>Bí Trận Kỳ</h2>
   <p class="cv verS"></p>
   <dl>
@@ -736,7 +786,7 @@ button.skill{background:linear-gradient(180deg,#342c18,#141109) padding-box,line
     <dd>Ý tưởng, luật chơi, thiết kế, chỉ đạo nghệ thuật</dd>
     <dt>Lập trình</dt><dd>Tác giả cùng Claude (Anthropic)</dd>
     <dt>Minh họa Tướng và biểu tượng</dt><dd>Tác giả chỉ đạo, vẽ bằng công cụ ảnh OpenAI</dd>
-    <dt>Nhạc nền</dt><dd>“Kỳ Đạo” — tác giả tạo bằng Suno</dd><dt>Âm thanh</dt><dd>Tổng hợp bằng mã</dd>
+    <dt>Nhạc nền</dt><dd>“Kỳ Đạo” — tác giả tạo bằng Suno</dd><dt>Âm thanh</dt><dd>Stable Audio 3 Small SFX · Stability AI</dd>
     <dt>Phông chữ</dt><dd>LXGW WenKai TC · Be Vietnam Pro<small>SIL Open Font License 1.1</small></dd>
     <dt>Thư viện</dt><dd>three.js · Capacitor<small>Giấy phép MIT</small></dd>
     <dt>Dựa trên</dt><dd>Cờ Tướng, trò chơi dân gian ngàn năm</dd>
@@ -773,6 +823,11 @@ const tinfo=k=>TERR[k]||LEGACY[k];
 const $=id=>document.getElementById(id);
 const svgEl=(t,a,parent)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(parent)parent.appendChild(e);return e;};
 const tkey=t=>t==='tombArmed'?'tomb':t==='springDry'?'spring':t;
+const BOARD_ART={spring:'img/terr-linhtuyen.webp',fort:'img/terr-thanhluy.webp',gate:'img/terr-truyentong.webp',trap:'img/terr-phucdia.webp',stone:'img/khoi-da.webp'};
+const COIN_ART='img/coin.webp', CHEST_ART='img/ruong-256.webp';
+window.BTK_BOARD_ART=BOARD_ART;
+const terrainImage=(k,size=54)=>`<image href="${BOARD_ART[k]}" x="${-size/2}" y="${-size/2}" width="${size}" height="${size}"/>`;
+const terrainSymbol=k=>BOARD_ART[k]?terrainImage(k):ICON[k]();
 
 // ---------- biểu tượng ----------
 function spiral(){let d='';for(let i=0;i<=60;i++){const t=i/60*Math.PI*4.2,r=1.2+t*1.55;d+=(i?'L':'M')+(Math.cos(t)*r).toFixed(1)+' '+(Math.sin(t)*r).toFixed(1)+' ';}return d;}
@@ -801,11 +856,7 @@ const ICON={
     <path d="M-18 9 A5 5 0 1 0 -10.5 15.5 L-13 10.5 Z" fill="#3f7a4e" stroke="#e6c375" stroke-width=".8" stroke-linejoin="round"/>`,
   spring:()=>`<g class="swirl"><path d="${spiral()}" fill="none" stroke="#1fb7aa" stroke-width="3.2" stroke-linecap="round"/></g><circle r="3.2" fill="#d4fbf5"/>`
 };
-const STONE=`<path d="M-21 13 L-25 -2 L-12 -19 L6 -21 L22 -8 L25 10 L8 19 Z" fill="url(#stoneG)" stroke="#2c2f33" stroke-width="2.2" stroke-linejoin="round"/>
-  <path d="M-12 -19 L-4 -4 L6 -21 M-4 -4 L8 19 M-25 -2 L-4 -4" stroke="#2c2f33" stroke-width="1.3" fill="none" opacity=".5"/>
-  <path d="M-8 -14 L-14 -4" stroke="#fff" stroke-width="2" opacity=".5" stroke-linecap="round"/>`;
-
-// ---------- âm thanh (WebAudio tổng hợp, không cần tệp) ----------
+// ---------- âm thanh (mẫu thu tạo bằng Stable Audio và WebAudio dự phòng) ----------
 // ---------- cài đặt (lưu trong máy) ----------
 const PREF_KEY='btkPrefs';
 const P=Object.assign({sfx:true,music:true,hap:true,v3d:false,calm:false,tips:true},(()=>{ try{ const o=JSON.parse(localStorage.getItem(PREF_KEY)||'{}');
@@ -828,8 +879,25 @@ const SFX={
   stone(){ noise(.22,.5,500); tone(80,.28,'sine',.3,-30); },
   start(){ [196,294,392].forEach((f,i)=>setTimeout(()=>tone(f,.4,'sine',.1),i*140)); },
   win(){ [392,494,587,784].forEach((f,i)=>setTimeout(()=>tone(f,.25,'triangle',.12),i*120)); },
-  lose(){ [330,262,196].forEach((f,i)=>setTimeout(()=>tone(f,.3,'triangle',.1),i*150)); }
+  lose(){ [330,262,196].forEach((f,i)=>setTimeout(()=>tone(f,.3,'triangle',.1),i*150)); },
+  chest(){ tone(784,.3,'sine',.08); }
 };
+const SFX_FILES={
+  place:'audio/sfx-place.mp3',move:'audio/sfx-move.mp3',cap:'audio/sfx-capture.mp3',
+  check:'audio/sfx-check.mp3',bonus:'audio/sfx-terrain.mp3',stone:'audio/sfx-stone.mp3',
+  start:'audio/sfx-start.mp3',win:'audio/sfx-win.mp3',lose:'audio/sfx-lose.mp3',chest:'audio/sfx-chest.mp3'
+};
+const sfxPlayers=[];
+Object.entries(SFX_FILES).forEach(([name,url])=>{
+  const fallback=SFX[name], sample=new Audio(url);
+  sample.volume=.75; sample.preload='auto'; sfxPlayers.push(sample);
+  SFX[name]=()=>{
+    if(!soundOn) return;
+    if(sample.readyState<2) return fallback();
+    sample.currentTime=0;
+    sample.play().catch(()=>{ if(soundOn) fallback(); });
+  };
+});
 
 // ---------- rung phản hồi (app Android qua Capacitor Haptics; trình duyệt thì navigator.vibrate) ----------
 let hapticOn=P.hap;
@@ -864,9 +932,8 @@ function drawGrid(){
     const x=cx(c),y=cy(r),a=6,d=5;
     svgEl('path',{d:`M${x+sx*d} ${y+sy*(d+a)} V${y+sy*d} H${x+sx*(d+a)}`,fill:'none',stroke:ink,'stroke-width':1.4},g);} };
   [[2,1],[2,7],[7,1],[7,7],[3,0],[3,2],[3,4],[3,6],[3,8],[6,0],[6,2],[6,4],[6,6],[6,8]].forEach(p=>mk(p[0],p[1]));
-  const ty=(cy(4)+cy(5))/2, ta={y:ty,'text-anchor':'middle','dominant-baseline':'central','font-size':30,fill:'#c9a24f',opacity:.5,'font-family':'"BTK Han",KaiTi,STKaiti,serif','letter-spacing':8};
-  svgEl('text',Object.assign({x:cx(1.5)},ta),g).textContent='楚 河';
-  svgEl('text',Object.assign({x:cx(6.5)},ta),g).textContent='漢 界';
+  svgEl('text',{x:cx(4),y:cy(4.5),'text-anchor':'middle','dominant-baseline':'central','font-size':14,
+    fill:'#c9a24f',opacity:.5,'font-family':'Be Vietnam Pro,sans-serif','letter-spacing':5},g).textContent='SÔNG';
   const hit=$('hit');
   for(let r=0;r<10;r++)for(let c=0;c<9;c++){
     const e=svgEl('rect',{x:cx(c)-S/2,y:cy(r)-S/2,width:S,height:S,fill:'transparent',style:'cursor:pointer'},hit);
@@ -882,7 +949,7 @@ function drawFog(side){ // che nửa sân của đối thủ của `side`
   const g=svgEl('g',{'clip-path':'url(#fogClip)'},f);
   svgEl('rect',{x:0,y:y0,width:VW,height:h,fill:'url(#fogG)',opacity:.96},g);
   [[100,.25,90],[300,.6,110],[470,.4,95],[200,.8,80]].forEach((b,i)=>svgEl('ellipse',{class:'blob',cx:b[0]-40,cy:y0+h*b[1],rx:b[2]+40,ry:46,fill:THM.lightFog?'#fff':'#d8dade',opacity:THM.lightFog?.5:.16,filter:'url(#blur14)',style:`animation-delay:${-i*4}s`},g));
-  const t=svgEl('text',{x:VW/2,y:y0+h/2-6,'text-anchor':'middle','dominant-baseline':'central','font-size':54,'font-family':'"BTK Han",KaiTi,STKaiti,serif',fill:THM.board.ink,opacity:.55},g); t.textContent='迷霧';
+  const t=svgEl('text',{x:VW/2,y:y0+h/2-6,'text-anchor':'middle','dominant-baseline':'central','font-size':30,'font-family':'Be Vietnam Pro,sans-serif',fill:THM.board.ink,opacity:.55},g); t.textContent='BÀY BINH MÙ';
   const t2=svgEl('text',{x:VW/2,y:y0+h/2+44,'text-anchor':'middle','font-size':13,fill:'#9c9a93',opacity:.9,'font-weight':600},g);
   t2.textContent='';
 }
@@ -892,7 +959,7 @@ function noFog(){ $('fog').innerHTML=''; $('fog').classList.remove('lift'); }
 // ---------- quân cờ ----------
 function makePiece(id){
   const ch=meta.get(id), g=svgEl('g',{class:'pc'+(ch==='X'?' stone':'')}), inn=svgEl('g',{class:'in'},g);
-  if(ch==='X') inn.innerHTML=`<ellipse class="sh" cx="2" cy="6" rx="26" ry="22"/>`+STONE;
+  if(ch==='X') inn.innerHTML=`<ellipse class="sh" cx="2" cy="6" rx="26" ry="22"/>`+terrainImage('stone',65);
   else {
     const side=E.sideOf(ch), t=ch.toUpperCase(), TP=THM.pieces, F=side===0?TP.red:TP.black, col=F.text;
     inn.innerHTML=`<ellipse class="sh" cx="2.5" cy="5.5" rx="25" ry="23"/>
@@ -920,10 +987,10 @@ function syncPieces(instant){
 // huy hiệu địa hình dùng chung 2D + 3D: đĩa sơn mài đen, chỉ vàng, viền màu địa hình
 function medal(k){ const c=(tinfo(k)||{}).col||'#999';
   return `<circle r="31" fill="#0f1112"/><circle r="31" fill="none" stroke="${c}" stroke-width="2.2" opacity=".85"/><circle r="27.2" fill="none" stroke="#e6c375" stroke-width=".9" opacity=".75"/>
-    <path d="M-21 -19 A28 28 0 0 1 19 -21" stroke="#fff" stroke-width="1.4" fill="none" opacity=".12" stroke-linecap="round"/>${ICON[k]()}`; }
+    <path d="M-21 -19 A28 28 0 0 1 19 -21" stroke="#fff" stroke-width="1.4" fill="none" opacity=".12" stroke-linecap="round"/>${terrainSymbol(k)}`; }
 function medalSvg(k,px){ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-34 -34 68 68"${px?` width="${px}" height="${px}"`:''}>${medal(k)}</svg>`; }
 window.BTK_MEDAL=k=>ICON[k]?medalSvg(k,256):'';
-function badge(type,x,y,s,parent){ const g=svgEl('g',{transform:`translate(${x} ${y}) scale(${s})`},parent); g.innerHTML=ICON[type](); return g; }
+function badge(type,x,y,s,parent){ const g=svgEl('g',{transform:`translate(${x} ${y}) scale(${s})`},parent); g.innerHTML=terrainSymbol(type); return g; }
 function drawTiles(){
   const st=G.st, t=$('tiles'), b=$('badges'), m=$('marks'); t.innerHTML=''; b.innerHTML=''; m.innerHTML='';
   for(let i=0;i<90;i++){
@@ -1057,7 +1124,7 @@ function enterReveal(){
     return `<button class="tchip" data-k="${k}">${ticon(k)}${d.name}<small>${k==='trap'?'ẩn':'×2'}</small></button>`;}).join('');
   [...$('found').children].forEach(b=>b.onclick=e=>{ e.stopPropagation(); showInfo(terrInfo(b.dataset.k),b); });
   $('msgR').textContent='Chạm giữ ô hoặc biểu tượng để xem luật.'; $('msgR').classList.remove('err');
-  syncPieces(true); render(); phaseFx('圖','Bản đồ trận','4 ô địa hình lộ diện'); SFX.place();
+  syncPieces(true); render(); phaseFx('1','Bản đồ trận','4 ô địa hình lộ diện'); SFX.place();
   buildLegend(); tipReset(); tip('reveal');
 }
 function startSetup(side){
@@ -1068,7 +1135,7 @@ function startSetup(side){
   clearPieces(); drawFog(side); show('pSetup'); buildGens(); buildPalette(); buildPresets();
   $('setupPhase').textContent='Pha 2 · Bày binh mù · '+(G.mode==='local'?'Phe '+SIDE[side]:'Quân của bạn');
   G.st=viewState(); setupIdsToBoard(); syncPieces(); render(); updateSetupUI();
-  setMsg('Chọn quân, chạm ô sáng để đặt.'+(side===1?' Đen được thêm '+SU.CFG.blackBonus+' điểm.':'')); phaseFx('佈','Bày binh',G.mode==='local'?'Phe '+SIDE[side]:'Đối thủ không nhìn thấy');
+  setMsg('Chọn quân, chạm ô sáng để đặt.'+(side===1?' Đen được thêm '+SU.CFG.blackBonus+' điểm.':'')); phaseFx('2','Bày binh',G.mode==='local'?'Phe '+SIDE[side]:'Đối thủ không nhìn thấy');
   tipReset(); tip('setup'); tip('trap');
 }
 const GIMG={muusi:'img/gen-muusi.webp',manh:'img/gen-manh.webp',diasu:'img/gen-diasu.webp',thanxa:'img/gen-thanxa.webp',ky:'img/gen-ky.webp',thietbich:'img/gen-thietbich.webp'};
@@ -1162,18 +1229,20 @@ function ready(){
   else beginPlay();
 }
 function cover(side){
-  $('cvChip').className='chip '+(side===0?'r':'b'); $('cvChip').textContent=NAMES.K[side];
+  $('cvChip').className='chip '+(side===0?'r':'b');
   $('cvT').textContent='Đưa máy cho phe '+SIDE[side]; $('cvP').textContent=(side===1?'Phe Đỏ đã xếp xong. ':'')+'Phe '+SIDE[1-side]+' không được nhìn. Bấm bắt đầu khi đã cầm máy.';
   $('cvGo').textContent='PHE '+SIDE[side].toUpperCase()+' BẮT ĐẦU'; $('cover').classList.add('on'); $('cvGo').onclick=()=>{ $('cover').classList.remove('on'); startSetup(side); };
   // khi che, giấu cả bàn khỏi người kia: đã phủ toàn màn hình
 }
 function beginPlay(){
   G.phase='play'; G.over=null; G.hist=[]; G.sel=-1; G.selMoves=[]; G.lastMove=null; G.pick=null; G.tok++;
-  G.skill=false; G.rewarded=false; $('overLoot').hidden=true; clearPieces(); G.st=SU.buildState(G.items[0],G.items[1],G.terrain,G.gen,G.trap);
+  G.skill=false; G.rewarded=false; G.matchId=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+  $('overLoot').hidden=true; $('questEnd').hidden=true; clearPieces(); G.st=SU.buildState(G.items[0],G.items[1],G.terrain,G.gen,G.trap);
   G.ids=G.st.b.map(ch=>E.isPiece(ch)?newId(ch):null);
   const g0=SU.general(G.gen[0]), g1=SU.general(G.gen[1]);
   G.initCnt=[0,1].map(s=>cntOf(s));
-  show('pPlay'); syncPieces(false); liftFog(); phaseFx('戰','Khai chiến',g0.name+' đấu '+g1.name); SFX.start();
+  show('pPlay'); syncPieces(false); liftFog(); phaseFx('3','Khai chiến',g0.name+' đấu '+g1.name); SFX.start();
+  requestAnimationFrame(()=>window.scrollTo(0,0));
   render(); setMsg('Đỏ đi trước');
   saveGame(); tipReset(); tip('play'); if(G.terrain.some(t=>t.type==='spring')) tip('spring');
 }
@@ -1225,7 +1294,9 @@ function toggleSkill(){
   if(!skillList().length) return toast(E.skillReady(G.st,G.st.turn)?'Lúc này chưa có cách dùng chiêu':'Chiêu đã dùng');
   const g=SU.general(G.gen[G.st.turn]); G.skill=true; G.sel=-1; G.selMoves=[]; ac(); SFX.bonus();
   els.forEach(e=>e.classList.remove('sel'));
-  setMsg('✦ '+g.skill+': '+(E.skillOf(G.st,G.st.turn)==='stone'?'chạm ô vàng':'chạm quân vòng vàng'));
+  const kind=E.skillOf(G.st,G.st.turn), sources=skillSources();
+  if(kind!=='stone'&&sources.length===1) G.sel=sources[0];
+  setMsg(kind==='stone'?'Chạm ô vàng để đặt Khối Đá.':G.sel>=0?'Chạm ô vàng để dùng '+g.skill+'.':'Chạm quân có vòng vàng để chọn.');
   render();
 }
 function onSkillCell(i){
@@ -1233,8 +1304,8 @@ function onSkillCell(i){
   if(kind==='stone'){ const m=skillList().find(x=>x.from===i); if(m) return doMove(m); return toast('Chọn ô vàng'); }
   if(G.sel>=0){ const t=skillTargets(G.sel).find(x=>x.to===i); if(t) return doMove(t.mv); }
   els.forEach(e=>e.classList.remove('sel'));
-  if(skillSources().includes(i)){ G.sel=i; const el=els.get(G.ids[i]); if(el) el.classList.add('sel'); }
-  else G.sel=-1;
+  if(skillSources().includes(i)){ G.sel=i; const el=els.get(G.ids[i]); if(el) el.classList.add('sel'); setMsg('Chạm ô vàng để dùng chiêu.'); }
+  else { G.sel=-1; setMsg('Chạm quân có vòng vàng để chọn.'); }
   render();
 }
 function doMove(mv){
@@ -1244,6 +1315,7 @@ function doMove(mv){
 function doMoveCore(mv){
   const st=G.st, from=mv.from,to=mv.to, movId=G.ids[from], capId=G.ids[to], mover=st.turn;
   const next=E.applyMove(st,mv), capturedCh=st.b[to];
+  logQuestAction(st,next,mv,E.isPiece(capturedCh));
   els.forEach(e=>e.classList.remove('sel'));
   if(capId){ const g=els.get(capId); if(g){ els.delete(capId); g.classList.add('die'); setTimeout(()=>g.remove(),450); }
     burstFx(to); SFX.cap(); buzz('mid'); } else { SFX.move(); buzz('light'); }
@@ -1253,9 +1325,9 @@ function doMoveCore(mv){
   const wasBonus=st.bonus; G.st=next; G.lastMove={from,to}; G.sel=-1; G.selMoves=[];
   syncPieces();
   let note='';
-  if(next.sprung>=0){ const vic=SU.NAME[E.typeOf(next.b[to])]; setTimeout(()=>{ banner('伏 Phục Địa! '+vic+' bị giữ chân'); SFX.stone(); buzz('heavy'); burst(to,'#e0644f'); },260);
+  if(next.sprung>=0){ const vic=SU.NAME[E.typeOf(next.b[to])]; setTimeout(()=>{ banner('Phục Địa! '+vic+' bị giữ chân'); SFX.stone(); buzz('heavy'); burst(to,'#e0644f'); },260);
     note=SIDE[mover]+' giẫm bẫy: '+vic+' bị giữ chân 2 lượt.'; }
-  else if(st.terr[from]==='gate'&&to===89-from){ burst(from,'#b48ef0'); setTimeout(()=>burst(to,'#b48ef0'),200); note='Truyền Tống!'; }
+  else if(st.terr[from]==='gate'&&st.terr[to]==='gate'&&to===89-from){ burst(from,'#b48ef0'); setTimeout(()=>burst(to,'#b48ef0'),200); note='Truyền Tống!'; SFX.bonus(); }
   if(mv.skill){ const g=SU.general(st.gen[mover]); fxSkill(g,mover); SFX.bonus(); note=SIDE[mover]+' dùng chiêu '+g.skill+'.'; }
   afterMove(next,stoneBorn,wasBonus,note);
 }
@@ -1264,12 +1336,23 @@ function doSkill(mv){
   const st=G.st, mover=st.turn, g=SU.general(st.gen[mover]), kind=mv.skill;
   if(kind==='rush'||kind==='pierce'||kind==='leap'){ G.skill=false; doMoveCore(mv); return; }
   const next=E.applyMove(st,mv);
+  logQuestAction(st,next,mv,false);
   els.forEach(e=>e.classList.remove('sel'));
   if(kind==='stone'){ G.ids[mv.from]=newId('X'); SFX.stone(); burst(mv.from,'#8a8e94'); }
   else { const a=G.ids[mv.from]; G.ids[mv.from]=G.ids[mv.to]; G.ids[mv.to]=a; SFX.move(); burst(mv.from,'#f0c24a'); burst(mv.to,'#f0c24a'); }
   G.st=next; G.lastMove={from:mv.from,to:mv.to}; G.sel=-1; G.selMoves=[]; G.skill=false;
-  syncPieces(); fxSkill(g,mover);
+  syncPieces(); fxSkill(g,mover); if(kind!=='stone') SFX.bonus();
   afterMove(next,false,false,SIDE[mover]+' dùng chiêu '+g.skill+'.');
+}
+function logQuestAction(st,next,mv,capture){
+  if(G.mode!=='ai') return;
+  const log=G.hist[G.hist.length-1], {from,to}=mv, events=[];
+  if(st.turn===0){
+    if(capture) events.push('cap-'+E.typeOf(st.b[from]));
+    if(!mv.skill&&st.terr[from]==='gate'&&st.terr[to]==='gate'&&to===89-from) events.push('gate');
+    if(st.terr.some((tile,i)=>tile==='spring'&&next.terr[i]==='springDry')) events.push('spring');
+  }else if(next.sprung>=0) events.push('trap');
+  if(events.length&&log) log.events=events;
 }
 function afterMove(next,stoneBorn,wasBonus,note){
   let r=E.status(next);
@@ -1284,7 +1367,7 @@ function afterMove(next,stoneBorn,wasBonus,note){
   }
   render(); saveGame(); maybeAI();
 }
-function fxCheck(){ const d=document.createElement('div'); d.className='fxchk'; d.innerHTML='<b>將</b><span>CHIẾU</span>'; $('fx').appendChild(d); setTimeout(()=>d.remove(),1150); }
+function fxCheck(){ const d=document.createElement('div'); d.className='fxchk'; d.innerHTML='<b aria-hidden="true">!</b><span>CHIẾU</span>'; $('fx').appendChild(d); setTimeout(()=>d.remove(),1150); }
 function fxSkill(g,side){ const who=G.mode==='ai'?(side===0?'Bạn':'Máy'):'Phe '+SIDE[side];
   const d=document.createElement('div'); d.className='fxsk'; d.innerHTML=`${face(g.id,'sk')}<span>${g.skill}<small>${who} · ${g.name}</small></span>`;
   $('fx').appendChild(d); setTimeout(()=>d.remove(),1350); buzz('mid'); }
@@ -1327,7 +1410,7 @@ function finish(r){
   let title; if(r.winner===null) title='Hòa'; else if(G.mode==='ai') title=r.winner===0?'Bạn thắng!':'Máy thắng'; else title=SIDE[r.winner]+' thắng';
   T.textContent=title; P.textContent=why+(G.mode==='ai'&&r.winner===0?' — chúc mừng!':'');
   const lose=G.mode==='ai'&&r.winner===1, S=$('overS');
-  S.textContent=r.winner===null?'和':lose?'敗':'勝'; S.className='stamp'+(r.winner===null?' draw':lose?' lose':'');
+  S.textContent=r.winner===null?'Hòa':lose?'Thua':'Thắng'; S.className='stamp'+(r.winner===null?' draw':lose?' lose':'');
   const L=G.mode==='ai'?['Bạn ăn','Máy ăn']:['Đỏ ăn','Đen ăn'];
   $('overStats').innerHTML=`<div><b>${Math.ceil((G.st.n||0)/2)}</b>Số nước</div><div><b>${capsOf(1).length}</b>${L[0]}</div><div><b>${capsOf(0).length}</b>${L[1]}</div>`;
   setMsg(title+' — '+why+'.');
@@ -1356,25 +1439,30 @@ function resign(){ if(G.over){ $('over').classList.add('on'); return; } if(G.pha
 function updateUI(){
   if(G.phase!=='play') return;
   const t=G.st.turn;
-  $('chip').className='chip '+(t===0?'r':'b'); $('chip').textContent=t===0?'帥':'將';
+  $('chip').className='chip '+(t===0?'r':'b');
   $('tt').textContent=G.over?'Hết ván':((G.mode==='ai'?(t===0?'Lượt của bạn (Đỏ)':'Máy (Đen) đang đi'):'Lượt '+SIDE[t])+(G.st.bonus?'  ·  +1 thưởng':''));
   $('undo').disabled=!G.hist.length||G.aiBusy;
   const st=G.st, me=G.mode==='ai'?0:t, gm=st.gen&&SU.general(st.gen[me]);
   if(gm){
-    $('skillB').hidden=false; $('skillB').textContent=(G.skill?'✕ Hủy ':'✦ ')+gm.skill+(st.used[me]?' (đã dùng)':'');
-    $('skillB').classList.toggle('on',G.skill);
-    $('skillB').disabled=!!G.over||G.aiBusy||st.used[me]||(G.mode==='ai'&&t!==0)||st.bonus;
+    const button=$('skillB'), waiting=G.mode==='ai'&&(G.aiBusy||t!==0);
+    const disabled=!!G.over||waiting||st.used[me]||st.bonus, ready=!disabled&&(G.skill||skillList().length>0);
+    button.hidden=false; button.disabled=disabled;
+    button.classList.toggle('on',G.skill); button.classList.toggle('ready',ready&&!G.skill);
+    button.setAttribute('aria-pressed',String(G.skill));
+    button.querySelector('.skill-copy b').textContent=G.skill?'Hủy chọn chiêu':'Dùng chiêu Tướng';
+    button.querySelector('.skill-copy small').textContent=gm.skill+' · 1 lần mỗi ván';
+    button.querySelector('.skill-state').textContent=G.over?'Hết ván':st.used[me]?'Đã dùng':waiting?'Chờ lượt':st.bonus?'Nước thưởng':G.skill?'Đang chọn':ready?'Sẵn sàng':'Chưa dùng được';
   } else $('skillB').hidden=true;
   $('resign').textContent=G.over?'Kết quả':'Đầu hàng';
   [0,1].forEach(s=>{ const el=$('ps'+s), g=st.gen&&SU.general(st.gen[s]);
-    const av=el.querySelector('.chip'); if(g&&av.dataset.g!==g.id){ av.dataset.g=g.id; av.innerHTML=face(g.id)+`<em>${NAMES.K[s]}</em>`; av.classList.add('hasface'); }
+    const av=el.querySelector('.chip'); if(g&&av.dataset.g!==g.id){ av.dataset.g=g.id; av.innerHTML=face(g.id); av.classList.add('hasface'); }
     el.classList.toggle('on',!G.over&&t===s); el.classList.toggle('thinking',G.aiBusy&&s===1&&G.mode==='ai');
     el.querySelector('b').innerHTML=(G.mode==='ai'?(s===0?'Bạn':'Máy · '+(G.level==='easy'?'Dễ':'Vừa')):'Phe '+SIDE[s])+'<span class="think"><u></u><u></u><u></u></span>';
     el.querySelector('small').innerHTML=g?`${g.name} · <span class="sk ${st.used[s]?'used':''}">✦ ${g.skill}</span>`:'';
     el.querySelector('.caps').innerHTML=capsOf(1-s).map(tp=>`<i class="${s===0?'b':'r'}">${NAMES[tp][1-s]}</i>`).join(''); });
   $('genInfo').innerHTML=st.gen?[0,1].map(s=>{ const g=SU.general(st.gen[s]); if(!g) return '';
     const who=G.mode==='ai'?(s===0?'Bạn':'Máy'):SIDE[s];
-    return `<div class="gline ${st.used[s]?'used':''}"><span class="gh">${g.han}</span><span><b>${who} · ${g.name}</b> — ${g.skill}: ${st.used[s]?'đã dùng':'còn'}</span></div>`; }).join(''):'';
+    return `<div class="gline ${st.used[s]?'used':''}"><span class="gh" aria-hidden="true">✦</span><span><b>${who} · ${g.name}</b> — ${g.skill}: ${st.used[s]?'đã dùng':'còn'}</span></div>`; }).join(''):'';
 }
 function render(){ drawTiles(); drawHints(); updateUI(); if(V3) V3.update(snap3d()); }
 
@@ -1444,7 +1532,7 @@ $('reuse').onclick=()=>{ if(G.last[G.side]){ G.items[G.side]=Object.assign({},G.
 $('rm').onclick=removePicked; $('ready').onclick=ready;
 $('undo').onclick=undo; $('resign').onclick=resign; $('home').onclick=toLanding;
 // cài đặt
-function applyPrefs(){ soundOn=P.sfx; hapticOn=P.hap; document.body.classList.toggle('calm',!!P.calm); if(P.music) musicStart(); else musicStop(); }
+function applyPrefs(){ soundOn=P.sfx; if(!soundOn) sfxPlayers.forEach(sample=>sample.pause()); hapticOn=P.hap; document.body.classList.toggle('calm',!!P.calm); if(P.music) musicStart(); else musicStop(); }
 function openSettings(){ $('oSfx').checked=P.sfx; $('oMusic').checked=P.music; $('oHap').checked=P.hap; $('o3d').checked=!!V3; $('oCalm').checked=P.calm; $('oTips').checked=P.tips; $('settings').classList.add('on'); }
 $('setB').onclick=()=>{ ac(); openSettings(); }; $('setL').onclick=()=>{ ac(); openSettings(); };
 $('setClose').onclick=()=>$('settings').classList.remove('on');
@@ -1483,18 +1571,20 @@ function refreshLanding(){ $('rec').textContent=recText(); $('resumeB').hidden=!
 
 // ---------- lưu / tiếp tục ván dở ----------
 function saveGame(){ try{ if(G.phase!=='play'||G.over) return clearSave();
-  localStorage.setItem('btkSave',JSON.stringify({v:1,mode:G.mode,level:G.level,seed:G.seed,terrain:G.terrain,gen:G.gen,items:G.items,trap:G.trap,init:G.initCnt,st:G.st,last:G.lastMove,hist:G.hist.map(h=>h.st)})); }catch(e){} }
+  localStorage.setItem('btkSave',JSON.stringify({v:1,mode:G.mode,level:G.level,seed:G.seed,terrain:G.terrain,gen:G.gen,items:G.items,trap:G.trap,init:G.initCnt,st:G.st,last:G.lastMove,
+    hist:G.hist.map(h=>h.st),events:G.hist.map(h=>h.events||null),matchId:G.matchId})); }catch(e){} }
 function clearSave(){ try{ localStorage.removeItem('btkSave'); }catch(e){} }
 function loadSave(){ try{ const d=JSON.parse(localStorage.getItem('btkSave')||'null'); return d&&d.v===1&&d.st?d:null; }catch(e){ return null; } }
 function resumeGame(){
   const d=loadSave(); if(!d) return refreshLanding();
   Object.assign(G,{mode:d.mode,level:d.level,seed:d.seed,terrain:d.terrain,gen:d.gen,items:d.items,trap:d.trap,initCnt:d.init,rewarded:false});
+  G.matchId=d.matchId||'legacy-'+d.seed;
   $('lvEasy').className=G.level==='easy'?'on':''; $('lvMed').className=G.level==='easy'?'':'on';
   G.tok++; $('landing').hidden=true; $('app').hidden=false; setSub();
   Object.assign(G,{phase:'play',over:null,sel:-1,selMoves:[],pick:null,skill:false,aiBusy:false});
   $('over').classList.remove('on'); clearPieces(); noFog();
   const mk=st=>st.b.map(ch=>E.isPiece(ch)?newId(ch):null);
-  G.hist=(d.hist||[]).map(st=>({st,ids:mk(st),last:null}));
+  G.hist=(d.hist||[]).map((st,i)=>({st,ids:mk(st),last:null,events:d.events?.[i]}));
   G.st=d.st; G.ids=mk(d.st); G.lastMove=d.last;
   show('pPlay'); syncPieces(true); buildLegend(); render(); setMsg('Tiếp tục ván dở.'); maybeAI();
 }
@@ -1509,7 +1599,7 @@ function genInfo(g){ return {m:face(g.id,'big'), t:g.name, s:'Tướng', p:`<b>N
 function cellInfo(i){
   const st=G.st, ch=st.b[i], t=st.terr[i], tags=[];
   if(t){ const k=tkey(t); tags.push(t==='springDry'?'Linh Tuyền đã cạn':tinfo(k).name); }
-  if(ch==='X') return {m:`<svg viewBox="-34 -34 68 68">${STONE}</svg>`, t:'Khối Đá', s:'Vật cản', p:'Không đi qua, không ăn được. Làm ngòi cho Pháo và chắn đường nhìn của hai Tướng.'};
+  if(ch==='X') return {m:`<svg viewBox="-34 -34 68 68">${terrainImage('stone',65)}</svg>`, t:'Khối Đá', s:'Vật cản', p:'Không đi qua, không ăn được. Làm ngòi cho Pháo và chắn đường nhìn của hai Tướng.'};
   if(E.isPiece(ch)){
     const tp=E.typeOf(ch), sd=E.sideOf(ch), gen=G.gen&&G.gen[sd];
     if(st.stuck&&st.stuck[i]>0) tags.push('Dính bẫy: còn '+st.stuck[i]+' lượt');
@@ -1551,8 +1641,8 @@ function phaseFx(h,t,sub){ if(!$('phaseFx')) return; $('pfxH').textContent=h; $(
 const TIPS={
   reveal:['Bản đồ trận','Mỗi ván có 4 ô địa hình hiện công khai. Chạm vào ô có biểu tượng để đọc luật, xong bấm "Bày binh".'],
   setup:['Bày binh mù','Chọn Tướng, rồi chọn quân ở bảng mua và chạm ô sáng trên bàn để đặt. Đối thủ không thấy bạn xếp gì. Vội thì bấm một mẫu ở mục "Xếp nhanh".'],
-  trap:['Bẫy Phục Địa','Ô gai đỏ bên kia sông là bẫy bí mật của bạn. Quân địch (trừ Tướng) giẫm vào bị giữ chân 2 lượt. Bấm nút 伏 để dời bẫy.'],
-  play:['Giao chiến','Chạm quân để đi: chấm xanh là đi, vòng đỏ là ăn. Chạm giữ quân, ô hoặc thanh Tướng để xem luật. Nút ✦ là chiêu, 1 lần mỗi ván.'],
+  trap:['Bẫy Phục Địa','Ô gai đỏ bên kia sông là bẫy bí mật của bạn. Quân địch (trừ Tướng) giẫm vào bị giữ chân 2 lượt. Bấm “Dời bẫy Phục Địa” để đổi ô.'],
+  play:['Giao chiến','Chạm quân để đi: chấm xanh là đi, vòng đỏ là ăn. Chạm giữ quân, ô hoặc thanh Tướng để xem luật. Bấm “Dùng chiêu Tướng” dưới bàn rồi chọn ô hoặc quân được tô vàng. Mỗi Tướng dùng được một lần mỗi ván.'],
   spring:['Linh Tuyền','Để một quân đứng yên trên suối 3 lượt của mình thì được đi thêm 1 nước. Dùng xong suối cạn.']
 };
 let tipQ=[];
@@ -1631,23 +1721,94 @@ function applyTheme(rebuild3d){
   R.setProperty('--pr-bg',rg3(PC.red.g)); R.setProperty('--pb-bg',rg3(PC.black.g)); R.setProperty('--pr-t',PC.red.text); R.setProperty('--pb-t',PC.black.text);
   R.setProperty('--p-rim',PC.rim); R.setProperty('--p-rimD',PC.rimD);
   els.forEach((g,id)=>{ const n=makePiece(id), a=g.querySelector('.in'), b=n.querySelector('.in'); if(a&&b) g.replaceChild(b,a); });
-  $('landing').style.background=`radial-gradient(80% 50% at 50% 30%,rgba(255,255,255,.06),transparent 70%),linear-gradient(180deg,${BG.sky[0]},${BG.sky[1]} 75%)`;
-  document.querySelector('#landing .sun').style.background=`radial-gradient(circle at 42% 38%,${BG.sun[0]},${BG.sun[1]} 72%)`;
-  paintScape();
+  const landing=$('landing');
+  landing.classList.toggle('with-art',!!BG.art);
+  if(BG.art) landing.style.background=`linear-gradient(180deg,#09090b2e,#09090b99 43%,#09090b52 72%,#09090b20), url("${BG.art}") center/cover no-repeat`;
+  else {
+    landing.style.background=`linear-gradient(180deg,${BG.sky[0]},${BG.sky[1]} 75%)`;
+    landing.querySelector('.sun').style.background=`radial-gradient(circle at 42% 38%,${BG.sun[0]},${BG.sun[1]} 72%)`;
+    paintScape();
+  }
   if(rebuild3d&&V3){ set3D(false).then(()=>set3D(true)); }
 }
 function refreshPurse(bump){ const t=WAL.coins.toLocaleString('vi-VN'); $('coinsL').textContent=t; $('coinsS').textContent=t;
   if(bump) document.querySelectorAll('.purse').forEach(p=>{ p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); }); }
-function dailyGift(){ const amt=WL.login(WAL,today()); if(!amt) return; saveWallet(); refreshPurse(true);
-  setTimeout(()=>toast(`Quà ngày ${WAL.login.streak}: +${amt} Ngân Lượng`),600); }
+function refreshRewardsDot(){
+  $('rewardsDot').hidden=!WAL.chest.free&&!WL.daily(WAL,today()).some(q=>!q.claimed&&q.count>=q.target);
+}
+function dailyGift(){
+  const free=WAL.chest.free, amt=WL.login(WAL,today());
+  if(amt){
+    saveWallet(); refreshPurse(true);
+    const gift=WAL.chest.free>free?' và 1 rương':'';
+    setTimeout(()=>toast(`Quà ngày ${WAL.login.streak}: +${amt} Ngân Lượng${gift}`),600);
+  }
+  refreshRewardsDot();
+}
+let chestConfirm=false, rewardsReturn=null, rewardDay='';
+function openRewards(e){
+  ac(); dailyGift(); chestConfirm=false; rewardDay=today(); rewardsReturn=e?.currentTarget||null;
+  $('chestResult').hidden=true; $('shop').classList.remove('on'); $('rewards').classList.add('on'); renderRewards(); $('rewardsX').focus();
+}
+function closeRewards(){
+  $('rewards').classList.remove('on');
+  if(rewardsReturn===$('shopRewards')) openShop();
+  rewardsReturn?.focus();
+}
+function renderRewards(){
+  const day=today();
+  $('questList').innerHTML=WL.daily(WAL,day).map(q=>`<div class="quest-row"><div><strong>${q.label}</strong>
+    <small>${q.count}/${q.target} · +${WL.QUEST_REWARD} Ngân Lượng</small><progress max="${q.target}" value="${q.count}" aria-label="${q.label}"></progress></div>
+    <button data-quest="${q.id}" ${q.claimed||q.count<q.target?'disabled':''}>${q.claimed?'Đã nhận':'Nhận'}</button></div>`).join('');
+  $('questList').querySelectorAll('button').forEach(btn=>{ btn.onclick=()=>{
+    if(!WL.claim(WAL,today(),btn.dataset.quest)) return;
+    saveWallet(); refreshPurse(true); refreshRewardsDot(); SFX.chest(); renderRewards();
+  }; });
+  const free=WAL.chest.free;
+  $('chestCount').textContent=(free?`${free} rương miễn phí · `:'')+`${WAL.coins.toLocaleString('vi-VN')} Ngân Lượng · Bảo hiểm ${WAL.chest.dry}/9`;
+  $('openChest').disabled=!free&&WAL.coins<WL.CHEST_PRICE;
+  $('openChest').textContent=free?'Mở rương miễn phí':chestConfirm?'Xác nhận mở · 500 Ngân Lượng':WAL.coins<WL.CHEST_PRICE?'Cần 500 Ngân Lượng':'Mở rương · 500 Ngân Lượng';
+}
+$('openChest').onclick=()=>{
+  ac();
+  if(!WAL.chest.free&&!chestConfirm){ chestConfirm=true; renderRewards(); return; }
+  chestConfirm=false;
+  const result=WL.openChest(WAL);
+  if(!result) return renderRewards();
+  saveWallet(); refreshPurse(true); refreshRewardsDot(); SFX.chest(); buzz('mid');
+  $('chestResult').textContent=result.item?'Đã nhận '+result.item.name+' · '+TH.TIER[result.item.tier].name:`Đã đủ bộ · nhận lại ${result.refund} Ngân Lượng`;
+  $('chestResult').hidden=false; renderRewards();
+};
+$('rewardsL').onclick=openRewards; $('shopRewards').onclick=openRewards; $('rewardsX').onclick=closeRewards;
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('rewards').classList.contains('on')) closeRewards(); });
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refreshDailyDisplay(); });
+function refreshDailyDisplay(){
+  dailyGift();
+  if($('rewards').classList.contains('on')&&rewardDay!==today()){ rewardDay=today(); chestConfirm=false; renderRewards(); }
+}
+setInterval(refreshDailyDisplay,30000);
 function grantReward(r){
   const st=G.st, plies=st.n||0, info={mode:G.mode,level:G.level,plies,day:today()};
   if(G.mode==='ai'){ info.result=r.winner===null?'d':r.winner===0?'w':'l'; info.mate=r.reason==='checkmate'||r.reason==='king-captured'; info.skill=r.winner===0&&!!(st.used&&st.used[0]); }
-  const L=$('overLoot'); if(G.rewarded){ return; } G.rewarded=true;
+  const L=$('overLoot'), questEnd=$('questEnd'); L.hidden=true; questEnd.hidden=true;
+  if(G.rewarded||WAL.settled.includes(G.matchId)) return;
+  G.rewarded=true;
+  if(G.matchId) WAL.settled=[...WAL.settled.slice(-49),G.matchId];
+  if(G.mode==='ai'){
+    const previous=WL.daily(WAL,info.day), counts={};
+    if(r.winner===0) counts['win-'+st.gen?.[0]]=1;
+    G.hist.forEach(h=>h.events?.forEach(key=>{ counts[key]=(counts[key]||0)+1; }));
+    WL.recordDaily(WAL,info.day,counts);
+    const progress=WL.daily(WAL,info.day).filter((q,i)=>q.count>previous[i].count);
+    if(progress.length){
+      questEnd.textContent=progress.map(q=>`${q.label} (${q.count}/${q.target})`).join(' · ');
+      questEnd.hidden=false;
+    }
+  }
   const rew=WL.reward(WAL,info);
-  if(!rew.total){ L.hidden=true; return; }
-  WL.applyReward(WAL,info,rew); saveWallet(); refreshPurse();
-  L.hidden=false; L.innerHTML=`<div class="tot"><i class="coin">銀</i><span>+0</span></div><small>${rew.lines.map(l=>l[0]+' +'+l[1]).join(' · ')}</small>`;
+  WL.applyReward(WAL,info,rew); saveWallet(); refreshPurse(); refreshRewardsDot();
+  if(!rew.total) return;
+  L.hidden=false; L.innerHTML=`<div class="tot"><i class="coin art" aria-hidden="true"></i><span>+0</span></div><small>${rew.lines.map(l=>l[0]+' +'+l[1]).join(' · ')}</small>`;
   const span=L.querySelector('span'), t0=performance.now()+700;
   const tick=tm=>{ const k=Math.min(1,Math.max(0,(tm-t0)/700)); span.textContent='+'+Math.round(rew.total*k); if(k<1) requestAnimationFrame(tick); }; requestAnimationFrame(tick);
 }
@@ -1680,7 +1841,7 @@ function swatch(it,w,h){
   const eq=k=>TH.get(k,WAL.eq[k]);
   if(it.slot==='board') return miniBoard(it,eq('pieces'),null,w,h,3);
   if(it.slot==='pieces') return miniBoard(eq('board'),it,null,w,h,3);
-  if(it.slot==='bg') return miniScape(it,w,h);
+  if(it.slot==='bg') return it.art?`<img src="${it.art}" alt="">`:miniScape(it,w,h);
   return miniBoard(eq('board'),eq('pieces'),it,w,h,3);
 }
 const SHOP={slot:'board',sel:null,confirm:0};
@@ -1692,13 +1853,13 @@ function renderShop(){
   const sl=TH.SLOTS.find(x=>x.id===SHOP.slot), cur=WAL.eq[SHOP.slot]; if(!SHOP.sel) SHOP.sel=cur;
   $('sgrid').innerHTML=sl.list.map(it=>{ const own=WL.owns(WAL,it.id), T=TH.TIER[it.tier];
     return `<button class="sitem ${it.id===SHOP.sel?'sel':''} ${own?'':'locked'}" data-i="${it.id}"><div class="swt">${swatch(it,150,74)}</div>${it.id===cur?'<span class="eq">Đang dùng</span>':''}
-      <span class="nm">${it.name}</span><span class="st"><i class="dot" style="background:${T.col}"></i>${T.name}${own?(it.price?' · Đã có':''):` · <i class="coin">銀</i>${it.price.toLocaleString('vi-VN')}`}</span></button>`; }).join('');
+      <span class="nm">${it.name}</span><span class="st"><i class="dot" style="background:${T.col}"></i>${T.name}${own?(it.price?' · Đã có':''):` · <i class="coin art" aria-hidden="true"></i>${it.price.toLocaleString('vi-VN')}`}</span></button>`; }).join('');
   $('sgrid').querySelectorAll('.sitem').forEach(b=>b.onclick=()=>{ ac(); SFX.place(); SHOP.sel=b.dataset.i; SHOP.confirm=0; renderShop(); });
   renderPreview();
 }
 function renderPreview(){
   const it=TH.item(SHOP.sel), pick=k=>k===it.slot?it:TH.get(k,WAL.eq[k]), pv=$('sprev'), w=pv.clientWidth||340, h=150;
-  pv.innerHTML=it.slot==='bg'?miniScape(it,w,h):miniBoard(pick('board'),pick('pieces'),null,w,h,Math.max(5,Math.round(w/46)));
+  pv.innerHTML=it.slot==='bg'?swatch(it,w,h):miniBoard(pick('board'),pick('pieces'),null,w,h,Math.max(5,Math.round(w/46)));
   if(it.slot==='fx'){ const keep=THM.fx; THM.fx=it; burstFx(0,pv,w/2,h/2); THM.fx=keep; }
   const T=TH.TIER[it.tier], own=WL.owns(WAL,it.id), on=WAL.eq[it.slot]===it.id, A=$('spAct');
   $('spName').textContent=it.name; $('spTier').textContent=T.name; $('spTier').style.color=T.col; $('spDesc').textContent=it.desc;
@@ -1707,7 +1868,7 @@ function renderPreview(){
   else if(own){ A.textContent='Dùng'; A.className='gold'; }
   else if(WAL.coins<it.price){ A.innerHTML=`Thiếu ${(it.price-WAL.coins).toLocaleString('vi-VN')}`; A.disabled=true; }
   else if(SHOP.confirm>Date.now()){ A.textContent='Xác nhận mua'; A.className='confirm'; }
-  else { A.innerHTML=`<i class="coin" style="width:18px;height:18px;font-size:10px;margin-right:6px">銀</i>${it.price.toLocaleString('vi-VN')}`; A.className='gold'; }
+  else { A.innerHTML=`<i class="coin art" style="width:18px;height:18px;margin-right:6px" aria-hidden="true"></i>${it.price.toLocaleString('vi-VN')}`; A.className='gold'; }
   A.onclick=()=>{ ac();
     if(own){ WL.equip(WAL,it.id); saveWallet(); applyTheme(true); SFX.place(); buzz('light'); renderShop(); return; }
     if(SHOP.confirm<=Date.now()){ SHOP.confirm=Date.now()+2500; renderPreview(); setTimeout(()=>{ if($('shop').classList.contains('on')&&SHOP.sel===it.id) renderPreview(); },2600); return; }
@@ -1716,18 +1877,27 @@ function renderPreview(){
 }
 $('shopL').onclick=openShop; $('purseL').onclick=openShop; $('shopX').onclick=()=>{ ac(); $('shop').classList.remove('on'); };
 
-const VERSION='0.10.0', BUILD='19.12.2026', AUTHOR='Nguyễn Hải Duy (duy.luma)';
+const VERSION='0.11.0', BUILD='19.12.2026', AUTHOR='Nguyễn Hải Duy (duy.luma)';
 document.querySelectorAll('.auth').forEach(e=>e.textContent=AUTHOR);
 document.querySelectorAll('.verS').forEach(e=>e.textContent='Phiên bản '+VERSION+' · '+BUILD);
 $('lver').textContent='v'+VERSION; document.querySelector('#credits .yr').textContent=BUILD.slice(-4);
 const openCredits=e=>{ if(e) e.preventDefault(); ac(); $('settings').classList.remove('on'); $('credits').classList.add('on'); };
 $('creditsL').onclick=openCredits; $('credS').onclick=openCredits; $('credClose').onclick=()=>$('credits').classList.remove('on');
+document.documentElement.style.setProperty('--coin-art',`url("${COIN_ART}")`); $('chestArt').src=CHEST_ART;
+if(window.Capacitor?.isNativePlatform?.()){
+  const intro=$('nativeIntro'), art=new Image();
+  art.onload=()=>{
+    intro.style.backgroundImage=`linear-gradient(#09090b22,#09090b22), url("${art.src}")`;
+    intro.hidden=false; setTimeout(()=>{ intro.hidden=true; },650);
+  };
+  art.src='img/splash.webp';
+}
 applyTheme(false); refreshPurse(); dailyGift(); refreshLanding(); applyPrefs();
 try{ screen.orientation&&screen.orientation.lock&&screen.orientation.lock('portrait').catch(()=>{}); }catch(e){}
 holdable($('boardWrap'),e=>{ const i=boardCellAt(e.clientX,e.clientY); if(i>=0) showInfo(cellInfo(i)); });
 [0,1].forEach(s=>{ const el=$('ps'+s); el.style.cursor='pointer'; el.onclick=()=>{ const g=G.st&&G.st.gen&&SU.general(G.st.gen[s]); if(g) showInfo(genInfo(g),el); }; });
 holdable($('skillB'),()=>{ const me=G.mode==='ai'?0:G.st.turn, g=G.st&&G.st.gen&&SU.general(G.st.gen[me]); if(g) showInfo(genInfo(g),$('skillB')); });
-let scT; addEventListener('resize',()=>{ clearTimeout(scT); scT=setTimeout(()=>{ if(!$('landing').hidden) paintScape(); },200); });
+let scT; addEventListener('resize',()=>{ clearTimeout(scT); scT=setTimeout(()=>{ if(!$('landing').hidden&&!THM.bg.art) paintScape(); },200); });
 window.__btk={G,onCell,newMatch,beginPlay,undo,E,SU,AI,set3D,get V3(){return V3;},get bgm(){return bgm;},fxCheck,fxSkill,finish,resumeGame,toLanding};
 })();
 </script>

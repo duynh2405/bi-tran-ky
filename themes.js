@@ -58,14 +58,16 @@
 
   // Nền màn chính: sky = [trên, dưới]; mt = 3 lớp núi [đỉnh, chân]; sun = [lõi, rìa]
   var bg = [
-    { id: 'thuymac', name: 'Thủy mặc', tier: 0, desc: 'Núi mực đen trắng, một mặt trời son.',
+    { id: 'thuymac', name: 'Thủy mặc', tier: 0, art: 'img/bg-thuymac.webp', desc: 'Núi mực đen trắng, một mặt trời son.',
       sky: ['#1c1c1f', '#09090a'], mt: [['#6d7074', '#2e3034'], ['#3d3f43', '#17181a'], ['#141416', '#050506']], sun: ['#d9493a', '#8e1c13'], mist: '#ffffff', tree: '#060403' },
-    { id: 'binhminh', name: 'Sơn thủy bình minh', tier: 1, desc: 'Trời hừng đông, núi tím than.',
+    { id: 'binhminh', name: 'Sơn thủy bình minh', tier: 1, art: 'img/bg-binhminh.webp', desc: 'Trời hừng đông, núi tím than.',
       sky: ['#2a1a26', '#b9653f'], mt: [['#6e4a55', '#3a2430'], ['#40252e', '#1b0e14'], ['#160a0e', '#060304']], sun: ['#ffe0a0', '#f08a3c'], mist: '#ffd9b8', tree: '#0a0406' },
-    { id: 'trangthu', name: 'Trăng thu', tier: 1, desc: 'Đêm xanh, trăng tròn vàng nhạt.',
+    { id: 'trangthu', name: 'Trăng thu', tier: 1, art: 'img/bg-trangthu.webp', desc: 'Đêm xanh, trăng tròn vàng nhạt.',
       sky: ['#0b1424', '#1d2c46'], mt: [['#3c4c66', '#1c2638'], ['#24304a', '#0f1624'], ['#0c111a', '#04060a']], sun: ['#fffbe6', '#d7cfa6'], mist: '#cfe0ff', tree: '#03050a' },
-    { id: 'tuyet', name: 'Tuyết Hoàng Sơn', tier: 2, desc: 'Đỉnh phủ tuyết, sương bạc.',
-      sky: ['#4c5562', '#1e232a'], mt: [['#e4e9ee', '#6c7682'], ['#a3adb8', '#3a424c'], ['#2a3038', '#0b0d10']], sun: ['#f6f8fa', '#c8ced6'], mist: '#ffffff', tree: '#0a0c0f' }
+    { id: 'tuyet', name: 'Tuyết Hoàng Sơn', tier: 2, art: 'img/bg-tuyet.webp', desc: 'Đỉnh phủ tuyết, sương bạc.',
+      sky: ['#4c5562', '#1e232a'], mt: [['#e4e9ee', '#6c7682'], ['#a3adb8', '#3a424c'], ['#2a3038', '#0b0d10']], sun: ['#f6f8fa', '#c8ced6'], mist: '#ffffff', tree: '#0a0c0f' },
+    { id: 'cungdien', name: 'Cung điện đêm', tier: 3, art: 'img/bg-cungdien.webp', desc: 'Mái cung đình và đèn lồng son trong sương.',
+      sky: ['#272436', '#0b0b10'], mt: [['#554c63', '#272436'], ['#332a3c', '#16131c'], ['#191622', '#08070d']], sun: ['#e6d7bb', '#91877d'], mist: '#b1a7c6', tree: '#09080c' }
   ];
 
   // Hiệu ứng ăn quân

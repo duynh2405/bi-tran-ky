@@ -540,6 +540,35 @@ group('16. Địa hình mới (19/12): Linh Tuyền cạn · Thành Lũy · Truy
   const bad = JSON.parse(W.pack(s)); bad.d = bad.d.replace('"coins":200', '"coins":99999');
   ok(W.unpack(JSON.stringify(bad)).coins === 0, 'Sửa tay số lượng thì ví bị đặt lại');
   ok(TH.SLOTS.every(sl => sl.list.filter(i => i.tier === 0).length === 1 && new Set(sl.list.map(i => i.id)).size === sl.list.length), 'Mỗi ô có đúng 1 món mặc định, id không trùng');
+
+  const day = '2026-12-19', tomorrow = '2026-12-20';
+  s = W.fresh();
+  const daily = W.daily(s, day), goal = daily[1];
+  ok(daily.length === 3 && daily.every(q => !q.count && !q.claimed) && !W.claim(s, day, goal.id), 'Nhiệm vụ ngày có ba mục và không thưởng trước khi đạt');
+  W.recordDaily(s, day, { [goal.id]: goal.target - 1 });
+  s = W.unpack(W.pack(s));
+  eq(W.daily(s, day)[1].count, goal.target - 1, 'Nhiệm vụ chưa xong giữ tiến độ sau lưu/đọc');
+  W.recordDaily(s, day, { [goal.id]: 9 });
+  ok(W.daily(s, day)[1].count === goal.target && W.claim(s, day, goal.id) && !W.claim(s, day, goal.id) && s.coins === 40, 'Đủ mục tiêu chỉ nhận đúng 40 lượng một lần');
+  ok(W.daily(s, tomorrow).every(q => q.count === 0 && !q.claimed), 'Qua ngày mới, tiến độ và trạng thái nhận được đặt lại');
+
+  s = W.fresh(); delete s.quests; delete s.chest; delete s.settled; s.coins = 777; s.owned.sonmai = 1;
+  s = W.unpack(W.pack(s));
+  ok(s.coins === 777 && W.owns(s,'sonmai') && s.chest.free === 0 && W.daily(s,day).length === 3, 'Ví bản trước giữ số dư và đồ sở hữu khi thêm nhiệm vụ, rương');
+  s = W.fresh();
+  for(let n = 13; n <= 19; n++) W.login(s, '2026-12-' + n);
+  ok(s.chest.free === 1 && !W.login(s, day), 'Ngày đăng nhập thứ 7 nhận một rương miễn phí');
+  const coins = s.coins, first = W.openChest(s, () => 0);
+  ok(s.coins === coins && s.chest.free === 0 && W.owns(s, first.item.id), 'Mở rương quà không trừ tiền và trao món chưa có');
+  ok(W.openChest(s, () => 0) === null, 'Không đủ 500 lượng thì không mở rương mua');
+  s.coins = 5000;
+  for(let n=0;n<8;n++) W.openChest(s, () => 0);
+  eq(s.chest.dry, 9, 'Chín rương chưa có đồ Hiếm tăng bảo hiểm đến chín');
+  const pity = W.openChest(s, () => 0);
+  ok(pity.item.tier >= 3 && s.chest.dry === 0 && pity.item.id !== first.item.id, 'Rương thứ mười bảo đảm Hiếm trở lên và không lặp món đã có');
+  TH.SLOTS.forEach(sl => sl.list.forEach(it => s.owned[it.id] = 1));
+  s.coins = 500;
+  ok(W.openChest(s, () => 0).refund === 300 && s.coins === 300, 'Đủ bộ thì rương trả lại 300 trên 500 lượng');
 }
 
 console.log('\n==== ' + pass + ' đạt, ' + fail + ' lỗi ====');

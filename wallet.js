@@ -7,9 +7,12 @@
   var LOGIN = [20, 25, 30, 35, 40, 50, 100];   // quà ngày 1→7 liên tục, sau đó lặp lại
   var PP_PER_DAY = 5;                          // số ván 2 người được thưởng mỗi ngày
   var MIN_PLIES = 20;                          // thua/ván 2 người phải đánh ≥ 10 nước mỗi bên
+  var CHEST_PRICE = 500, CHEST_REFUND = 300, CHEST_PITY = 10, QUEST_REWARD = 40;
+  var CHEST_ODDS = [70, 22, 7, 1];
 
   function fresh() {
-    return { v: 1, coins: 0, owned: {}, eq: Object.assign({}, T.DEFAULT), login: { day: '', streak: 0 }, pp: { day: '', n: 0 }, earned: 0 };
+    return { v: 1, coins: 0, owned: {}, eq: Object.assign({}, T.DEFAULT), login: { day: '', streak: 0 }, pp: { day: '', n: 0 }, earned: 0,
+      quests: { day: '', counts: {}, claimed: {} }, chest: { free: 0, dry: 0 }, settled: [] };
   }
   function dayNum(d) { var p = String(d).split('-'); return Math.round(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 864e5); }
   function owns(s, id) { var it = T.item(id); return !!it && (it.price === 0 || !!s.owned[id]); }
@@ -41,6 +44,7 @@
     if (s.login.day === today) return 0;
     var cont = s.login.day && dayNum(today) - dayNum(s.login.day) === 1;
     var streak = cont ? s.login.streak + 1 : 1, amt = LOGIN[(streak - 1) % LOGIN.length];
+    if (streak % LOGIN.length === 0) s.chest.free++;
     s.login = { day: today, streak: streak }; s.coins += amt; s.earned += amt; return amt;
   }
   function buy(s, id) {
@@ -54,6 +58,58 @@
     if (!owns(s, id)) return 'Chưa sở hữu';
     s.eq[it.slot] = id; return null;
   }
+  var QUEST_GENERALS = [
+    ['manh', 'Mãnh Tướng'], ['muusi', 'Mưu Sĩ'], ['thanxa', 'Thần Xạ'],
+    ['ky', 'Kỵ Tướng'], ['thietbich', 'Thiết Bích'], ['diasu', 'Địa Sư']
+  ];
+  var QUEST_CAPTURES = [['C', 'Pháo', 5], ['R', 'Xe', 4], ['H', 'Mã', 3]];
+  var QUEST_TERRAIN = [['spring', 'Kích hoạt Linh Tuyền'], ['gate', 'Đi qua Truyền Tống'], ['trap', 'Giữ chân đối thủ bằng Phục Địa']];
+  function daily(s, today) {
+    var d = dayNum(today), pick = (list, offset) => list[((d + offset) % list.length + list.length) % list.length];
+    var g = pick(QUEST_GENERALS, 0), c = pick(QUEST_CAPTURES, 1), t = pick(QUEST_TERRAIN, Math.floor(d / 3));
+    var state = s.quests.day === today ? s.quests : { counts: {}, claimed: {} };
+    return [
+      { id: 'win-' + g[0], label: 'Thắng máy với ' + g[1], target: 1 },
+      { id: 'cap-' + c[0], label: 'Ăn ' + c[2] + ' quân bằng ' + c[1], target: c[2] },
+      { id: t[0], label: t[1], target: 1 }
+    ].map(q => Object.assign(q, { count: Math.min(q.target, state.counts[q.id] || 0), claimed: !!state.claimed[q.id] }));
+  }
+  function questDay(s, today) {
+    if (s.quests.day !== today) s.quests = { day: today, counts: {}, claimed: {} };
+    return s.quests;
+  }
+  function recordDaily(s, today, counts) {
+    var state = questDay(s, today);
+    daily(s, today).forEach(q => { state.counts[q.id] = Math.min(q.target, q.count + (counts[q.id] || 0)); });
+  }
+  function claim(s, today, id) {
+    var q = daily(s, today).find(q => q.id === id);
+    if (!q || q.claimed || q.count < q.target) return false;
+    questDay(s, today).claimed[id] = true;
+    s.coins += QUEST_REWARD; s.earned += QUEST_REWARD;
+    return true;
+  }
+  function openChest(s, random) {
+    random = random || Math.random;
+    var free = s.chest.free > 0;
+    if (!free && s.coins < CHEST_PRICE) return null;
+    var pools = CHEST_ODDS.map(() => []);
+    T.SLOTS.forEach(slot => slot.list.forEach(it => { if (!owns(s, it.id)) pools[it.tier - 1].push(it); }));
+    if (free) s.chest.free--; else s.coins -= CHEST_PRICE;
+    var available = pools.map((pool, index) => pool.length ? index : -1).filter(index => index >= 0);
+    if (!available.length) {
+      s.coins += CHEST_REFUND;
+      return { refund: CHEST_REFUND };
+    }
+    var rare = available.filter(i => i >= 2);
+    if (s.chest.dry >= CHEST_PITY - 1 && rare.length) available = rare;
+    var roll = random() * available.reduce((sum, i) => sum + CHEST_ODDS[i], 0);
+    var tier = available.find(i => (roll -= CHEST_ODDS[i]) < 0);
+    var pool = pools[tier], item = pool[Math.floor(random() * pool.length)];
+    s.owned[item.id] = 1;
+    s.chest.dry = tier >= 2 ? 0 : Math.min(CHEST_PITY - 1, s.chest.dry + 1);
+    return { item: item };
+  }
   function hash(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
   function pack(s) { var d = JSON.stringify(s); return JSON.stringify({ d: d, h: hash('btk:' + d + ':銀') }); }
   function unpack(str) {
@@ -64,5 +120,7 @@
       return s;
     } catch (e) { return fresh(); }
   }
-  return { fresh: fresh, reward: reward, applyReward: applyReward, login: login, buy: buy, equip: equip, owns: owns, pack: pack, unpack: unpack, LOGIN: LOGIN, PP_PER_DAY: PP_PER_DAY };
+  return { fresh: fresh, reward: reward, applyReward: applyReward, login: login, buy: buy, equip: equip, owns: owns,
+    daily: daily, recordDaily: recordDaily, claim: claim, openChest: openChest, pack: pack, unpack: unpack,
+    LOGIN: LOGIN, PP_PER_DAY: PP_PER_DAY, QUEST_REWARD: QUEST_REWARD, CHEST_PRICE: CHEST_PRICE };
 });

@@ -12,10 +12,11 @@ def _font(m):
     data = (root / m.group(1)).read_bytes()
     return 'url(data:font/woff2;base64,' + base64.b64encode(data).decode() + ')'
 html = _re.sub(r'url\((fonts/[^)]+\.woff2)\)', _font, html)
-def _img(m):
+def _asset(m):
     data = (root / m.group(2)).read_bytes()
-    return m.group(1) + 'data:image/webp;base64,' + base64.b64encode(data).decode() + m.group(1)
-html = _re.sub(r"(['\"])(img/[^'\"]+\.webp)\1", _img, html)
+    mime = 'image/webp' if m.group(2).endswith('.webp') else 'audio/mpeg'
+    return m.group(1) + 'data:' + mime + ';base64,' + base64.b64encode(data).decode() + m.group(1)
+html = _re.sub(r"(['\"])(img/[^'\"]+\.webp|audio/sfx-[\w-]+\.mp3)\1", _asset, html)
 assert 'img/gen-' not in html
 assert 'src="engine.js"' not in html and 'url(fonts/' not in html
 (root / 'dist').mkdir(exist_ok=True)
@@ -30,8 +31,8 @@ import shutil
 shutil.copy(root / 'privacy.html', root / 'www' / 'privacy.html')
 shutil.copy(root / 'privacy.html', root / 'dist' / 'privacy.html')
 print('OK privacy.html')
-# nhạc: để tệp rời (không nhúng base64 cho nhẹ trang)
+# Nhạc nền để tệp rời. Hiệu ứng ngắn đã được nhúng vào HTML.
 for dst in ['www', 'dist']:
     (root / dst / 'audio').mkdir(exist_ok=True)
-    for f in (root / 'audio').glob('*.mp3'): shutil.copy(f, root / dst / 'audio' / f.name)
+    shutil.copy(root / 'audio' / 'ky-dao.mp3', root / dst / 'audio' / 'ky-dao.mp3')
 print('OK audio/')

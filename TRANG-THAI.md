@@ -4,19 +4,16 @@
 
 ## Hiện tại (cập nhật 19/12/2026, bởi Codex)
 
-- Mục tiêu: đăng CH Play miễn phí. Phiên bản **0.10.0** (hằng `VERSION`/`BUILD` trong `index.html`, cùng số với `package.json` và `versionName` Android). Mỗi bản phát hành nâng số này.
-- Phong cách mặc định mới **Hắc Thạch Kim Tuyến**: bàn cẩm thạch đen vân trắng, lưới vàng; quân Đỏ ngọc trắng chữ son, quân Đen hắc thạch chữ vàng; giao diện than chì viền vàng; màn chính thủy mặc đen trắng. 2D và 3D cùng bộ vật liệu. Sương mù khói mực.
-- Đã khóa cầm dọc: `screenOrientation="portrait"` trong AndroidManifest. Web gọi `screen.orientation.lock`, nếu cầm ngang trên điện thoại thì hiện màn "Xoay dọc".
-- 6 chân dung Tướng của Codex đã gắn (WebP 256 ở `img/`, `build.py` nhúng vào bản gộp) ở 4 chỗ: ô chọn Tướng, thanh người chơi, thẻ thông tin, băng tung chiêu.
-- Tác giả: **Nguyễn Hải Duy (duy.luma)** (hằng `AUTHOR`). Màn chính ký gọn "from duy.luma", trang Ghi công (tác giả, lập trình cùng Claude, minh họa bằng công cụ ảnh OpenAI, font OFL, three.js/Capacitor MIT) và dòng ©. Số phiên bản hiện ở góc trên màn chính và trong Cài đặt.
-- Codex đã giao **16 ảnh đợt 2** theo Hắc Thạch Kim Tuyến trong `nguon/codex-dot2-20261219/`: bộ Store/Android mới (YC-01b), 5 nền dọc, đồng Ngân Lượng, 5 biểu tượng địa hình/đá và rương. Xem [GIAO.md](nguon/codex-dot2-20261219/GIAO.md).
-- Kiểm trong phiên Codex: `gon.py` chạy Python/Pillow, 16/16 ảnh đạt cỡ, định dạng và alpha. Soát icon 48 px, vùng an toàn 264 px, biểu tượng địa hình 40 px, nền thử trên màn chính local ở 360 px và 1280 px. Xem lệnh kiểm trong GIAO.md.
-- Chưa tích hợp bộ đợt 2, chưa chụp ảnh YC-03 cho Store. Mốc `09bfde5` đã có huy hiệu địa hình sơn mài dùng chung 2D/3D. Bộ Store đợt 1 giữ làm nguồn cho chủ đề Giấy Dó cổ.
-- **Shop trang trí đã chạy** (Sếp duyệt 19/12): ví Ngân Lượng, 4 ô phối đồ (mặt bàn, bộ quân, nền, hiệu ứng ăn quân), 21 món, quà đăng nhập, thưởng cuối ván (mỗi ván 1 lần, kể cả khi bấm Đi lại). Dữ liệu ở `themes.js`, logic ví ở `wallet.js` (có test), giao diện trong `index.html` (`applyTheme`, `renderShop`). Ví lưu `btkWallet` có kiểm tổng. Chưa làm: nhiệm vụ ngày, rương, shop xoay vòng (xem `docs/SHOP-TRANG-TRI.md`).
-- Đã kiểm: selftest 174/174 (thêm 11 test ví); chụp 360px (màn chính, ghi công, bày binh, đánh, tung chiêu, thẻ Tướng) và PC 3D. Chưa kiểm trên điện thoại thật, chưa build APK.
-- Nhạc nền đã thay bằng bài Suno "Kỳ Đạo" (bản 3:05, `audio/ky-dao.mp3`, xem `nguon/suno-nhac-20261219/GIAO.md`). Nhạc đàn tranh tạo bằng mã giữ làm dự phòng khi tệp lỗi. Thư mục tải về của Chrome trên máy Sếp là `D:\DOWNLOADS`.
-- Tiếp theo: Làm lại tiếng hiệu ứng tinh tế bằng công cụ AI âm thanh có trong máy (xem thư mục Wishbrawl). Rồi nhiệm vụ ngày + rương. Gắn ảnh bộ Store/Android và nền, đồng xu, địa hình đợt 2. Gắn ảnh rương khi có tính năng. Chụp YC-03 từ bản game đã tích hợp. Soát tiếp màn kết quả, Cách chơi, mẹo theo phong cách mới.
-- Lệnh: `node selftest.js`, `npm run build`, `npm run android:sync`. Thêm `?debug` vào URL để hiện FPS 3D.
+- Mục tiêu: đăng CH Play miễn phí. Bản **0.11.0** đồng bộ ở `index.html`, npm và Android (versionCode 2). Phong cách Hắc Thạch Kim Tuyến, chỉ cầm dọc. Tác giả Nguyễn Hải Duy (duy.luma).
+- Vừa xong: gắn ảnh đợt 2 vào màn chính, shop, bàn cờ 2D/3D và Android. 5 nền WebP (thêm Cung điện đêm), 5 ảnh địa hình/đá, ảnh đồng bạc đã bỏ chữ và ảnh rương ở `img/`. Android dùng icon thích ứng và màn chờ thủy mặc có tên game. Sáu chân dung Tướng đợt trước vẫn nằm ở `img/`.
+- Đã giao bìa 1024×500 có tên và 3 ảnh YC-03 chụp từ game thật ở 360×800 DPR 3. Xem [GIAO.md](nguon/store-0.11.0-20261219/GIAO.md). Nguồn ảnh gốc ở `nguon/codex-dot2-20261219/`.
+- Tiếng hiệu ứng: 10 mẫu Stable Audio 3 Small SFX sinh bằng ComfyUI trên máy, đã cắt và cân đỉnh, nhúng vào bản gộp. Nhạc nền Suno “Kỳ Đạo” ở `audio/ky-dao.mp3`. Xem [audio/SFX.md](audio/SFX.md).
+- Giao diện đã bỏ chữ Hán trang trí. Giữ chữ định danh trên quân cờ, quân mẫu, quân đã ăn và dấu 陣 của icon Android/CH Play. Nút vàng **Dùng chiêu Tướng** nằm dưới bàn, ghi tên, trạng thái và tự chọn quân nếu chỉ có một quân hợp lệ.
+- Nhiệm vụ ngày: 3 mục ở nút Nhiệm vụ, đổi 0 giờ địa phương, tiến độ tính khi kết thúc ván máy và nhận 40 lượng/mục. Rương giá 500 lượng hoặc lượt miễn phí từ ngày đăng nhập thứ 7, bảo hiểm lượt thứ 10 khi còn đồ Hiếm trở lên. Ví `btkWallet` đọc dữ liệu cũ, lịch ván dở lưu sự kiện để đi lại không tính trùng.
+- Kiểm đã chạy (qua `gon.py`): `node selftest.js` **185 đạt, 0 lỗi**. `npm run build` ra HTML gộp và `www/`. `CAP_TELEMETRY_DISABLED=1 npm run android:sync` thành công. Playwright bấm chiêu, nhận nhiệm vụ, mở rương, tải lại ví, xem nền shop và giải mã 10 MP3. Đã xem ảnh 2D 360 px, PC 2D/3D.
+- Chưa kiểm trên điện thoại thật, chưa nghe qua loa điện thoại, chưa build APK/AAB. Chưa phát hành hoặc push trong mốc này.
+- Tiếp theo: Sếp chơi thử và nghe âm trên điện thoại, rồi chuẩn bị bản Store. Cửa hàng xoay vòng và thành tích còn sau mốc này. Đề xuất thử thêm một loại địa hình trong danh sách sinh bản đồ, vẫn 4 ô công khai mỗi ván. Chưa đổi luật cờ hay AI.
+- Lệnh phát triển: `node selftest.js`, `npm run build`, `npm run android:sync`. Thêm `?debug` vào URL để hiện FPS 3D. Tệp dựng `dist/`, `www/` được git bỏ qua.
 
 ## Quyết định còn hiệu lực
 
@@ -33,6 +30,23 @@
 
 <!-- LICH-SU -->
 ## Lịch sử (không nạp tự động; chỉ tra khi cần)
+
+## Hiện tại (cập nhật 19/12/2026, bởi Codex)
+
+- Mục tiêu: đăng CH Play miễn phí. Phiên bản **0.10.0** (hằng `VERSION`/`BUILD` trong `index.html`, cùng số với `package.json` và `versionName` Android). Mỗi bản phát hành nâng số này.
+- Phong cách mặc định mới **Hắc Thạch Kim Tuyến**: bàn cẩm thạch đen vân trắng, lưới vàng; quân Đỏ ngọc trắng chữ son, quân Đen hắc thạch chữ vàng; giao diện than chì viền vàng; màn chính thủy mặc đen trắng. 2D và 3D cùng bộ vật liệu. Sương mù khói mực.
+- Đã khóa cầm dọc: `screenOrientation="portrait"` trong AndroidManifest. Web gọi `screen.orientation.lock`, nếu cầm ngang trên điện thoại thì hiện màn "Xoay dọc".
+- 6 chân dung Tướng của Codex đã gắn (WebP 256 ở `img/`, `build.py` nhúng vào bản gộp) ở 4 chỗ: ô chọn Tướng, thanh người chơi, thẻ thông tin, băng tung chiêu.
+- Tác giả: **Nguyễn Hải Duy (duy.luma)** (hằng `AUTHOR`). Màn chính ký gọn "from duy.luma", trang Ghi công (tác giả, lập trình cùng Claude, minh họa bằng công cụ ảnh OpenAI, font OFL, three.js/Capacitor MIT) và dòng ©. Số phiên bản hiện ở góc trên màn chính và trong Cài đặt.
+- Codex đã giao **16 ảnh đợt 2** theo Hắc Thạch Kim Tuyến trong `nguon/codex-dot2-20261219/`: bộ Store/Android mới (YC-01b), 5 nền dọc, đồng Ngân Lượng, 5 biểu tượng địa hình/đá và rương. Xem [GIAO.md](nguon/codex-dot2-20261219/GIAO.md).
+- Kiểm trong phiên Codex: `gon.py` chạy Python/Pillow, 16/16 ảnh đạt cỡ, định dạng và alpha. Soát icon 48 px, vùng an toàn 264 px, biểu tượng địa hình 40 px, nền thử trên màn chính local ở 360 px và 1280 px. Xem lệnh kiểm trong GIAO.md.
+- Chưa tích hợp bộ đợt 2, chưa chụp ảnh YC-03 cho Store. Mốc `09bfde5` đã có huy hiệu địa hình sơn mài dùng chung 2D/3D. Bộ Store đợt 1 giữ làm nguồn cho chủ đề Giấy Dó cổ.
+- **Shop trang trí đã chạy** (Sếp duyệt 19/12): ví Ngân Lượng, 4 ô phối đồ (mặt bàn, bộ quân, nền, hiệu ứng ăn quân), 21 món, quà đăng nhập, thưởng cuối ván (mỗi ván 1 lần, kể cả khi bấm Đi lại). Dữ liệu ở `themes.js`, logic ví ở `wallet.js` (có test), giao diện trong `index.html` (`applyTheme`, `renderShop`). Ví lưu `btkWallet` có kiểm tổng. Chưa làm: nhiệm vụ ngày, rương, shop xoay vòng (xem `docs/SHOP-TRANG-TRI.md`).
+- Đã kiểm: selftest 174/174 (thêm 11 test ví); chụp 360px (màn chính, ghi công, bày binh, đánh, tung chiêu, thẻ Tướng) và PC 3D. Chưa kiểm trên điện thoại thật, chưa build APK.
+- Nhạc nền đã thay bằng bài Suno "Kỳ Đạo" (bản 3:05, `audio/ky-dao.mp3`, xem `nguon/suno-nhac-20261219/GIAO.md`). Nhạc đàn tranh tạo bằng mã giữ làm dự phòng khi tệp lỗi. Thư mục tải về của Chrome trên máy Sếp là `D:\DOWNLOADS`.
+- Tiếp theo: Làm lại tiếng hiệu ứng tinh tế bằng công cụ AI âm thanh có trong máy (xem thư mục Wishbrawl). Rồi nhiệm vụ ngày + rương. Gắn ảnh bộ Store/Android và nền, đồng xu, địa hình đợt 2. Gắn ảnh rương khi có tính năng. Chụp YC-03 từ bản game đã tích hợp. Soát tiếp màn kết quả, Cách chơi, mẹo theo phong cách mới.
+- Lệnh: `node selftest.js`, `npm run build`, `npm run android:sync`. Thêm `?debug` vào URL để hiện FPS 3D.
+
 
 ## Hiện tại (cập nhật 19/12/2026, bởi Claude)
 

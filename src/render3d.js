@@ -53,8 +53,8 @@ function boardTexture(maxAniso, B) {
   }
   [[0, 2], [7, 9]].forEach(([a, b]) => { line(X(3), Y(a), X(5), Y(b), 2.2); line(X(5), Y(a), X(3), Y(b), 2.2); });
   g.lineWidth = 7; g.strokeRect(X(0) - s * 0.2, Y(0) - s * 0.2, s * 8.4, s * 9.4);
-  g.fillStyle = `rgba(${hexRgb(B.ink)},.55)`; g.font = `700 ${s * 0.55}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText('楚 河', X(2), Y(4.5)); g.fillText('漢 界', X(6), Y(4.5));
+  g.fillStyle = `rgba(${hexRgb(B.ink)},.55)`; g.font = `700 ${s * 0.24}px "Be Vietnam Pro", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('SÔNG', X(4), Y(4.5));
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = maxAniso;
   return tex;
@@ -156,6 +156,8 @@ export function create(container, opts) {
   function makePiece(ch) {
     const g = new THREE.Group();
     if (ch === 'X') {
+      const art = artMesh('stone', 1.06);
+      if (art) { art.position.y = 0.025; g.add(art); return g; }
       const m = new THREE.Mesh(stoneGeo, stoneMat); m.scale.set(1.1, 0.75, 1); m.position.y = 0.26; m.rotation.y = Math.random() * 6;
       m.castShadow = true; g.add(m); return g;
     }
@@ -171,18 +173,35 @@ export function create(container, opts) {
   const terrGroup = new THREE.Group(), markGroup = new THREE.Group(), pieceGroup = new THREE.Group(), fxGroup = new THREE.Group();
   scene.add(terrGroup, markGroup, pieceGroup, fxGroup);
   const anim = []; // vật có chuyển động liên tục (suối, cổng)
-  // huy hiệu địa hình: vẽ từ đúng SVG của bản 2D (window.BTK_MEDAL) thành texture
+  // Ảnh địa hình mới dùng chung 2D/3D. Bản đồ cũ dùng huy hiệu SVG.
   const medalCache = {};
   function medalTex(k) {
-    const svg = typeof window !== 'undefined' && window.BTK_MEDAL && window.BTK_MEDAL(k);
-    if (!svg) return null;
     if (medalCache[k]) return medalCache[k];
+    const url = window.BTK_BOARD_ART?.[k];
+    const svg = !url && window.BTK_MEDAL?.(k);
+    if (!url && !svg) return null;
     const cv = document.createElement('canvas'); cv.width = cv.height = 256;
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
     const img = new Image();
-    img.onload = () => { const g = cv.getContext('2d'); g.clearRect(0, 0, 256, 256); g.drawImage(img, 0, 0, 256, 256); tex.needsUpdate = true; };
-    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    img.onload = () => {
+      const g = cv.getContext('2d');
+      g.clearRect(0, 0, 256, 256);
+      g.drawImage(img, 0, 0, 256, 256);
+      if (disposed) return;
+      tex.needsUpdate = true; dirty = true; kick();
+    };
+    img.src = url || 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     return (medalCache[k] = tex);
+  }
+  const spriteMaterials = {}, spritePlane = new THREE.PlaneGeometry(1, 1);
+  function artMesh(k, size) {
+    if (!window.BTK_BOARD_ART?.[k]) return null;
+    const material = spriteMaterials[k] || (spriteMaterials[k] = new THREE.MeshBasicMaterial({
+      map: medalTex(k), transparent: true, alphaTest: 0.03, depthWrite: false, toneMapped: false
+    }));
+    const mesh = new THREE.Mesh(spritePlane, material);
+    mesh.rotation.x = -Math.PI / 2; mesh.scale.setScalar(size);
+    return mesh;
   }
   function buildTerrain(terr, sp) {
     terrGroup.clear(); anim.length = 0;
@@ -193,12 +212,14 @@ export function create(container, opts) {
         const m = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.42, 32), new THREE.MeshBasicMaterial({ color: 0x7c8a80, transparent: true, opacity: 0.45 }));
         m.rotation.x = -Math.PI / 2; m.position.set(p.x, 0.004, p.z); terrGroup.add(m); return;
       }
-      const mt = medalTex(t === 'tombArmed' ? 'tomb' : t);
+      const art = artMesh(t, 1.02);
+      if (art) { art.position.set(p.x, 0.012, p.z); terrGroup.add(art); }
+      const mt = art ? null : medalTex(t === 'tombArmed' ? 'tomb' : t);
       const disc = new THREE.Mesh(new THREE.CircleGeometry(0.47, 48), mt
         ? new THREE.MeshStandardMaterial({ map: mt, transparent: true, roughness: 0.35, metalness: 0.15 })
-        : new THREE.MeshStandardMaterial({ color: col, transparent: true, opacity: 0.32, roughness: 0.4 }));
+        : new THREE.MeshStandardMaterial({ color: col, transparent: true, opacity: art ? 0.14 : 0.32, roughness: 0.4 }));
       disc.rotation.x = -Math.PI / 2; disc.position.set(p.x, 0.003, p.z); disc.receiveShadow = true; terrGroup.add(disc);
-      const old = !mt; // có huy hiệu (giống 2D) thì bỏ trang trí 3D cũ, chỉ giữ vạch đếm Linh Tuyền
+      const old = !art && !mt;
       if (t === 'spring') {
         if (old) {
         const ring = new THREE.Mesh(new THREE.RingGeometry(0.2, 0.25, 40), new THREE.MeshBasicMaterial({ color: 0x9ff7ee, transparent: true, opacity: 0.8 }));
@@ -249,6 +270,10 @@ export function create(container, opts) {
     markGroup.clear();
     marks.forEach(m => {
       const p = pos(m.i), y = m.k === 'dot' || m.k === 'skdot' ? PH * 0 + 0.02 : 0.015;
+      if (m.k === 'mytrap') {
+        const trap = artMesh('trap', 0.80);
+        if (trap) { trap.position.set(p.x, 0.021, p.z); markGroup.add(trap); }
+      }
       let mesh;
       if (m.k === 'dot') mesh = new THREE.Mesh(dotGeo, markMat.dot);
       else if (m.k === 'skdot') mesh = new THREE.Mesh(dotGeo, markMat.gold);
@@ -364,7 +389,7 @@ export function create(container, opts) {
   cv.addEventListener('pointerup', e => { const i = cellAt(e.clientX, e.clientY); if (i >= 0 && opts.onCell) opts.onCell(i); });
 
   // ---------- vòng vẽ: chỉ vẽ khi cần (tiết kiệm pin) ----------
-  let dirty = true, raf = 0, lastFrame = 0, frames = 0, fpsT = performance.now(), fps = 0, lastTerrKey = '';
+  let dirty = true, raf = 0, lastFrame = 0, frames = 0, fpsT = performance.now(), fps = 0, lastTerrKey = '', disposed = false;
   function kick() { if (!raf) raf = requestAnimationFrame(loop); }
   function loop(tm) {
     raf = 0;
@@ -406,7 +431,11 @@ export function create(container, opts) {
   }
   function setTilt(t) { tilt = t; fitCamera(); }
   function dispose() {
-    cancelAnimationFrame(raf); ro.disconnect(); renderer.dispose(); cv.remove();
+    disposed = true;
+    cancelAnimationFrame(raf); ro.disconnect();
+    spritePlane.dispose(); Object.values(spriteMaterials).forEach(material=>material.dispose());
+    Object.values(medalCache).forEach(texture=>texture.dispose());
+    renderer.dispose(); cv.remove();
   }
   fitCamera();
   // tọa độ màn hình của giao điểm ô i (mặt quân) — dùng để kiểm chạm và đo cỡ ô
