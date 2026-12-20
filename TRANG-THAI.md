@@ -2,25 +2,27 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 20/12/2026, bởi Claude)
+## Hiện tại (cập nhật 20/12/2026, bởi Claude Opus)
 
-- **Mục tiêu**: đăng CH Play miễn phí. Bản **1.0.1**, versionCode **7**, gói `com.lumalab.bitranky`. Web: https://duynh2405.github.io/bi-tran-ky/ (GitHub Pages phục vụ thẳng gốc repo, push `main` là lên).
-- **Vừa xong (đã push, commit 142df20)**:
-  - Cảm giác app: không bôi đen chữ khi giữ nút, `:hover` bọc `@media (hover:hover)` (sửa lỗi màu nút độ khó), chặn menu giữ/kéo ảnh.
-  - Âm thanh: nhạc đổi theo pha (`MOODS` trong `index.html`: menu `ky-dao`, bày binh `bgm-bay-binh`, giao chiến `bgm-tran-1/2`, quyết chiến `bgm-quyet-chien` khi trùm hoặc ≤10 quân) + 14 SFX mới (`audio/sfx-*.mp3`, danh sách ở `audio/SFX.md`), thanh âm lượng trong Cài đặt. Nhạc tạo bằng ACE-Step 1.5 qua ComfyUI (`tools/am-thanh/`), bản gốc flac ở `nguon/am-thanh-1.0.1/goc/` (gitignore, chỉ có trên máy).
-  - Mức **Khó** (`ai.js`: độ sâu 5, quiescence, killer moves, xếp gốc theo điểm). Đo `tools/levelsim.js` 16 ván: Khó thắng Vừa 11-2 (hòa 3). Thưởng thắng Khó 100 Ngân Lượng.
-  - Đoạn mở đầu ~2 giây (`#intro`), chạm để bỏ qua. Bàn 3D mặc định (migration `P.pv=2`). Hướng dẫn đèn rọi (`TIPS`, `#coach`, khóa `btkTut2`), có bước chuyển 3D→2D→3D trận đầu.
-  - Bàn Tập chơi vẽ đúng bàn Cờ Tướng. Sương 2D mép mềm; sương 3D không che địa hình và bẫy (`overFog` trong `src/render3d.js`). Huy hiệu địa hình + dấu góc 3D giống hệt 2D.
-  - Đổi "điểm" → **quân lương** (biểu tượng bao lương, chạm hiện bóng chú thích `#lqPop`). Nút "Đặt bẫy Phục Địa". Ghi công: dòng fb.com/duy.luma, bỏ ngày, thêm ACE-Step.
-  - Xuất `dist/bi-tran-ky-1.0.1.apk` + `.aab` đã ký khóa của Sếp (đã gửi APK cho Sếp).
-- **Đã kiểm**: `node selftest.js` 206 đạt 0 lỗi; `npm run build`; gradle `bundleRelease assembleRelease` BUILD SUCCESSFUL; `apksigner verify` đúng chứng chỉ CN=Nguyen Hai Duy; APK có đủ 5 tệp nhạc. Chụp 360px và PC các màn chính (sảnh, cửa hàng, cài đặt, ghi công, tập chơi, Viễn Chinh, online, lộ bản đồ, bày binh, giao chiến, kết thúc) và bàn 3D.
-- **Chưa kiểm**: chưa chạy 1.0.1 trên điện thoại thật (nút Back, rung, độ mượt 3D, âm thanh trước lần chạm đầu trong WebView).
-- **Chờ Sếp**: cài thử `dist/bi-tran-ky-1.0.1.apk` (cài đè 1.0.0 được) và báo lỗi; mở tài khoản Play Console (25 USD), tải `dist/bi-tran-ky-1.0.1.aab` lên Thử nghiệm kín (≥12 người × 14 ngày), hồ sơ ở [docs/CH-PLAY.md](docs/CH-PLAY.md).
-- **Tiếp theo**: 1) sửa lỗi Sếp gặp trên máy thật; 2) chụp lại ảnh Store có bàn 3D (nay chụp được, xem "Đừng vấp"); 3) bản mới thì tăng `VERSION` trong `index.html`, `package.json`, `versionCode`/`versionName` trong `android/app/build.gradle`.
-- **Lệnh**: `node selftest.js`; `npm run build3d` (sau khi sửa `src/render3d.js`); `npm run build`; `npx cap sync android`; `export JAVA_HOME=C:/Android/jdk21` rồi `python C:/LUMALab/KHO-TRI-THUC/cong-cu/gon.py --log sim/gradle.log -- C:/LUMALab/games/BI-TRAN-KY/android/gradlew.bat -p C:/LUMALab/games/BI-TRAN-KY/android bundleRelease assembleRelease --no-daemon` → `android/app/build/outputs/`. Đo AI: `node tools/levelsim.js 8 hard medium <seed>`. Máy chủ online: `cd server; npx wrangler deploy`.
-- **Đừng vấp**: gradle qua `gon.py` phải dùng đường dẫn tuyệt đối. Chrome headless chụp được WebGL nếu thêm `--use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist`; khung xem trước trong app Claude không chạy rAF (ảnh hoạt ảnh sai). `build.py` nhúng SFX vào HTML, nhạc nền (`ky-dao` + `bgm-*`) chép rời vào `www/audio` và `dist/audio`. Không commit `keystore.properties`/`*.jks`/`*.flac`. Từ chuyên môn: ngân sách bày binh là "quân lương", tiền cửa hàng là "Ngân Lượng".
+- **Mục tiêu**: đăng CH Play miễn phí và dùng web làm cửa ngõ cho người mới. Bản **1.0.1** (versionCode 7), gói `com.lumalab.bitranky`. Web: https://duynh2405.github.io/bi-tran-ky/ (push `main` là lên). Repo GitHub công khai.
+- **Vừa xong, đã push và kiểm trên web thật** (commit 33b9684 → 8587867):
+  - **Nhập Môn** (`adventure.js` INTRO, khối "Nhập Môn" trong `index.html`): chỉ dạy phần khác Cờ Tướng, gồm 3 bài: m1 Địa hình (thế dàn sẵn, giải thích ô ngay lúc chạm), m2 Bày binh mù + bẫy, m3 Chọn Tướng. Người mới tự vào m1 (khóa `btkNM`). Có tay chỉ `#hand`, nút **💡 Gợi ý** (3 lần/ván, dùng AI Vừa), và mức AI `intro` trong `ai.js`.
+  - **Nút Tải bản Android** + bảng minh bạch `#apkSheet`: quyền, quyền riêng tư, mã nguồn, chữ ký, SHA-256, **VirusTotal 0/65**. Hằng `APK` trong `index.html` phải sửa mỗi lần phát hành. Tệp nằm ở GitHub Release `v1.0.1`, tên `bi-tran-ky.apk`.
+  - **Nút Góp ý** ở thanh dưới sảnh. Máy chủ `server/src/inbox.js` (Cloudflare, đã deploy) chặn 5 lần/giờ và không lưu IP. Sếp đọc góp ý ở link trong `server/BI-MAT.local.txt` (chỉ có trên máy này, đã gitignore).
+  - **Lưu tiến trình bằng Google**: máy chủ `server/src/vault.js` đã deploy, phần gộp nằm ở `sync.js`, giao diện ở Cài đặt → Tài khoản và thẻ "Lưu bằng Google" trên sảnh. **Đang ẩn** vì `GOOGLE_CLIENT_ID=''` (`index.html`) và `GOOGLE_CLIENT_IDS=""` (`server/wrangler.toml`). Đã cập nhật `privacy.html` và mục Data safety trong `docs/CH-PLAY.md`.
+  - Sảnh vừa màn laptop 1366×768 và điện thoại 360×640 (trước đó thanh dưới bị cắt).
+  - App Android: đã cài plugin `@capgo/capacitor-social-login` 9.0.3, chỉ bật Google (`capacitor.config.json`). Các quyền quảng cáo và vân tay do thư viện kéo vào đã gỡ trong `AndroidManifest.xml`.
+- **Đã kiểm**: `node selftest.js` 217 đạt, 0 lỗi; `cd server; npm test` 14 ok; `npm run build`; gradle `assembleRelease` chạy được (APK mới có quyền INTERNET, VIBRATE, USE_CREDENTIALS). Thử đồng bộ bằng máy chủ giả: gộp đúng, chỉ PUT khi khác, xóa được. Góp ý thật đã đi trọn đường lên máy chủ (còn 1 tin thử của Claude trong hộp). Đã đo vị trí thanh dưới ở 6 cỡ màn. Nhập Môn được phiên Sonnet soát trên bàn 3D thật.
+- **Chưa kiểm**: đăng nhập Google thật (chưa có Client ID); bản APK có plugin chưa chạy trên điện thoại thật và **chưa phát hành**.
+- **Chờ Sếp**: làm theo [docs/GOOGLE-DANG-NHAP.md](docs/GOOGLE-DANG-NHAP.md) (tạo Client ID Web + Android, SHA-1 `A5:81:C6:…:37:2F`), rồi gửi **Client ID Web**. Mở tài khoản Play Console và chọn **dùng khóa ký của chính mình** (xem `docs/CH-PLAY.md`).
+- **Tiếp theo**: 1) có Client ID thì dán vào 2 chỗ nói trên, `cd server; npx wrangler deploy`, thử đăng nhập thật trên web, push. 2) Ra bản **1.0.2**: tăng `VERSION` (`index.html`), `package.json`, `versionCode` 8/`versionName` (`android/app/build.gradle`); build APK/AAB; sửa bảng APK (thêm quyền "dùng tài khoản" cho đăng nhập, cập nhật hằng `APK` sha/mb/ver, quét lại VirusTotal); tạo GitHub Release, asset tên `bi-tran-ky.apk`. 3) Ảnh nổi bật 1024×500 vẫn là ảnh cũ, chưa có 3D.
+- **Lệnh**: `node selftest.js`; `npm run build` (bắt buộc sau khi sửa JS, vì nó đóng mã `?v=` chống cache); `cd server; npm test`; `npx wrangler deploy`; khóa bí mật: `printf '%s' "$KEY" | npx wrangler secret put TÊN`. Android: `npx cap sync android`, `export JAVA_HOME=C:/Android/jdk21`, rồi gradle qua `gon.py` với đường dẫn tuyệt đối (như lệnh cũ ở Lịch sử). Xem quyền: `aapt2 dump permissions <apk>`.
+- **Đừng vấp**: khung xem trước trong app Claude không chạy rAF, nên Nhập Môn và tay chỉ phải thử ở 2D (`__btk.set3D(false)`). Ở đây không tải được nút Google GIS; thử đồng bộ bằng `__btk.acctLogin(token giả)` + fetch giả. Thêm plugin Android thì luôn soát quyền vì thư viện hay kéo AD_ID vào. Không commit `server/BI-MAT.local.txt`, `keystore.properties`, `*.jks`. Từ chuyên môn: "quân lương" (bày binh) khác "Ngân Lượng" (tiền cửa hàng).
+- **Đọc thêm**: `docs/CH-PLAY.md`, `docs/GOOGLE-DANG-NHAP.md`, `BALANCE.md`.
 
 ## Quyết định còn hiệu lực
+
+- 20/12: Nhập Môn chỉ dạy phần khác Cờ Tướng (Sếp: người chơi đã biết Cờ Tướng). Đăng nhập Google không bắt buộc, máy chủ chỉ lưu mã tài khoản + tiến trình, có nút xóa. Góp ý gửi không cần tài khoản. APK phát qua GitHub Releases; lên CH Play chọn dùng khóa ký của Sếp.
 
 - 19/12 (1.0.1): bàn 3D mặc định, trận đầu hướng dẫn đổi 3D/2D. Ba mức máy Dễ/Vừa/Khó. Ngân sách bày binh gọi là "quân lương". Nút "Đặt bẫy Phục Địa". Ghi công dùng dòng fb.com/duy.luma, không ghi ngày.
 
@@ -40,6 +42,24 @@
 - 19/12: Pass & Play dùng màn che toàn màn hình khi đổi người xếp quân.
 
 <!-- LICH-SU -->
+
+## Cũ: 1.0.1 (19–20/12/2026, bởi Claude)
+
+- **Mục tiêu**: đăng CH Play miễn phí. Bản **1.0.1**, versionCode **7**, gói `com.lumalab.bitranky`. Web: https://duynh2405.github.io/bi-tran-ky/ (GitHub Pages phục vụ thẳng gốc repo, push `main` là lên).
+- **Vừa xong (đã push, commit 142df20)**:
+  - Cảm giác app: không bôi đen chữ khi giữ nút, `:hover` bọc `@media (hover:hover)` (sửa lỗi màu nút độ khó), chặn menu giữ/kéo ảnh.
+  - Âm thanh: nhạc đổi theo pha (`MOODS` trong `index.html`: menu `ky-dao`, bày binh `bgm-bay-binh`, giao chiến `bgm-tran-1/2`, quyết chiến `bgm-quyet-chien` khi trùm hoặc ≤10 quân) + 14 SFX mới (`audio/sfx-*.mp3`, danh sách ở `audio/SFX.md`), thanh âm lượng trong Cài đặt. Nhạc tạo bằng ACE-Step 1.5 qua ComfyUI (`tools/am-thanh/`), bản gốc flac ở `nguon/am-thanh-1.0.1/goc/` (gitignore, chỉ có trên máy).
+  - Mức **Khó** (`ai.js`: độ sâu 5, quiescence, killer moves, xếp gốc theo điểm). Đo `tools/levelsim.js` 16 ván: Khó thắng Vừa 11-2 (hòa 3). Thưởng thắng Khó 100 Ngân Lượng.
+  - Đoạn mở đầu ~2 giây (`#intro`), chạm để bỏ qua. Bàn 3D mặc định (migration `P.pv=2`). Hướng dẫn đèn rọi (`TIPS`, `#coach`, khóa `btkTut2`), có bước chuyển 3D→2D→3D trận đầu.
+  - Bàn Tập chơi vẽ đúng bàn Cờ Tướng. Sương 2D mép mềm; sương 3D không che địa hình và bẫy (`overFog` trong `src/render3d.js`). Huy hiệu địa hình + dấu góc 3D giống hệt 2D.
+  - Đổi "điểm" → **quân lương** (biểu tượng bao lương, chạm hiện bóng chú thích `#lqPop`). Nút "Đặt bẫy Phục Địa". Ghi công: dòng fb.com/duy.luma, bỏ ngày, thêm ACE-Step.
+  - Xuất `dist/bi-tran-ky-1.0.1.apk` + `.aab` đã ký khóa của Sếp (đã gửi APK cho Sếp).
+- **Đã kiểm**: `node selftest.js` 206 đạt 0 lỗi; `npm run build`; gradle `bundleRelease assembleRelease` BUILD SUCCESSFUL; `apksigner verify` đúng chứng chỉ CN=Nguyen Hai Duy; APK có đủ 5 tệp nhạc. Chụp 360px và PC các màn chính (sảnh, cửa hàng, cài đặt, ghi công, tập chơi, Viễn Chinh, online, lộ bản đồ, bày binh, giao chiến, kết thúc) và bàn 3D.
+- **Chưa kiểm**: chưa chạy 1.0.1 trên điện thoại thật (nút Back, rung, độ mượt 3D, âm thanh trước lần chạm đầu trong WebView).
+- **Chờ Sếp**: cài thử `dist/bi-tran-ky-1.0.1.apk` (cài đè 1.0.0 được) và báo lỗi; mở tài khoản Play Console (25 USD), tải `dist/bi-tran-ky-1.0.1.aab` lên Thử nghiệm kín (≥12 người × 14 ngày), hồ sơ ở [docs/CH-PLAY.md](docs/CH-PLAY.md).
+- **Tiếp theo**: 1) sửa lỗi Sếp gặp trên máy thật; 2) chụp lại ảnh Store có bàn 3D (nay chụp được, xem "Đừng vấp"); 3) bản mới thì tăng `VERSION` trong `index.html`, `package.json`, `versionCode`/`versionName` trong `android/app/build.gradle`.
+- **Lệnh**: `node selftest.js`; `npm run build3d` (sau khi sửa `src/render3d.js`); `npm run build`; `npx cap sync android`; `export JAVA_HOME=C:/Android/jdk21` rồi `python C:/LUMALab/KHO-TRI-THUC/cong-cu/gon.py --log sim/gradle.log -- C:/LUMALab/games/BI-TRAN-KY/android/gradlew.bat -p C:/LUMALab/games/BI-TRAN-KY/android bundleRelease assembleRelease --no-daemon` → `android/app/build/outputs/`. Đo AI: `node tools/levelsim.js 8 hard medium <seed>`. Máy chủ online: `cd server; npx wrangler deploy`.
+- **Đừng vấp**: gradle qua `gon.py` phải dùng đường dẫn tuyệt đối. Chrome headless chụp được WebGL nếu thêm `--use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist`; khung xem trước trong app Claude không chạy rAF (ảnh hoạt ảnh sai). `build.py` nhúng SFX vào HTML, nhạc nền (`ky-dao` + `bgm-*`) chép rời vào `www/audio` và `dist/audio`. Không commit `keystore.properties`/`*.jks`/`*.flac`. Từ chuyên môn: ngân sách bày binh là "quân lương", tiền cửa hàng là "Ngân Lượng".
 
 ## Cũ: 1.0.0 (cập nhật 19/12/2026, bởi Claude)
 
