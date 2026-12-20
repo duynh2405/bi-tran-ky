@@ -2,25 +2,27 @@
 
 <!-- Phiên nào bàn giao thì VIẾT ĐÈ phần Hiện tại, không chồng thêm mục mới. -->
 
-## Hiện tại (cập nhật 19/12/2026, bởi Claude)
+## Hiện tại (cập nhật 20/12/2026, bởi Claude)
 
-- **Mục tiêu**: đăng CH Play miễn phí. Bản **1.0.0**, versionCode **6**, gói `com.lumalab.bitranky`. Web: https://duynh2405.github.io/bi-tran-ky/
-- **Vừa xong (đã push, commit 560fccb)**:
-  - Viễn Chinh 15 ải dàn sẵn / 3 chương (`adventure.js`; giải thế bằng `tools/stagelab.js`, cân bằng bằng `tools/stagesim.js`).
-  - Menu chính mới (thanh trên Nhiệm vụ/ví, Chơi với máy, thẻ Viễn Chinh + Đấu với bạn, thanh dưới Cửa hàng/Tập chơi/Cài đặt).
-  - Chơi online 2 điện thoại: máy chủ `server/` (Cloudflare Worker + Durable Object, chỉ chuyển tin) đã deploy tại `wss://bi-tran-ky.haiduy2405.workers.dev` (hằng `NET_URL` trong `index.html`). Mã phòng 4 số, người tạo cầm Đỏ, người cầm Đen thấy bàn lật (2D: CSS `#boardWrap.flip`; 3D: `V3.setFlip`). Tự nối lại khi rớt mạng.
-  - Chuẩn bị Store: nút Back Android (`@capacitor/app`), privacy.html có phần online, cấu hình ký trong `android/app/build.gradle` đọc `android/keystore.properties`, ảnh Store 1080×1920 ở `nguon/store-1.0.0-20261219/`, hồ sơ đăng [docs/CH-PLAY.md](docs/CH-PLAY.md).
-- **Đã kiểm**: `node selftest.js` 204 đạt 0 lỗi; `npm run build`; `npx cap sync android`; gradle `bundleRelease` + `assembleDebug` BUILD SUCCESSFUL (JDK `C:\Android\jdk21`); AAB chứa bản 1.0.0. Online thử bằng 2 tab trình duyệt qua máy chủ thật: vào phòng, bày binh, đi quân, rớt mạng nối lại, đầu hàng, đấu lại đều đúng.
-- **Chưa kiểm**: chưa chạy trên điện thoại thật (không có máy ảo/điện thoại cắm vào); nút Back và rung chỉ kiểm được trên máy thật. Ảnh 3D không chụp được bằng Chrome chạy ngầm nên ảnh Store chỉ có 2D.
-- **Chờ Sếp**:
-  1. Cài thử APK `dist/bi-tran-ky-1.0.0-thu.apk` (bản debug) lên điện thoại, chơi thử cả online.
-  2. Tạo khóa ký: chạy `tools\tao-khoa-ky.ps1` (tự đặt mật khẩu), sao lưu `android\upload-key.jks` + `android\keystore.properties`.
-  3. Tài khoản Google Play Console (25 USD). Tài khoản cá nhân mới phải thử kín ≥12 người × 14 ngày trước khi lên chính thức. Các bước và câu trả lời khai báo: [docs/CH-PLAY.md](docs/CH-PLAY.md).
-- **Tiếp theo**: sau khi có khóa → `npm run android:sync` rồi `android\gradlew.bat -p android bundleRelease` (đặt `JAVA_HOME=C:\Android\jdk21`) → tải AAB lên Thử nghiệm kín. Sửa lỗi Sếp gặp trên máy thật.
-- **Lệnh**: `node selftest.js`; `npm run build`; `python -m http.server 8731`; máy chủ: `cd server; npx wrangler deploy` (đã đăng nhập Cloudflare), thử cục bộ `npx wrangler dev --port 8787` + mở game với `?ws=ws://127.0.0.1:8787`.
-- **Đừng vấp**: gradle qua `gon.py` phải dùng đường dẫn tuyệt đối tới `gradlew.bat`. Ảnh Store phải tỉ lệ ≤2:1 (ảnh cũ 1080×2400 sai). Hai tab cùng máy dùng chung khóa ghế `btkNetId` → khi thử đặt `__btk.NET.tok` khác nhau. Không commit `keystore.properties`/`*.jks` (đã gitignore).
+- **Mục tiêu**: đăng CH Play miễn phí. Bản **1.0.1**, versionCode **7**, gói `com.lumalab.bitranky`. Web: https://duynh2405.github.io/bi-tran-ky/ (GitHub Pages phục vụ thẳng gốc repo, push `main` là lên).
+- **Vừa xong (đã push, commit 142df20)**:
+  - Cảm giác app: không bôi đen chữ khi giữ nút, `:hover` bọc `@media (hover:hover)` (sửa lỗi màu nút độ khó), chặn menu giữ/kéo ảnh.
+  - Âm thanh: nhạc đổi theo pha (`MOODS` trong `index.html`: menu `ky-dao`, bày binh `bgm-bay-binh`, giao chiến `bgm-tran-1/2`, quyết chiến `bgm-quyet-chien` khi trùm hoặc ≤10 quân) + 14 SFX mới (`audio/sfx-*.mp3`, danh sách ở `audio/SFX.md`), thanh âm lượng trong Cài đặt. Nhạc tạo bằng ACE-Step 1.5 qua ComfyUI (`tools/am-thanh/`), bản gốc flac ở `nguon/am-thanh-1.0.1/goc/` (gitignore, chỉ có trên máy).
+  - Mức **Khó** (`ai.js`: độ sâu 5, quiescence, killer moves, xếp gốc theo điểm). Đo `tools/levelsim.js` 16 ván: Khó thắng Vừa 11-2 (hòa 3). Thưởng thắng Khó 100 Ngân Lượng.
+  - Đoạn mở đầu ~2 giây (`#intro`), chạm để bỏ qua. Bàn 3D mặc định (migration `P.pv=2`). Hướng dẫn đèn rọi (`TIPS`, `#coach`, khóa `btkTut2`), có bước chuyển 3D→2D→3D trận đầu.
+  - Bàn Tập chơi vẽ đúng bàn Cờ Tướng. Sương 2D mép mềm; sương 3D không che địa hình và bẫy (`overFog` trong `src/render3d.js`). Huy hiệu địa hình + dấu góc 3D giống hệt 2D.
+  - Đổi "điểm" → **quân lương** (biểu tượng bao lương, chạm hiện bóng chú thích `#lqPop`). Nút "Đặt bẫy Phục Địa". Ghi công: dòng fb.com/duy.luma, bỏ ngày, thêm ACE-Step.
+  - Xuất `dist/bi-tran-ky-1.0.1.apk` + `.aab` đã ký khóa của Sếp (đã gửi APK cho Sếp).
+- **Đã kiểm**: `node selftest.js` 206 đạt 0 lỗi; `npm run build`; gradle `bundleRelease assembleRelease` BUILD SUCCESSFUL; `apksigner verify` đúng chứng chỉ CN=Nguyen Hai Duy; APK có đủ 5 tệp nhạc. Chụp 360px và PC các màn chính (sảnh, cửa hàng, cài đặt, ghi công, tập chơi, Viễn Chinh, online, lộ bản đồ, bày binh, giao chiến, kết thúc) và bàn 3D.
+- **Chưa kiểm**: chưa chạy 1.0.1 trên điện thoại thật (nút Back, rung, độ mượt 3D, âm thanh trước lần chạm đầu trong WebView).
+- **Chờ Sếp**: cài thử `dist/bi-tran-ky-1.0.1.apk` (cài đè 1.0.0 được) và báo lỗi; mở tài khoản Play Console (25 USD), tải `dist/bi-tran-ky-1.0.1.aab` lên Thử nghiệm kín (≥12 người × 14 ngày), hồ sơ ở [docs/CH-PLAY.md](docs/CH-PLAY.md).
+- **Tiếp theo**: 1) sửa lỗi Sếp gặp trên máy thật; 2) chụp lại ảnh Store có bàn 3D (nay chụp được, xem "Đừng vấp"); 3) bản mới thì tăng `VERSION` trong `index.html`, `package.json`, `versionCode`/`versionName` trong `android/app/build.gradle`.
+- **Lệnh**: `node selftest.js`; `npm run build3d` (sau khi sửa `src/render3d.js`); `npm run build`; `npx cap sync android`; `export JAVA_HOME=C:/Android/jdk21` rồi `python C:/LUMALab/KHO-TRI-THUC/cong-cu/gon.py --log sim/gradle.log -- C:/LUMALab/games/BI-TRAN-KY/android/gradlew.bat -p C:/LUMALab/games/BI-TRAN-KY/android bundleRelease assembleRelease --no-daemon` → `android/app/build/outputs/`. Đo AI: `node tools/levelsim.js 8 hard medium <seed>`. Máy chủ online: `cd server; npx wrangler deploy`.
+- **Đừng vấp**: gradle qua `gon.py` phải dùng đường dẫn tuyệt đối. Chrome headless chụp được WebGL nếu thêm `--use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist`; khung xem trước trong app Claude không chạy rAF (ảnh hoạt ảnh sai). `build.py` nhúng SFX vào HTML, nhạc nền (`ky-dao` + `bgm-*`) chép rời vào `www/audio` và `dist/audio`. Không commit `keystore.properties`/`*.jks`/`*.flac`. Từ chuyên môn: ngân sách bày binh là "quân lương", tiền cửa hàng là "Ngân Lượng".
 
 ## Quyết định còn hiệu lực
+
+- 19/12 (1.0.1): bàn 3D mặc định, trận đầu hướng dẫn đổi 3D/2D. Ba mức máy Dễ/Vừa/Khó. Ngân sách bày binh gọi là "quân lương". Nút "Đặt bẫy Phục Địa". Ghi công dùng dòng fb.com/duy.luma, không ghi ngày.
 
 - 19/12: Viễn Chinh = 15 ải dàn sẵn (trộn trận đánh và thế chiếu hết), 3 chương. Online 2 máy dùng máy chủ Cloudflare miễn phí, mã phòng 4 số, máy chủ không chứa luật.
 
@@ -38,6 +40,25 @@
 - 19/12: Pass & Play dùng màn che toàn màn hình khi đổi người xếp quân.
 
 <!-- LICH-SU -->
+
+## Cũ: 1.0.0 (cập nhật 19/12/2026, bởi Claude)
+
+- **Mục tiêu**: đăng CH Play miễn phí. Bản **1.0.0**, versionCode **6**, gói `com.lumalab.bitranky`. Web: https://duynh2405.github.io/bi-tran-ky/
+- **Vừa xong (đã push, commit 560fccb)**:
+  - Viễn Chinh 15 ải dàn sẵn / 3 chương (`adventure.js`; giải thế bằng `tools/stagelab.js`, cân bằng bằng `tools/stagesim.js`).
+  - Menu chính mới (thanh trên Nhiệm vụ/ví, Chơi với máy, thẻ Viễn Chinh + Đấu với bạn, thanh dưới Cửa hàng/Tập chơi/Cài đặt).
+  - Chơi online 2 điện thoại: máy chủ `server/` (Cloudflare Worker + Durable Object, chỉ chuyển tin) đã deploy tại `wss://bi-tran-ky.haiduy2405.workers.dev` (hằng `NET_URL` trong `index.html`). Mã phòng 4 số, người tạo cầm Đỏ, người cầm Đen thấy bàn lật (2D: CSS `#boardWrap.flip`; 3D: `V3.setFlip`). Tự nối lại khi rớt mạng.
+  - Chuẩn bị Store: nút Back Android (`@capacitor/app`), privacy.html có phần online, cấu hình ký trong `android/app/build.gradle` đọc `android/keystore.properties`, ảnh Store 1080×1920 ở `nguon/store-1.0.0-20261219/`, hồ sơ đăng [docs/CH-PLAY.md](docs/CH-PLAY.md).
+- **Đã kiểm**: `node selftest.js` 204 đạt 0 lỗi; `npm run build`; `npx cap sync android`; gradle `bundleRelease` + `assembleDebug` BUILD SUCCESSFUL (JDK `C:\Android\jdk21`); AAB chứa bản 1.0.0. Online thử bằng 2 tab trình duyệt qua máy chủ thật: vào phòng, bày binh, đi quân, rớt mạng nối lại, đầu hàng, đấu lại đều đúng.
+- **Chưa kiểm**: chưa chạy trên điện thoại thật (không có máy ảo/điện thoại cắm vào); nút Back và rung chỉ kiểm được trên máy thật. Ảnh 3D không chụp được bằng Chrome chạy ngầm nên ảnh Store chỉ có 2D.
+- **Chờ Sếp**:
+  1. Cài thử APK `dist/bi-tran-ky-1.0.0-thu.apk` (bản debug) lên điện thoại, chơi thử cả online.
+  2. Tạo khóa ký: chạy `tools\tao-khoa-ky.ps1` (tự đặt mật khẩu), sao lưu `android\upload-key.jks` + `android\keystore.properties`.
+  3. Tài khoản Google Play Console (25 USD). Tài khoản cá nhân mới phải thử kín ≥12 người × 14 ngày trước khi lên chính thức. Các bước và câu trả lời khai báo: [docs/CH-PLAY.md](docs/CH-PLAY.md).
+- **Tiếp theo**: sau khi có khóa → `npm run android:sync` rồi `android\gradlew.bat -p android bundleRelease` (đặt `JAVA_HOME=C:\Android\jdk21`) → tải AAB lên Thử nghiệm kín. Sửa lỗi Sếp gặp trên máy thật.
+- **Lệnh**: `node selftest.js`; `npm run build`; `python -m http.server 8731`; máy chủ: `cd server; npx wrangler deploy` (đã đăng nhập Cloudflare), thử cục bộ `npx wrangler dev --port 8787` + mở game với `?ws=ws://127.0.0.1:8787`.
+- **Đừng vấp**: gradle qua `gon.py` phải dùng đường dẫn tuyệt đối tới `gradlew.bat`. Ảnh Store phải tỉ lệ ≤2:1 (ảnh cũ 1080×2400 sai). Hai tab cùng máy dùng chung khóa ghế `btkNetId` → khi thử đặt `__btk.NET.tok` khác nhau. Không commit `keystore.properties`/`*.jks` (đã gitignore).
+
 ## Lịch sử (không nạp tự động; chỉ tra khi cần)
 
 ### Mốc cũ 0.12.1 (19/12/2026, Codex)
