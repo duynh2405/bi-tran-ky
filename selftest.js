@@ -630,5 +630,21 @@ group('Bãi Lầy thử nghiệm và nội dung Viễn Chinh');
     let s2=E.clone(st); s2.turn=1; let n=0; for(let k=0;k<20;k++){ if(AI.chooseMove(s2,'intro')) n++; } ok(n===20, 'Máy mức Nhập Môn luôn trả về nước đi'); }
 }
 
+{ // ---- gộp tiến trình máy ↔ tài khoản Google ----
+  const SY = require('./sync.js'), WL = require('./wallet.js');
+  const w = (coins, earned, owned) => { const s = WL.fresh(); s.coins = coins; s.earned = earned; s.owned = owned; return WL.pack(s); };
+  const local = { v:1, k:{ btkWallet:w(50,300,{a:1}), btkVC:'{"1-1":3,"1-2":1}', btkNM:'{"m1":1}', btkRec:'{"easy":{"w":2,"l":1,"d":0}}', btkPrefs:'{"sfx":false}' } };
+  const cloud = { v:1, k:{ btkWallet:w(900,1200,{b:1}), btkVC:'{"1-2":3,"1-3":2}', btkNM:'{"m2":1}', btkRec:'{"easy":{"w":1,"l":4,"d":1},"hard":{"w":1,"l":0,"d":0}}', btkPrefs:'{"sfx":true}' } };
+  const m = SY.merge(local, cloud), mw = WL.unpack(m.k.btkWallet);
+  eq([mw.coins, mw.earned, Object.keys(mw.owned).sort().join()], [900, 1200, 'a,b'], 'Gộp ví: lấy bên kiếm nhiều hơn (không cộng tiền 2 lần), gộp đồ đã mua');
+  eq(JSON.parse(m.k.btkVC), {'1-1':3,'1-2':3,'1-3':2}, 'Gộp Viễn Chinh: mỗi ải lấy số sao cao nhất');
+  eq(JSON.parse(m.k.btkNM), {m1:1,m2:1}, 'Gộp Nhập Môn: bài đã xong ở máy nào cũng tính');
+  eq(JSON.parse(m.k.btkRec), {easy:{w:2,l:4,d:1},hard:{w:1,l:0,d:0}}, 'Gộp thành tích: lấy số lớn từng ô');
+  eq(m.k.btkPrefs, '{"sfx":false}', 'Cài đặt giữ theo máy đang dùng');
+  ok(SY.same(SY.merge(m, cloud), m) && SY.same(SY.merge(null, cloud), cloud), 'Gộp lặp lại không đổi kết quả; máy mới nhận nguyên bản tài khoản');
+  const got = {}; SY.apply({ v:1, k:{ btkNM:'{}', btkSave:'x', evil:'y' } }, (k, v) => got[k] = v);
+  eq(Object.keys(got), ['btkNM'], 'Chỉ ghi các khóa tiến trình được phép (không ghi ván dở, khóa lạ)');
+}
+
 console.log('\n==== ' + pass + ' đạt, ' + fail + ' lỗi ====');
 if (fail) { console.log('Lỗi: ' + failures.join(' | ')); process.exit(1); }

@@ -713,7 +713,7 @@ button.skill{background:linear-gradient(180deg,#342c18,#141109) padding-box,line
 .apkdl small{display:block;font-size:10.5px;color:var(--mut)}
 .apkdl:active{transform:scale(.97)}
 @media (hover:hover){.apkdl:hover{border-color:rgba(243,221,155,.8)}}
-.ldock{position:relative;z-index:3;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-items:center;max-width:430px;width:100%;align-self:center;
+.ldock{position:relative;z-index:3;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;align-items:center;max-width:430px;width:100%;align-self:center;
   padding:6px;border:1px solid #d8b66540;border-radius:18px;background:#0e0b09d9;backdrop-filter:blur(6px)}
 .ldock>button:not(.sign){all:unset;cursor:pointer;display:grid;justify-items:center;gap:3px;padding:6px 2px;border-radius:12px;color:#d9ceb6;font-size:11.5px;font-weight:600}
 .ldock>button:not(.sign):active{background:#ffffff10}
@@ -726,6 +726,9 @@ button.skill{background:linear-gradient(180deg,#342c18,#141109) padding-box,line
 .fcard h3{margin:0 0 2px;font-size:21px;color:#fbf0d2}
 .fopt{display:grid;gap:2px;text-align:left;padding:13px 14px;border-radius:14px;min-height:64px}
 .fopt b{font-size:16px;color:#fbf0d2}.fopt small{font-size:12.5px;color:#ad9f86;font-weight:400}
+/* màn thấp (laptop 768–860px, điện thoại ngắn): thu gọn đầu trang để thanh dưới luôn hiện */
+@media (max-height:860px){#landing .emblem{height:min(22vw,94px);width:min(46vw,190px)}#landing .lbox h1{font-size:clamp(36px,10.5vw,60px)}#landing .lbox .tag{margin-bottom:12px}}
+@media (max-height:790px){#landing .emblem{height:72px;width:150px}.lmode{min-height:92px}#landing .lbox .tag{margin-bottom:10px}}
 @media (max-height:700px){#landing .emblem{display:none}#landing .lbox .tag{margin-bottom:12px}.lmode{min-height:92px}}
 
 /* ---- chơi online ---- */
@@ -865,10 +868,42 @@ body.calm #hand svg,body.calm #hand::before{animation:none}
 .apkmore summary{cursor:pointer;color:#d9ceb6}
 .apkmore code{display:block;margin:3px 0 7px;padding:6px 8px;border-radius:8px;background:#0006;color:#e8dcc0;font:11px/1.4 ui-monospace,Consolas,monospace;word-break:break-all;user-select:all;-webkit-user-select:all}
 #apkSheet .btns{margin-top:14px}
+/* ===== tài khoản Google ===== */
+.acct{margin:4px 0 12px;padding:12px;border-radius:14px;background:rgba(217,180,95,.07);border:1px solid rgba(217,180,95,.35)}
+.acct[hidden],#acctOut[hidden],#acctOn[hidden],#acctIn[hidden],#cloudL[hidden]{display:none}
+.acctP{margin:0 0 10px;font-size:13px;line-height:1.45}
+.acctP b{display:block;font-size:14.5px;color:#f3dd9b}
+.acctP small{display:block;opacity:.8}
+#gBtn{min-height:44px;display:flex;justify-content:center}
+#acctIn{width:100%}
+#acctOn .btns{margin:0}
+.linkbtn{all:unset;cursor:pointer;display:block;margin:10px auto 0;font-size:12px;color:var(--mut);text-decoration:underline;text-underline-offset:2px}
+.linkbtn.warn{color:#f0a08f}
+#cloudL{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;width:max-content;max-width:92%;margin:10px auto 0;padding:8px 14px 8px 10px;border-radius:12px;
+  background:rgba(120,170,230,.1);border:1px solid rgba(150,190,240,.45);color:#e9e6dc;-webkit-tap-highlight-color:transparent}
+#cloudL svg{width:22px;height:22px;flex:none;fill:none;stroke:#bcd6f6;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#cloudL b{display:block;font-size:13px}
+#cloudL small{display:block;font-size:10.5px;color:var(--mut)}
+#cloudL:active{transform:scale(.97)}
+.lextra{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:10px auto 0}
+.lextra #cloudL,.lextra .apkdl{margin:0}
+@media (max-width:480px){.lextra #cloudL small,.lextra .apkdl small{display:none}.lextra #cloudL,.lextra .apkdl{padding:7px 11px 7px 9px}.lextra b{font-size:12.5px}}
+#fbSheet .box{width:min(94vw,440px);text-align:left}
+#fbMsg,#fbWho{box-sizing:border-box;width:100%;margin:0 0 8px;padding:10px 12px;border-radius:12px;border:1px solid rgba(217,180,95,.4);background:#0006;color:#eee;font:14px/1.45 inherit;font-family:inherit;resize:vertical}
+#fbMsg:focus,#fbWho:focus{outline:2px solid #e9c46a;outline-offset:1px}
+.fbNote{margin:0 0 6px;font-size:11.5px;color:var(--mut);line-height:1.4}
 </style>
 </head>
 <body>
 <div id="hand" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M17 4.5c2 0 3.4 1.5 3.4 3.5v13.2l1.6-.3c.4-1.5 1.6-2.4 3.1-2.4 1.6 0 2.9 1 3.2 2.6 .6-.6 1.5-.9 2.4-.9 1.8 0 3.2 1.3 3.3 3.1 .5-.3 1.1-.5 1.8-.5 2 0 3.4 1.6 3.4 3.6v8.2c0 6.2-4.6 10.9-11.2 10.9h-3.3c-3.7 0-6.3-1.4-8.4-4.4l-6.9-9.8c-1.1-1.6-.8-3.6.7-4.6 1.4-1 3.3-.7 4.4.6l2.6 3.1V8c0-2 1.6-3.5 3.6-3.5z" fill="#fdf6e1" stroke="#21170b" stroke-width="2" stroke-linejoin="round"/></svg></div>
+<div class="modal" id="fbSheet"><div class="box" role="dialog" aria-modal="true" aria-labelledby="fbT">
+  <h2 id="fbT" style="margin:0 0 4px;color:#f2dcab">Góp ý cho tác giả</h2>
+  <p style="margin:0 0 10px;font-size:13px;opacity:.85">Gặp lỗi, thấy khó hiểu, hay muốn có thêm gì? Viết vài dòng, tác giả đọc hết.</p>
+  <textarea id="fbMsg" maxlength="1500" rows="6" placeholder="Ví dụ: bài Địa hình hơi khó hiểu ở chỗ…"></textarea>
+  <input id="fbWho" maxlength="120" placeholder="Email hoặc Facebook (không bắt buộc, để nhận trả lời)">
+  <p class="fbNote">Chỉ gửi lời nhắn, liên hệ bạn tự ghi, phiên bản game và loại máy (web/app). Không gửi tên tài khoản hay dữ liệu nào khác.</p>
+  <div class="btns"><button id="fbClose">Đóng</button><button class="gold" id="fbSend">Gửi góp ý</button></div>
+</div></div>
 <div class="modal" id="apkSheet"><div class="box" role="dialog" aria-modal="true" aria-labelledby="apkT">
   <h2 id="apkT">Tải bản Android</h2>
   <div class="apkweb"><span>Chơi ngay trên trang này là đủ mọi chế độ, <b>không cần tải gì</b>. Bản Android chỉ để chơi tiện hơn, cả khi không có mạng.</span><button id="apkWeb">Chơi trên web</button></div>
@@ -918,12 +953,16 @@ body.calm #hand svg,body.calm #hand::before{animation:none}
       <button class="lmode duel" id="goFriend"><span class="lm-ico"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2.5 19c.6-3 2.8-5 5.5-5s4.9 2 5.5 5M10.5 19c.6-3 2.8-5 5.5-5s4.9 2 5.5 5"/></svg></span><b>Đấu với bạn</b><small>Cùng máy · Online</small></button>
     </div>
     <div class="rec" id="rec"></div>
-    <a class="apkdl" id="apkL" hidden href="https://github.com/duynh2405/bi-tran-ky/releases/latest/download/bi-tran-ky.apk" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg><span><b>Tải bản Android</b><small>Tệp APK · chơi không cần mạng</small></span></a>
+    <div class="lextra">
+      <button id="cloudL" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 9.2 4.5 4.5 0 0 0 7 18z"/><path d="M12 15V10M9.8 12.2 12 10l2.2 2.2"/></svg><span><b>Lưu bằng Google</b><small>Không mất tiến trình khi đổi máy</small></span></button>
+      <a class="apkdl" id="apkL" hidden href="https://github.com/duynh2405/bi-tran-ky/releases/latest/download/bi-tran-ky.apk" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg><span><b>Tải bản Android</b><small>Tệp APK · chơi không cần mạng</small></span></a>
+    </div>
     <button class="sign" id="creditsL"><span class="aseal">D</span><span>from <b class="handle">duy.luma</b><small>Ghi công</small></span></button>
   </div>
   <nav class="ldock" aria-label="Mục khác">
     <button id="shopL"><svg viewBox="0 0 24 24"><path d="M4 9h16l-1.2 10.2A2 2 0 0 1 16.8 21H7.2a2 2 0 0 1-2-1.8z"/><path d="M8.5 9V7a3.5 3.5 0 0 1 7 0v2"/></svg><span>Cửa hàng</span></button>
     <button id="helpL"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4z"/><path d="M7 9v5c0 1.7 2.2 3 5 3s5-1.3 5-3V9"/><path d="M21 7v6"/></svg><span>Tập chơi</span></button>
+    <button id="fbL"><svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4H5.5A1.5 1.5 0 0 1 4 14.5z"/><path d="M8 9h8M8 12h5"/></svg><span>Góp ý</span></button>
     <button id="setL"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg><span>Cài đặt</span></button>
   </nav>
   <div class="fsheet" id="friendSheet" hidden>
@@ -1073,6 +1112,13 @@ body.calm #hand svg,body.calm #hand::before{animation:none}
   <div class="btns"><button id="tipOff">Tắt mẹo</button><button class="pri" id="tipOk">Đã hiểu</button></div></div>
 <div class="modal" id="settings"><div class="box">
   <h2>Cài đặt</h2>
+  <div class="acct" id="acct" hidden>
+    <div id="acctOut"><p class="acctP"><b>Lưu tiến trình bằng Google</b><small>Giữ Ngân Lượng, đồ đã mua, sao Viễn Chinh khi đổi máy hay cài lại game. Không bắt buộc, chỉ lưu tiến trình chơi.</small></p>
+      <div id="gBtn"></div><button class="gold" id="acctIn" hidden>Đăng nhập bằng Google</button></div>
+    <div id="acctOn" hidden><p class="acctP"><b id="acctName"></b><small id="acctSt"></small></p>
+      <div class="btns"><button id="acctSync">Đồng bộ ngay</button><button id="acctLogout">Đăng xuất</button></div>
+      <button class="linkbtn warn" id="acctDel">Xóa dữ liệu đã lưu trên máy chủ</button></div>
+  </div>
   <label class="orow"><span>Âm thanh hiệu ứng</span><input type="checkbox" class="sw" id="oSfx"></label>
   <label class="orow"><span>Nhạc nền<small>Đổi theo trận: màn chính, bày binh, giao chiến, quyết chiến</small></span><input type="checkbox" class="sw" id="oMusic"></label>
   <label class="orow vrow"><span>Âm lượng nhạc</span><input type="range" class="vol" id="oMvol" min="0" max="100" step="5" aria-label="Âm lượng nhạc"></label>
@@ -1147,6 +1193,7 @@ body.calm #hand svg,body.calm #hand::before{animation:none}
 <script src="setup.js?v=ebba6ede" id="src-setup"></script>
 <script src="ai.js?v=f6fa9c4d" id="src-ai"></script>
 <script src="adventure.js?v=711689c9" id="src-adventure"></script>
+<script src="sync.js?v=fad56678" id="src-sync"></script>
 <script src="render3d.js?v=b209cf4a" id="src-render3d"></script>
 <script>
 (function(){
@@ -1824,7 +1871,7 @@ function finish(r){
     grantReward(r);
     if(G.nm) finishNM(r);
   }
-  clearSave(); updateUI(); handOff();
+  clearSave(); updateUI(); handOff(); setTimeout(()=>cloudPush(),1500);
   setTimeout(()=>{ if(G.over===r){ $('over').classList.add('on'); buzz(lose?'mid':'heavy'); } },700);
 }
 function addRecord(k){ try{ const R=JSON.parse(localStorage.getItem('btkRec')||'{}'), x=R[G.level]||(R[G.level]={w:0,l:0,d:0}); x[k]++; localStorage.setItem('btkRec',JSON.stringify(R)); }catch(e){} }
@@ -2247,7 +2294,7 @@ $('rm').onclick=removePicked; $('ready').onclick=ready;
 $('undo').onclick=undo; $('resign').onclick=resign; $('home').onclick=toLanding;
 // cài đặt
 function applyPrefs(){ soundOn=P.sfx; hapticOn=P.hap; document.body.classList.toggle('calm',!!P.calm); if(P.music) musicStart(); else musicStop(); }
-function openSettings(){ $('oSfx').checked=P.sfx; $('oMusic').checked=P.music; $('oHap').checked=P.hap; $('o3d').checked=!!V3; $('oCalm').checked=P.calm; $('oTips').checked=P.tips; $('settings').classList.add('on'); }
+function openSettings(){ acctPaint(); $('oSfx').checked=P.sfx; $('oMusic').checked=P.music; $('oHap').checked=P.hap; $('o3d').checked=!!V3; $('oCalm').checked=P.calm; $('oTips').checked=P.tips; $('settings').classList.add('on'); }
 $('setB').onclick=()=>{ ac(); openSettings(); }; $('setL').onclick=()=>{ ac(); openSettings(); };
 $('setClose').onclick=()=>$('settings').classList.remove('on');
 $('settings').onclick=e=>{ if(e.target===$('settings')) $('settings').classList.remove('on'); };
@@ -2287,7 +2334,7 @@ function paintScape(){
 function refreshLanding(){ $('rec').textContent=recText();
   { const st=vcStars(), tot=AD.STAGES.reduce((a,x)=>a+(st[x.id]||0),0), nx=AD.STAGES.find(x=>!st[x.id]&&AD.stageUnlocked(st,x.id));
     $('vcProg').textContent=nx?'★ '+tot+'/45 · '+nx.name:'★ '+tot+'/45 · Đã vượt hết';
-    $('goCampaign').style.setProperty('--art',`url('${TH.get('bg',AD.CHAPTERS[nx?nx.ch:2].art).art}')`); } $('resumeB').hidden=!loadSave(); nmLanding(); $('goAI').classList.toggle('gold',$('resumeB').hidden&&$('nmGo').hidden); }
+    $('goCampaign').style.setProperty('--art',`url('${TH.get('bg',AD.CHAPTERS[nx?nx.ch:2].art).art}')`); } $('resumeB').hidden=!loadSave(); nmLanding(); cloudCard(); $('goAI').classList.toggle('gold',$('resumeB').hidden&&$('nmGo').hidden); }
 
 // ---------- lưu / tiếp tục ván dở ----------
 const saveKey=chapter=>chapter?'btkCampaignSave:'+chapter:'btkSave';
@@ -2670,6 +2717,90 @@ function renderPreview(){
 }
 $('shopL').onclick=openShop; $('purseL').onclick=openShop; $('shopX').onclick=()=>{ ac(); $('shop').classList.remove('on'); };
 
+// ---------- lưu tiến trình theo tài khoản Google (sync.js gộp; máy chủ: server/src/vault.js) ----------
+// Máy chủ chỉ giữ mã định danh Google (sub) và khối tiến trình; không lưu email/tên. Email chỉ hiện trên máy này.
+const GOOGLE_CLIENT_ID='';   // Client ID OAuth (loại Web) trên Google Cloud; để trống thì ẩn tính năng
+const API=NET_URL.replace(/^ws/,'http');
+const SY=window.BTK_SYNC, LSX={get:k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } },set:(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} }};
+let ACCT=null; try{ ACCT=JSON.parse(localStorage.getItem('btkAcct')||'null'); }catch(e){}
+let lastSynced=null, syncBusy=false;
+const cloudOn=()=>!!(GOOGLE_CLIENT_ID&&ACCT&&ACCT.token&&ACCT.exp>Date.now());
+function acctStore(){ try{ ACCT?localStorage.setItem('btkAcct',JSON.stringify(ACCT)):localStorage.removeItem('btkAcct'); }catch(e){} }
+function jwtPayload(t){ try{ const b=t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'); return JSON.parse(decodeURIComponent(escape(atob(b+'==='.slice((b.length+3)%4))))); }catch(e){ return {}; } }
+async function api(method,path,body){
+  const r=await fetch(API+path,{method,headers:Object.assign({'Content-Type':'application/json'},ACCT&&path!=='/auth'?{Authorization:'Bearer '+ACCT.token}:{}),body:body?JSON.stringify(body):undefined});
+  if(r.status===401&&path!=='/auth'){ ACCT=null; acctStore(); acctPaint(); toast('Phiên đăng nhập đã hết, hãy đăng nhập lại để lưu tiến trình.'); throw new Error('401'); }
+  if(!r.ok) throw new Error('http '+r.status); return r.json(); }
+// nạp lại những gì đang giữ trong bộ nhớ sau khi nhận tiến trình từ tài khoản
+function reloadLocal(){ WAL=WL.unpack(localStorage.getItem('btkWallet')||'null'); lastCoins=null; refreshPurse(); applyTheme(true); refreshRewardsDot(); refreshLanding(); }
+// tải bản trên máy chủ → gộp với máy → ghi lại hai phía nếu khác
+async function cloudSync(loud){
+  if(!cloudOn()||syncBusy) return false; syncBusy=true;
+  try{ const g=await api('GET','/save'), local=SY.collect(LSX.get), merged=SY.merge(local,g.blob);
+    if(!SY.same(merged,local)){ SY.apply(merged,LSX.set); reloadLocal(); }
+    if(!g.blob||!SY.same(merged,g.blob)) await api('PUT','/save',{blob:merged});
+    lastSynced=merged; ACCT.at=Date.now(); acctStore(); acctPaint(); return true; }
+  catch(e){ if(loud&&e.message!=='401') toast('Chưa đồng bộ được (mạng?). Sẽ tự thử lại sau.'); return false; }
+  finally{ syncBusy=false; } }
+// chỉ gọi máy chủ khi tiến trình trên máy có thay đổi so với lần đồng bộ trước
+function cloudPush(){ if(!cloudOn()) return; if(lastSynced&&SY.same(SY.collect(LSX.get),lastSynced)) return; cloudSync(false); }
+setInterval(cloudPush,30000);
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') cloudPush(); });
+async function acctLogin(idToken){
+  const r=await api('POST','/auth',{idToken}), p=jwtPayload(idToken);
+  ACCT={token:r.token,exp:r.exp,email:p.email||'',name:p.name||p.given_name||''}; acctStore();
+  const ok=await cloudSync(true); acctPaint(); refreshLanding();
+  if(ok){ SFX.coin(); toast('Đã lưu tiến trình vào tài khoản '+(ACCT.email||'Google')+'.'); } }
+function gisLoad(){ return new Promise((res,rej)=>{ if(window.google&&google.accounts&&google.accounts.id) return res();
+  const sc=document.createElement('script'); sc.src='https://accounts.google.com/gsi/client'; sc.async=true; sc.onload=()=>res(); sc.onerror=()=>rej(new Error('gsi')); document.head.appendChild(sc); }); }
+let gisReady=false;
+async function gisButton(){
+  try{ await gisLoad(); }catch(e){ $('gBtn').textContent='Không tải được nút đăng nhập Google (kiểm tra mạng).'; return; }
+  if(!gisReady){ gisReady=true; google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,auto_select:false,cancel_on_tap_outside:true,
+    callback:resp=>acctLogin(resp.credential).catch(()=>toast('Đăng nhập chưa thành công, thử lại nhé.'))}); }
+  $('gBtn').innerHTML=''; google.accounts.id.renderButton($('gBtn'),{theme:'filled_black',size:'large',shape:'pill',text:'signin_with',locale:'vi',width:Math.min(300,Math.max(200,$('gBtn').clientWidth||260))}); }
+async function nativeLogin(){
+  const SL=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.SocialLogin;
+  if(!SL){ toast('Bản app này chưa có đăng nhập Google. Hãy cập nhật bản mới.'); return; }
+  // Credential Manager: email/profile có sẵn mặc định; truyền scopes trên BridgeActivity thường sẽ bị từ chối
+  try{ await SL.initialize({google:{webClientId:GOOGLE_CLIENT_ID,skipAuthOnlyAuthorizationAfterSignIn:true}});
+    const r=await SL.login({provider:'google',options:{}}), t=r&&r.result&&r.result.idToken;
+    if(!t) throw new Error('token'); await acctLogin(t); }
+  catch(e){ toast('Đăng nhập chưa thành công, thử lại nhé.'); } }
+function acctPaint(){
+  const box=$('acct'); box.hidden=!GOOGLE_CLIENT_ID; if(!GOOGLE_CLIENT_ID) return;
+  const on=cloudOn(); $('acctOut').hidden=on; $('acctOn').hidden=!on;
+  if(on){ $('acctName').textContent=ACCT.email||ACCT.name||'Tài khoản Google';
+    $('acctSt').textContent=ACCT.at?'Đã đồng bộ lúc '+new Date(ACCT.at).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+' · tự lưu khi có tiến trình mới':'Đang đồng bộ…';
+    $('acctDel').textContent='Xóa dữ liệu đã lưu trên máy chủ'; $('acctDel').dataset.armed=''; }
+  else { $('acctIn').hidden=!IS_APP; $('gBtn').hidden=IS_APP; if(!IS_APP&&$('settings').classList.contains('on')) gisButton(); } }
+$('acctIn').onclick=()=>{ ac(); nativeLogin(); };
+$('acctSync').onclick=async()=>{ ac(); $('acctSt').textContent='Đang đồng bộ…'; if(await cloudSync(true)) toast('Đã đồng bộ.'); };
+$('acctLogout').onclick=()=>{ ac(); try{ window.google&&google.accounts&&google.accounts.id.disableAutoSelect(); }catch(e){}
+  try{ const SL=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.SocialLogin; SL&&SL.logout({provider:'google'}); }catch(e){}
+  ACCT=null; lastSynced=null; acctStore(); acctPaint(); refreshLanding(); toast('Đã đăng xuất. Tiến trình trên máy này vẫn giữ nguyên.'); };
+$('acctDel').onclick=async()=>{ ac(); const b=$('acctDel');
+  if(!b.dataset.armed){ b.dataset.armed='1'; b.textContent='Bấm lần nữa để xóa vĩnh viễn bản lưu trên máy chủ'; setTimeout(()=>{ if(b.dataset.armed){ b.dataset.armed=''; acctPaint(); } },4000); return; }
+  try{ await api('DELETE','/save'); ACCT=null; lastSynced=null; acctStore(); acctPaint(); refreshLanding(); toast('Đã xóa bản lưu trên máy chủ và đăng xuất. Tiến trình trên máy này vẫn giữ.'); }
+  catch(e){ toast('Chưa xóa được, thử lại sau.'); } };
+// thẻ mời đăng nhập trên sảnh: khi đã có tiến trình đáng giữ mà chưa đăng nhập
+function cloudCard(){ const show=!!GOOGLE_CLIENT_ID&&!cloudOn()&&((WAL&&WAL.earned>=60)||Object.keys(vcStars()).length>0); $('cloudL').hidden=!show; }
+$('cloudL').onclick=()=>{ ac(); openSettings(); };
+if(cloudOn()) setTimeout(()=>cloudSync(false),1200);
+cloudCard();
+
+// ---------- góp ý: gửi về máy chủ (server/src/inbox.js), tác giả đọc ở /feedback?key=… ----------
+$('fbL').onclick=()=>{ ac(); $('fbSheet').classList.add('on'); setTimeout(()=>$('fbMsg').focus(),150); };
+$('fbClose').onclick=()=>$('fbSheet').classList.remove('on');
+$('fbSend').onclick=async()=>{ const msg=$('fbMsg').value.trim(); if(msg.length<3){ toast('Viết vài chữ trước khi gửi nhé.'); $('fbMsg').focus(); return; }
+  const b=$('fbSend'); b.disabled=true; b.textContent='Đang gửi…';
+  try{ const r=await fetch(API+'/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({msg,contact:$('fbWho').value.trim(),ver:VERSION,plat:IS_APP?'android':'web'})});
+    if(r.status===429) toast('Bạn đã gửi nhiều góp ý, nghỉ một lát rồi gửi tiếp nhé.');
+    else if(!r.ok) throw new Error(r.status);
+    else { $('fbMsg').value=''; $('fbSheet').classList.remove('on'); SFX.coin(); toast('Cảm ơn bạn! Góp ý đã tới tác giả.'); } }
+  catch(e){ toast('Chưa gửi được (mạng?). Lời nhắn vẫn còn, thử lại nhé.'); }
+  finally{ b.disabled=false; b.textContent='Gửi góp ý'; } };
+
 const VERSION='1.0.1', BUILD='19.12.2026', AUTHOR='Nguyễn Hải Duy (duy.luma)';
 document.querySelectorAll('.auth').forEach(e=>e.textContent=AUTHOR);
 document.querySelectorAll('.verS').forEach(e=>e.textContent='Phiên bản '+VERSION);
@@ -2723,7 +2854,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closes
     pop.style.left=left+'px'; pop.style.top=(r.top-h-10)+'px'; pop.style.setProperty('--ox',(r.left+r.width/2-left)+'px');
     clearTimeout(tm); tm=setTimeout(hide,4200); });
   addEventListener('scroll',hide,true); })();
-window.__btk={G,onCell,newMatch,startIntro,beginPlay,undo,E,SU,AI,set3D,get V3(){return V3;},get bgm(){return bgm;},fxCheck,fxSkill,finish,resumeGame,toLanding,NET};
+window.__btk={G,onCell,newMatch,startIntro,acctLogin:t=>acctLogin(t),cloudSync:l=>cloudSync(l),beginPlay,undo,E,SU,AI,set3D,get V3(){return V3;},get bgm(){return bgm;},fxCheck,fxSkill,finish,resumeGame,toLanding,NET};
 })();
 </script>
 </body>

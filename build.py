@@ -2,7 +2,7 @@
 import re, pathlib
 root = pathlib.Path(__file__).parent
 import hashlib
-JS = ['themes.js', 'wallet.js', 'engine.js', 'setup.js', 'ai.js', 'adventure.js', 'render3d.js']
+JS = ['themes.js', 'wallet.js', 'engine.js', 'setup.js', 'ai.js', 'adventure.js', 'sync.js', 'render3d.js']
 # chống lệch bộ nhớ đệm trên web: gắn ?v=<băm nội dung> vào script trong index.html gốc (GitHub Pages phục vụ tệp rời)
 src = (root / 'index.html').read_text(encoding='utf8')
 for name in JS:
@@ -10,7 +10,7 @@ for name in JS:
     src = re.sub(r'<script src="%s(\?v=[^"]*)?"' % re.escape(name), '<script src="%s?v=%s"' % (name, h), src)
 (root / 'index.html').write_text(src, encoding='utf8')
 html = re.sub(r'<script src="([\w-]+\.js)\?v=[^"]*"', r'<script src="\1"', src)
-for name in ['themes.js', 'wallet.js', 'engine.js', 'setup.js', 'ai.js', 'adventure.js', 'render3d.js']:
+for name in ['themes.js', 'wallet.js', 'engine.js', 'setup.js', 'ai.js', 'adventure.js', 'sync.js', 'render3d.js']:
     js = (root / name).read_text(encoding='utf8').replace('</script>', '<\\/script>')
     sid = 'src-' + name[:-3]
     html = html.replace('<script src="%s" id="%s"></script>' % (name, sid), '<script id="%s">\n' % sid + js + '\n</script>')

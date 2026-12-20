@@ -1,3 +1,6 @@
+import { Vault, handleVault } from './vault.js';
+import { Inbox, handleFeedback } from './inbox.js';
+export { Vault, Inbox };
 /* Phòng chơi online Bí Trận Kỳ.
  * Máy chủ KHÔNG chứa luật cờ: chỉ giữ 2 chỗ ngồi, chuyển tin giữa hai máy và lưu nhật ký để vào lại.
  * Hai máy đều tự kiểm nước đi bằng engine.js.
@@ -62,6 +65,8 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url), m = url.pathname.match(/^\/room\/(\d{4})$/);
     if (m) return env.ROOM.get(env.ROOM.idFromName(m[1])).fetch(req);
+    if (url.pathname === '/auth' || url.pathname === '/save') return handleVault(req, env, url.pathname);
+    if (url.pathname === '/feedback') return handleFeedback(req, env, url);
     if (url.pathname === '/') return new Response('Bí Trận Kỳ · máy chủ phòng chơi', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
     return new Response('Không có', { status: 404 });
   }

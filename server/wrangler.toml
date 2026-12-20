@@ -9,3 +9,24 @@ class_name = "Room"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Room"]
+
+[[durable_objects.bindings]]
+name = "VAULT"
+class_name = "Vault"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Vault"]
+
+[[durable_objects.bindings]]
+name = "INBOX"
+class_name = "Inbox"
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["Inbox"]
+
+# Client ID OAuth của Google (web), cách nhau bằng dấu phẩy.
+# Bí mật (không ghi ở đây): npx wrangler secret put SESSION_KEY · npx wrangler secret put FEEDBACK_KEY (khóa trang đọc góp ý)
+[vars]
+GOOGLE_CLIENT_IDS = ""

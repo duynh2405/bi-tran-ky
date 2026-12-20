@@ -60,17 +60,22 @@ Miễn phí. Không quảng cáo. Không mua trong ứng dụng. Không cần t�
 | Mua hàng trong ứng dụng | Không |
 
 ### An toàn dữ liệu (Data safety)
-- Có thu thập hoặc chia sẻ dữ liệu? **Có** (chỉ khi chơi online).
-- Mã hóa khi truyền: **Có** (WSS/HTTPS). Có cách yêu cầu xóa: chọn **Không** (không có tài khoản; dữ liệu phòng tự xóa sau 3 giờ — ghi vào phần giải thích nếu được hỏi).
+- Có thu thập hoặc chia sẻ dữ liệu? **Có** (chỉ khi chơi online hoặc tự chọn đăng nhập Google để lưu tiến trình).
+- Mã hóa khi truyền: **Có** (WSS/HTTPS). Có cách yêu cầu xóa: **Có** — trong app: Cài đặt → Tài khoản → *Xóa dữ liệu đã lưu trên máy chủ*; trên web: cùng chỗ đó ở `https://duynh2405.github.io/bi-tran-ky/` (dán link này vào ô "URL xóa tài khoản/dữ liệu"). Dữ liệu phòng online tự xóa sau 3 giờ.
+- Tài khoản: người dùng **có thể** tạo/đăng nhập (Google, không bắt buộc) → Play yêu cầu có đường xóa dữ liệu trong app **và** trên web: đã có cả hai.
 - Loại dữ liệu thu thập, **không chia sẻ** với bên thứ ba, **không bắt buộc** (chỉ khi chọn chơi online), mục đích **Chức năng ứng dụng**:
   - Hoạt động trong ứng dụng → *Tương tác trong ứng dụng* (đội hình, nước đi trong phòng)
   - Mã thiết bị hoặc mã khác → mã ngẫu nhiên do app tạo để giữ chỗ ngồi khi rớt mạng
-- Không thu thập: vị trí, thông tin cá nhân, tài chính, danh bạ, ảnh, âm thanh, tệp, lịch, chẩn đoán.
+- Chỉ khi đăng nhập Google (không bắt buộc), mục đích **Chức năng ứng dụng** + **Quản lý tài khoản**, không chia sẻ, xóa được:
+  - Thông tin cá nhân → *Mã người dùng* (mã định danh tài khoản Google, lưu trên máy chủ)
+  - Thông tin cá nhân → *Địa chỉ email*: nằm trong mã đăng nhập Google gửi qua máy chủ, **xử lý tạm thời (ephemeral), không lưu**
+  - Hoạt động trong ứng dụng → *Hoạt động khác trong ứng dụng* (tiến trình chơi: Ngân Lượng, đồ trang trí, sao Viễn Chinh, thành tích)
+- Không thu thập: vị trí, tên, số điện thoại, tài chính, danh bạ, ảnh, âm thanh, tệp, lịch, chẩn đoán.
 
 ## 3. Các bước trong Play Console
 1. Tạo ứng dụng: tên `Bí Trận Kỳ`, ngôn ngữ mặc định Tiếng Việt, loại **Trò chơi**, **Miễn phí**, chấp nhận các cam kết.
 2. Điền mục 1 và 2 ở trên.
-3. **Thử nghiệm → Thử nghiệm kín**: tạo bản phát hành, bật **Ký ứng dụng bởi Google Play** (Play App Signing), tải `app-release.aab`, dán ghi chú phát hành:
+3. **Thử nghiệm → Thử nghiệm kín**: tạo bản phát hành. Ở bước **Ký ứng dụng** chọn **dùng khóa ký của chính mình** (tải khóa `.jks` hiện có lên theo hướng dẫn PEPK của Play), để bản APK đã phát trên web và bản CH Play **cùng chữ ký** — người cài APK cập nhật được qua CH Play, và đăng nhập Google trên app dùng đúng một mã SHA-1. Sau đó tải `app-release.aab`, dán ghi chú phát hành:
    `Bản đầu tiên: bày binh mù, 5 loại địa hình, 6 vị Tướng, Viễn Chinh 15 ải, chơi online bằng mã phòng.`
 4. Thêm danh sách người thử (email), gửi họ đường link tham gia. Giữ ≥12 người cài và mở app trong 14 ngày.
 5. Hết 14 ngày: **Bảng điều khiển → Đăng ký quyền truy cập bản chính thức**, trả lời bảng hỏi, chờ Google duyệt (thường vài ngày), rồi **Phát hành chính thức**.

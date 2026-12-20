@@ -14,3 +14,7 @@ android/keystore.properties
 
 # âm thanh gốc do AI tạo (nặng, tái tạo được bằng tools/am-thanh/sinh.py)
 nguon/am-thanh-*/goc/*.flac
+
+# khóa bí mật máy chủ (chỉ trên máy Sếp)
+server/BI-MAT.local.txt
+server/.dev.vars
