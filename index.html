@@ -908,8 +908,8 @@ body.calm #hand svg,body.calm #hand::before{animation:none}
   <h2 id="apkT">Tải bản Android</h2>
   <div class="apkweb"><span>Chơi ngay trên trang này là đủ mọi chế độ, <b>không cần tải gì</b>. Bản Android chỉ để chơi tiện hơn, cả khi không có mạng.</span><button id="apkWeb">Chơi trên web</button></div>
   <ul class="apkfacts">
-    <li><span><b>Chỉ xin 2 quyền:</b> Internet (để đấu online) và Rung (rung nhẹ khi chạm). Không đọc danh bạ, ảnh, vị trí, tin nhắn hay tệp của bạn.</span></li>
-    <li><span><b>Không quảng cáo, không mua bán trong app, không bắt buộc tài khoản,</b> không lấy dữ liệu cá nhân của bạn. Xem <a href="privacy.html" target="_blank" rel="noopener">chính sách quyền riêng tư</a>.</span></li>
+    <li><span><b>Chỉ xin 3 quyền:</b> Internet (đấu online, lưu tiến trình), Rung (rung nhẹ khi chạm) và Dùng tài khoản trên máy (chỉ khi bạn tự bấm Đăng nhập bằng Google). Không đọc danh bạ, ảnh, vị trí, tin nhắn hay tệp của bạn.</span></li>
+    <li><span><b>Không quảng cáo, không mua bán trong app, không bắt buộc tài khoản.</b> Đăng nhập Google chỉ để giữ tiến trình khi đổi máy; máy chủ không lưu email, xóa được bất cứ lúc nào. Xem <a href="privacy.html" target="_blank" rel="noopener">chính sách quyền riêng tư</a>.</span></li>
     <li><span><b>Quét virus: 0/65 phần mềm diệt virus báo lỗi.</b> Kết quả công khai trên <a id="apkVT" href="https://www.virustotal.com/gui/file/8697c6ce9da2b07e441f52f7b810a7a5cc1f5ce38b31ad80ff52161cfcf0e479" target="_blank" rel="noopener">VirusTotal</a> (dịch vụ của Google), đúng mã SHA-256 của tệp ở mục chi tiết bên dưới.</span></li>
     <li><span><b>Mã nguồn công khai</b> trên <a href="https://github.com/duynh2405/bi-tran-ky" target="_blank" rel="noopener">GitHub</a>, ai cũng xem được. Tệp APK cũng tải thẳng từ GitHub, không qua trang trung gian.</span></li>
     <li><span><b>Ký bởi Nguyễn Hải Duy (duy.luma) · LUMA Lab.</b> Android chỉ cho cài đè bản mới khi có cùng chữ ký này, nên không ai sửa lén được.</span></li>
@@ -2160,7 +2160,7 @@ const IS_APP=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNative
 const STORE_URL='https://play.google.com/store/apps/details?id=com.lumalab.bitranky';
 if(!IS_APP&&!/iPhone|iPad|iPod/.test(navigator.userAgent)) $('apkL').hidden=false;
 // thông tin bản APK đang phát hành trên GitHub Releases (cập nhật khi đưa bản mới lên: sha256sum + apksigner verify --print-certs)
-const APK={ver:'1.0.1',mb:'14,6',sha:'8697c6ce9da2b07e441f52f7b810a7a5cc1f5ce38b31ad80ff52161cfcf0e479',cert:'8aa7fde0f55156b7315e5724132e38eb76c79e4c0b1272e18c5df4a9b1e0f899'};
+const APK={ver:'1.0.2',mb:'15,7',sha:'684375abb91ef7ac566e5e93bb88cb010a481fd438411eeaee3b951f09bc2408',cert:'8aa7fde0f55156b7315e5724132e38eb76c79e4c0b1272e18c5df4a9b1e0f899'};
 $('apkL').onclick=e=>{ e.preventDefault(); ac();
   $('apkVT').href='https://www.virustotal.com/gui/file/'+APK.sha; $('apkTech').innerHTML=`Phiên bản ${APK.ver} · ${APK.mb} MB · gói <b>com.lumalab.bitranky</b><br>SHA-256 của tệp APK:<code>${APK.sha}</code>SHA-256 chứng chỉ ký (CN=Nguyen Hai Duy, OU=duy.luma, O=LUMA Lab):<code>${APK.cert}</code>`;
   $('apkGo').textContent='Tải · '+APK.mb+' MB'; $('apkSheet').classList.add('on'); };
@@ -2802,7 +2802,7 @@ $('fbSend').onclick=async()=>{ const msg=$('fbMsg').value.trim(); if(msg.length<
   catch(e){ toast('Chưa gửi được (mạng?). Lời nhắn vẫn còn, thử lại nhé.'); }
   finally{ b.disabled=false; b.textContent='Gửi góp ý'; } };
 
-const VERSION='1.0.1', BUILD='19.12.2026', AUTHOR='Nguyễn Hải Duy (duy.luma)';
+const VERSION='1.0.2', BUILD='20.12.2026', AUTHOR='Nguyễn Hải Duy (duy.luma)';
 document.querySelectorAll('.auth').forEach(e=>e.textContent=AUTHOR);
 document.querySelectorAll('.verS').forEach(e=>e.textContent='Phiên bản '+VERSION);
 $('lver').textContent='v'+VERSION;
