@@ -2007,7 +2007,6 @@ function startIntro(id){
   clearPieces(); G.st=AD.introBoard(m); G.ids=G.st.b.map(ch=>E.isPiece(ch)?newId(ch):null); G.initCnt=[0,1].map(x=>cntOf(x));
   show('pPlay'); syncPieces(true); noFog(); buildLegend(); setMood(m.kind==='battle'?'battle':'setup');
   phaseFx(String(AD.INTRO.indexOf(m)+1),m.name,m.goal); SFX.start(); render(); setMsg('');
-  tip('hint');
 }
 // thanh nhiệm vụ + bàn tay chỉ
 function nmSay(title,text,cls){ const b=$('nmBar'); $('nmT').textContent=title; $('nmP').textContent=text;
@@ -2023,6 +2022,7 @@ function nmPaint(){
   if(!G.nm.said){ nmSay(m.goal,m.say); G.nm.said=1; }
   // nước đầu: tay chỉ quân cần thử; sau đó chỉ hiện khi Gợi ý hoặc giải thích địa hình
   if(G.hintAt) handAt(G.hintAt); else if(!G.hist.length&&G.sel<0&&m.hand!=null) handAt(m.hand); else handOff();
+  if(G.hist.length>=2&&G.st.turn===0) tip('hint');   // giới thiệu nút Gợi ý sau nước đầu, không che tay chỉ
 }
 let handI=-1;
 function handAt(i){ handI=i; const h=$('hand'), r=i!=null&&i>=0&&tipCell(i); if(!r){ h.classList.remove('on'); return; }
