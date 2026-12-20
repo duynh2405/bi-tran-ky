@@ -725,6 +725,13 @@ body.calm .practice-board button.guide-target::after{animation:none}
 .lmode.duel{--art:radial-gradient(circle at 70% 25%,#9e1b1455,transparent 60%)}
 #landing .rec{margin-top:10px;font-size:11.5px;min-height:14px}
 #landing .lbox .sign{margin:6px auto 0}
+.apkdl{display:flex;align-items:center;gap:9px;width:max-content;margin:12px auto 0;padding:7px 14px 7px 10px;border-radius:12px;text-decoration:none;color:#e9e6dc;
+  background:rgba(217,180,95,.08);border:1px solid rgba(217,180,95,.4);-webkit-tap-highlight-color:transparent}
+.apkdl svg{width:20px;height:20px;fill:none;stroke:#f3dd9b;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.apkdl b{display:block;font-size:13px;font-weight:700;letter-spacing:.02em}
+.apkdl small{display:block;font-size:10.5px;color:var(--mut)}
+.apkdl:active{transform:scale(.97)}
+@media (hover:hover){.apkdl:hover{border-color:rgba(243,221,155,.8)}}
 .ldock{position:relative;z-index:3;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-items:center;max-width:430px;width:100%;align-self:center;
   padding:6px;border:1px solid #d8b66540;border-radius:18px;background:#0e0b09d9;backdrop-filter:blur(6px)}
 .ldock>button:not(.sign){all:unset;cursor:pointer;display:grid;justify-items:center;gap:3px;padding:6px 2px;border-radius:12px;color:#d9ceb6;font-size:11.5px;font-weight:600}
@@ -856,6 +863,7 @@ body.calm #coach .cping{animation:none}
       <button class="lmode duel" id="goFriend"><span class="lm-ico"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2.5 19c.6-3 2.8-5 5.5-5s4.9 2 5.5 5M10.5 19c.6-3 2.8-5 5.5-5s4.9 2 5.5 5"/></svg></span><b>Đấu với bạn</b><small>Cùng máy · Online</small></button>
     </div>
     <div class="rec" id="rec"></div>
+    <a class="apkdl" id="apkL" hidden href="https://github.com/duynh2405/bi-tran-ky/releases/latest/download/bi-tran-ky.apk" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg><span><b>Tải bản Android</b><small>Tệp APK · chơi không cần mạng</small></span></a>
     <button class="sign" id="creditsL"><span class="aseal">D</span><span>from <b class="handle">duy.luma</b><small>Ghi công</small></span></button>
   </div>
   <nav class="ldock" aria-label="Mục khác">
@@ -1958,6 +1966,7 @@ function finishCampaign(r){
 // Máy chủ chỉ chuyển tin + lưu nhật ký (server/). Mỗi máy tự kiểm nước đi bằng engine.js.
 const IS_APP=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
 const STORE_URL='https://play.google.com/store/apps/details?id=com.lumalab.bitranky';
+if(!IS_APP&&!/iPhone|iPad|iPod/.test(navigator.userAgent)) $('apkL').hidden=false;
 const NET_URL=new URLSearchParams(location.search).get('ws')||'wss://bi-tran-ky.haiduy2405.workers.dev';
 const NET={ws:null,code:'',seat:-1,peer:false,g:-1,i:-1,pending:0,want:false,retry:0,ready:[null,null]};
 function netToken(){ if(NET.tok) return NET.tok; let t=''; try{ t=localStorage.getItem('btkNetId')||''; }catch(e){} if(!/^[\w-]{8,40}$/.test(t)){ t='p'+Math.random().toString(36).slice(2,12)+Date.now().toString(36); try{ localStorage.setItem('btkNetId',t); }catch(e){} } return NET.tok=t; }
