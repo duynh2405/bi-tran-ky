@@ -578,6 +578,7 @@ button.skill{background:linear-gradient(180deg,#342c18,#141109) padding-box,line
 .lquests .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#f6d47d;margin-left:5px}
 .actbar{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .app.playing .stage{width:min(100%,max(264px,calc((100dvh - 318px) * .899)))}
+.app.playing.nmon .stage{width:min(100%,max(264px,calc((100dvh - 384px) * .899)))}
 #skillB{grid-column:1/-1;display:flex;align-items:center;text-align:left;min-height:50px;padding:6px 10px;border-radius:11px;gap:10px}
 #skillB[hidden]{display:none}
 #skillB .skill-symbol{font-size:23px;flex:none}
@@ -837,6 +838,7 @@ body.calm #hand svg,body.calm #hand::before{animation:none}
 #nmGo .nmdots{position:absolute;right:14px;top:50%;transform:translateY(-50%);display:flex;gap:4px}
 #nmGo .nmdots i{width:7px;height:7px;border-radius:50%;background:rgba(33,23,11,.3)}
 #nmGo .nmdots i.on{background:#21170b}
+@media (max-width:420px){#nmGo .nmdots{display:none}}
 #nmList{display:grid;gap:8px;margin:10px 0}
 #nmList button{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 12px;border-radius:12px;min-height:54px}
 #nmList .n{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font-weight:800;background:#0004;color:#f3dd9b;border:1px solid rgba(217,180,95,.5)}
@@ -1655,7 +1657,7 @@ function onCell(i){
     const el=els.get(G.ids[i]); if(el) el.classList.add('sel');
     const k=tkey(st.terr[i]);
     setMsg(st.stuck&&st.stuck[i]>0?'Dính bẫy: còn '+st.stuck[i]+' lượt':G.selMoves.length?'':'Không có nước đi');
-    if(G.nm&&G.nm.kind==='battle') nmTerr(i);
+    if(G.nm&&G.nm.kind==='battle'&&!G.hinting) nmTerr(i);
   } else {
     if(hadSel&&!E.isPiece(ch)&&!st.terr[i]) SFX.deny();
     G.sel=-1; G.selMoves=[]; const k=tkey(st.terr[i]);
@@ -2048,7 +2050,7 @@ function nmSay(title,text,cls){ const b=$('nmBar'); $('nmT').textContent=title; 
   b.classList.remove('ok','no'); if(cls){ void b.offsetWidth; b.classList.add(cls); } }
 function nmPaint(){
   const m=nmLesson(), on=!!(m&&G.nm.board&&G.phase==='play'&&!$('app').hidden);
-  $('nmBar').hidden=!on;
+  $('nmBar').hidden=!on; $('app').classList.toggle('nmon',on);
   const hb=$('hintB'), useHint=G.phase==='play'&&G.mode==='ai'&&!(G.chapter&&(AD.stage(G.chapter)||{}).kind==='puzzle');
   hb.hidden=!useHint; $('actbar').classList.toggle('four',useHint); if(useHint){ $('hintN').textContent=G.hintN>0?G.hintN:''; hb.disabled=G.hintN<=0||!!G.over||G.aiBusy||G.st.turn!==0; }
   if(!on){ if(!G.hintAt) handOff(); else handAt(G.hintAt); return; }
@@ -2070,7 +2072,7 @@ addEventListener('resize',()=>{ if(G.nm||G.hintAt) nmPaint(); });
 function nmTerr(i){ const st=G.st, seen=G.nm.seen; let k=null, cell=-1;
   if(st.terr[i]&&NM_TERR[st.terr[i]]&&!seen[st.terr[i]]){ k=st.terr[i]; cell=i; }
   else for(const mv of G.selMoves){ const t=st.terr[mv.to]; if(t&&NM_TERR[t]&&!seen[t]){ k=t; cell=mv.to; break; } }
-  if(!k) return; seen[k]=1; const d=tinfo(k)||{}; nmSay(d.name||'Địa hình',NM_TERR[k]); G.hintAt=cell; setTimeout(()=>{ if(G.hintAt===cell){ G.hintAt=null; nmPaint(); } },2600); }
+  if(!k) return; seen[k]=1; const d=tinfo(k)||{}; nmSay(d.name||'Địa hình',NM_TERR[k]); G.hintAt=cell; setTimeout(()=>{ if(G.hintAt===cell) G.hintAt=null; },2600); setTimeout(()=>{ if(G.nm&&G.nm.board){ G.nm.said=0; nmPaint(); } },5000); }
 function finishNM(r){
   const m=nmLesson(); if(!m) return; const k=AD.INTRO.indexOf(m);
   const pass=m.kind==='full'?r.reason!=='resign':r.winner===0, v=nmLoad(), first=pass&&!v[m.id];
@@ -2102,7 +2104,7 @@ $('nmRules').onclick=()=>{ $('nmSheet').classList.remove('on'); openHelp(); };
 $('hintB').onclick=()=>{ if(G.phase!=='play'||G.over||G.aiBusy||G.st.turn!==0||G.mode!=='ai'||G.hintN<=0) return; ac();
   const tok=G.tok; $('hintB').disabled=true; setMsg('Đang tìm nước hay…');
   askAI(G.st,'medium',{ms:700}).then(mv=>{ if(tok!==G.tok||G.over||!mv) return nmPaint();
-    G.hintN--; G.sel=-1; onCell(mv.from); G.hintAt=mv.to; setMsg('Gợi ý: đi '+SU.NAME[E.typeOf(G.st.b[mv.from])]+' tới ô có bàn tay.'); nmPaint(); }); };
+    G.hintN--; G.sel=-1; G.hinting=true; onCell(mv.from); G.hinting=false; G.hintAt=mv.to; setMsg('Gợi ý: đi '+SU.NAME[E.typeOf(G.st.b[mv.from])]+' tới ô có bàn tay.'); nmPaint(); }); };
 
 // ---------- chơi online (2 điện thoại) ----------
 // Máy chủ chỉ chuyển tin + lưu nhật ký (server/). Mỗi máy tự kiểm nước đi bằng engine.js.
