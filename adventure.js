@@ -105,32 +105,20 @@
   }
 
   const I = E.idx;
-  // ---------- Nhập Môn: 5 màn cho người mới, làm trước hiểu sau ----------
-  // kind 'guide': đi đúng từng nước theo tay chỉ, Đen đứng yên. 'mate': tìm nước chiếu hết (nước nào chiếu hết cũng được).
-  // 'battle': bàn dàn sẵn, đánh máy mức 'intro'. 'setup': ván thường không Tướng, đội hình mẫu xếp sẵn. 'full': ván thường đầy đủ.
+  // ---------- Nhập Môn: chỉ dạy phần riêng của Bí Trận Kỳ (người chơi đã biết Cờ Tướng) ----------
+  // kind 'battle': bàn dàn sẵn có địa hình, đánh máy mức 'intro', thắng khi ăn hết quân Đen (trừ Tướng) hoặc chiếu hết.
+  // 'setup': ván thường không Tướng, đội hình mẫu xếp sẵn, học bày binh mù + bẫy. 'full': ván thường đầy đủ, học chọn Tướng + chiêu.
   const INTRO = [
-    { id: 'm1', kind: 'guide', name: 'Ra quân', goal: 'Đi quân theo tay chỉ',
-      rows: ['...k.....', '.........', '..e......', 'p........', '.....pP..', '..P......', '.........', '..C...p..', '.........', 'R...K..H.'],
-      steps: [
-        { from: I(9, 0), to: I(3, 0), t: 'Xe', say: 'Xe đi thẳng, bao xa cũng được. Ăn Tốt kia!' },
-        { from: I(9, 7), to: I(7, 6), t: 'Mã', say: 'Mã đi hình chữ L: 2 ô thẳng rồi 1 ô ngang.' },
-        { from: I(7, 2), to: I(2, 2), t: 'Pháo', say: 'Pháo muốn ăn phải nhảy qua đúng 1 quân làm ngòi.' },
-        { from: I(4, 6), to: I(4, 5), t: 'Tốt', say: 'Tốt đi thẳng 1 ô. Qua sông rồi thì được đi ngang.' }
-      ] },
-    { id: 'm2', kind: 'mate', name: 'Bắt Tướng', goal: 'Chiếu hết Tướng Đen',
-      rows: ['...k.....', '........R', '.........', '.........', '.........', 'R........', '........p', '.........', '.........', '.....K...'],
-      hand: I(5, 0), say: 'Tướng Đen hết đường chạy là bạn thắng. Đưa Xe lên chiếu!' },
-    { id: 'm3', kind: 'battle', name: 'Địa hình', goal: 'Ăn hết 4 quân Đen', clear: true,
+    { id: 'm1', kind: 'battle', name: 'Địa hình', goal: 'Ăn hết 4 quân Đen', clear: true, reward: 30,
       rows: ['....k....', '.........', '.h.....c.', '..p...p..', '.........', '.........', '..P.P.P..', '.C.......', '.........', 'R..AKA.H.'],
       terrain: [T(7, 6, 'gate'), T(2, 2, 'gate'), T(5, 0, 'marsh'), T(7, 3, 'spring'), T(4, 4, 'fort')],
-      say: 'Mỗi ô có biểu tượng là một địa hình. Cứ đi, game sẽ giải thích khi cần.' },
-    { id: 'm4', kind: 'setup', name: 'Bày binh mù', goal: 'Tự bày quân, đặt bẫy, rồi thắng máy' },
-    { id: 'm5', kind: 'full', name: 'Chọn Tướng', goal: 'Ván đầy đủ: chọn Tướng, dùng chiêu' }
+      hand: I(9, 7), say: 'Luật Cờ Tướng giữ nguyên, thêm ô địa hình. Chạm Mã để thử Cổng Truyền Tống.' },
+    { id: 'm2', kind: 'setup', name: 'Bày binh mù', goal: 'Tự bày quân, đặt bẫy, rồi thắng máy', reward: 30 },
+    { id: 'm3', kind: 'full', name: 'Chọn Tướng', goal: 'Ván đầy đủ: chọn Tướng, dùng chiêu', reward: 40 }
   ];
-  const INTRO_REWARD = 20;
   function introBoard(m) { return E.fromRows(m.rows, 0, m.terrain || []); }
 
 
 
-  return { INTRO, INTRO_REWARD, introBoard, CHAPTERS, STAGES, stage, stageIndex, stageUnlocked, stageBoard, starsFor, stageReward };
+  return { INTRO, introBoard, CHAPTERS, STAGES, stage, stageIndex, stageUnlocked, stageBoard, starsFor, stageReward };
 });

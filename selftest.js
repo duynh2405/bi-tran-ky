@@ -622,17 +622,11 @@ group('Bãi Lầy thử nghiệm và nội dung Viễn Chinh');
       AD.starsFor(pz,{won:true,undo:true}), AD.starsFor(pz,{won:true})], [0,1,2,3,2,3], 'Tính sao: thắng, đúng hạn nước, không Đi lại');
   eq([AD.stageReward(0,1), AD.stageReward(1,3), AD.stageReward(3,3), AD.stageReward(2,1)], [60,40,0,0], 'Thưởng Ngân Lượng chỉ cho lần đầu và sao mới');
   // ---- Nhập Môn ----
-  eq(AD.INTRO.map(m=>m.id), ['m1','m2','m3','m4','m5'], 'Nhập Môn có đủ 5 màn theo thứ tự');
-  { const m=AD.INTRO[0]; let st=AD.introBoard(m), okAll=true;
-    m.steps.forEach(sp=>{ const mv=E.legalMoves(st).find(x=>x.from===sp.from&&x.to===sp.to);
-      if(!mv||!E.isPiece(st.b[sp.to])||E.sideOf(st.b[sp.to])!==1){ okAll=false; return; }
-      st=E.applyMove(st,mv); st.turn=0; if(E.inCheck(st,0)) okAll=false; });
-    ok(okAll, 'Màn 1: mỗi bước tay chỉ là nước hợp lệ và ăn được quân Đen (Đen đứng yên)'); }
-  { const m=AD.INTRO[1], st=AD.introBoard(m);
-    const ends=E.legalMoves(st).filter(mv=>E.status(E.applyMove(st,mv)).over), mates=ends.filter(mv=>E.status(E.applyMove(st,mv)).reason==='checkmate');
-    ok(mates.length>=1 && ends.length===mates.length && mates.some(mv=>mv.from===m.hand) && !E.status(st).over, 'Màn 2: có nước chiếu hết bằng quân tay chỉ, không nước nào thắng kiểu khác'); }
-  { const st=AD.introBoard(AD.INTRO[2]);
-    ok(!E.status(st).over && !E.inCheck(st,0) && !E.inCheck(st,1) && AD.INTRO[2].terrain.every(t=>st.terr[at(t.r,t.c)]===t.type), 'Màn 3: bàn dàn sẵn hợp lệ, đủ địa hình');
+  eq(AD.INTRO.map(m=>m.id+':'+m.kind), ['m1:battle','m2:setup','m3:full'], 'Nhập Môn chỉ dạy phần riêng: địa hình, bày binh mù, chọn Tướng');
+  eq(AD.INTRO.reduce((a,m)=>a+m.reward,0), 100, 'Học xong Nhập Môn được đúng 100 Ngân Lượng');
+  { const m=AD.INTRO[0], st=AD.introBoard(m);
+    ok(!E.status(st).over && !E.inCheck(st,0) && !E.inCheck(st,1) && m.terrain.every(t=>st.terr[at(t.r,t.c)]===t.type), 'Bài Địa hình: bàn dàn sẵn hợp lệ, đủ địa hình');
+    ok(E.legalMoves(st).some(mv=>mv.from===m.hand&&st.terr[mv.to]==='gate'), 'Bài Địa hình: quân tay chỉ đi được vào Cổng Truyền Tống ngay nước đầu');
     let s2=E.clone(st); s2.turn=1; let n=0; for(let k=0;k<20;k++){ if(AI.chooseMove(s2,'intro')) n++; } ok(n===20, 'Máy mức Nhập Môn luôn trả về nước đi'); }
 }
 

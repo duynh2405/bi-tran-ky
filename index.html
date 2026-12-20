@@ -825,8 +825,6 @@ body.calm #coach .cping{animation:none}
 #nmBar.ok{box-shadow:0 0 0 1px #9fd8a0,0 0 18px rgba(120,210,140,.35)}
 #nmBar.no{animation:nmShake .36s}
 @keyframes nmShake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
-#nmSkip{all:unset;cursor:pointer;flex:none;font-size:11px;line-height:1.25;color:var(--mut);text-align:right;max-width:84px;text-decoration:underline;text-underline-offset:2px}
-#nmSkip[hidden]{display:none}
 #hand{position:fixed;z-index:45;left:0;top:0;width:46px;height:46px;margin:-6px 0 0 -14px;pointer-events:none;opacity:0;transition:opacity .2s,left .35s cubic-bezier(.3,.6,.3,1),top .35s cubic-bezier(.3,.6,.3,1)}
 #hand.on{opacity:1}
 #hand svg{width:100%;height:100%;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6));animation:handTap 1.1s ease-in-out infinite;transform-origin:30% 10%}
@@ -853,7 +851,7 @@ body.calm #hand svg,body.calm #hand::before{animation:none}
 </head>
 <body>
 <div id="hand" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M17 4.5c2 0 3.4 1.5 3.4 3.5v13.2l1.6-.3c.4-1.5 1.6-2.4 3.1-2.4 1.6 0 2.9 1 3.2 2.6 .6-.6 1.5-.9 2.4-.9 1.8 0 3.2 1.3 3.3 3.1 .5-.3 1.1-.5 1.8-.5 2 0 3.4 1.6 3.4 3.6v8.2c0 6.2-4.6 10.9-11.2 10.9h-3.3c-3.7 0-6.3-1.4-8.4-4.4l-6.9-9.8c-1.1-1.6-.8-3.6.7-4.6 1.4-1 3.3-.7 4.4.6l2.6 3.1V8c0-2 1.6-3.5 3.6-3.5z" fill="#fdf6e1" stroke="#21170b" stroke-width="2" stroke-linejoin="round"/></svg></div>
-<div class="modal" id="nmSheet"><div class="box"><h2 style="margin:0">Nhập Môn</h2><p style="margin:6px 0 0;font-size:13px;opacity:.8">Năm bài ngắn, làm theo tay chỉ là biết chơi.</p>
+<div class="modal" id="nmSheet"><div class="box"><h2 style="margin:0">Nhập Môn</h2><p style="margin:6px 0 0;font-size:13px;opacity:.8">Ba bài ngắn về phần khác Cờ Tướng: địa hình, bày binh mù, chọn Tướng.</p>
   <div id="nmList"></div><div class="btns"><button id="nmRules">Bảng luật đầy đủ</button><button class="gold" id="nmClose">Đóng</button></div></div></div>
 <div id="intro" aria-hidden="true"><div class="ifog"></div><div class="istage"><span class="iring"></span><span class="iflash"></span><span class="isparks"><i style="--a:0deg;--d:90px"></i><i style="--a:30deg;--d:118px"></i><i style="--a:60deg;--d:146px"></i><i style="--a:90deg;--d:90px"></i><i style="--a:120deg;--d:118px"></i><i style="--a:150deg;--d:146px"></i><i style="--a:180deg;--d:90px"></i><i style="--a:210deg;--d:118px"></i><i style="--a:240deg;--d:146px"></i><i style="--a:270deg;--d:90px"></i><i style="--a:300deg;--d:118px"></i><i style="--a:330deg;--d:146px"></i></span><i class="bp r">帥</i><i class="bp b">將</i></div><div class="ititle">Bí Trận Kỳ</div><div class="isub">from duy.luma</div></div>
 
@@ -914,7 +912,7 @@ body.calm #hand svg,body.calm #hand::before{animation:none}
   </header>
 
   <div class="stage">
-    <div id="nmBar" hidden><span class="nmN" id="nmN"></span><div class="nmC"><b id="nmT"></b><span id="nmP"></span></div><button id="nmSkip" hidden>Đã biết Cờ Tướng? Bỏ qua</button></div>
+    <div id="nmBar" hidden><span class="nmN" id="nmN"></span><div class="nmC"><b id="nmT"></b><span id="nmP"></span></div></div>
     <div class="pstrip" id="ps1" hidden><div class="chip b" aria-hidden="true"></div><div class="pn"><b></b><small></small></div><div class="caps"></div></div>
     <div id="boardWrap">
       <svg id="board" viewBox="0 0 552 614" xmlns="http://www.w3.org/2000/svg" aria-label="Bàn cờ">
@@ -1111,7 +1109,7 @@ body.calm #hand svg,body.calm #hand::before{animation:none}
 <script src="engine.js?v=67ee2ecf" id="src-engine"></script>
 <script src="setup.js?v=ebba6ede" id="src-setup"></script>
 <script src="ai.js?v=f6fa9c4d" id="src-ai"></script>
-<script src="adventure.js?v=3bfed276" id="src-adventure"></script>
+<script src="adventure.js?v=711689c9" id="src-adventure"></script>
 <script src="render3d.js?v=b209cf4a" id="src-render3d"></script>
 <script>
 (function(){
@@ -1612,7 +1610,6 @@ function onCell(i){
   if(G.mode==='ai'&&G.st.turn===1) return;
   if(G.mode==='online'&&G.st.turn!==G.me) return;
   if(G.skill) return onSkillCell(i);
-  if(nmGuard(i)) return;
   const st=G.st, ch=st.b[i];
   const hadSel=G.sel>=0;
   if(G.sel>=0){ const mv=G.selMoves.find(m=>m.to===i); if(mv) return doMove(mv); }
@@ -1716,7 +1713,6 @@ function logQuestAction(st,next,mv,capture){
   if(events.length&&log) log.events=events;
 }
 function afterMove(next,stoneBorn,wasBonus,note){
-  if(G.nm&&nmAfter(next)) return;
   let r=E.status(next);
   if(!r.over&&G.nm&&G.nm.kind==='battle'&&!next.b.some(c=>E.isPiece(c)&&E.sideOf(c)===1&&E.typeOf(c)!=='K')) r={over:true,winner:0,reason:'clear'};
   if(!r.over&&mood==='battle'){ let n=0; for(const c of next.b) if(E.isPiece(c)&&E.typeOf(c)!=='K') n++; if(n<=10) setMood('climax'); }
@@ -1773,7 +1769,7 @@ function maybeAI(){
 function finish(r){
   musicDuck(3200); setTimeout(()=>{ if(G.over===r) setMood('menu'); },3600);
   G.over=r; const T=$('overT'), P=$('overP');
-  const why={lesson:'Hoàn thành bài',clear:'Đã ăn hết quân Đen',limit:'Hết số nước cho phép',checkmate:'Chiếu bí',stalemate:'Hết nước đi (bí)','king-captured':'Mất Tướng',repetition:'Lặp thế 3 lần','no-capture':'60 nước không ăn quân'}[r.reason]||r.reason;
+  const why={clear:'Đã ăn hết quân Đen',limit:'Hết số nước cho phép',checkmate:'Chiếu bí',stalemate:'Hết nước đi (bí)','king-captured':'Mất Tướng',repetition:'Lặp thế 3 lần','no-capture':'60 nước không ăn quân'}[r.reason]||r.reason;
   let title; if(r.winner===null) title='Hòa'; else if(G.mode==='ai') title=r.winner===0?'Bạn thắng!':'Máy thắng'; else if(G.mode==='online') title=r.winner===G.me?'Bạn thắng!':'Đối thủ thắng'; else title=SIDE[r.winner]+' thắng';
   T.textContent=title; P.textContent=why+(G.mode==='ai'&&r.winner===0?' — chúc mừng!':'');
   const lose=(G.mode==='ai'&&r.winner===1)||(G.mode==='online'&&r.winner===1-G.me), S=$('overS');
@@ -2002,7 +1998,7 @@ function startIntro(id){
   if($('nmSheet').classList.contains('on')) $('nmSheet').classList.remove('on');
   tipReset(); handOff();
   if(m.kind==='setup'||m.kind==='full') return newMatch('ai',{id:m.id,kind:m.kind});
-  setFlip(false); G.tok++; G.chapter=null; G.nm={id:m.id,kind:m.kind,board:true,step:0,miss:0,seen:{}};
+  setFlip(false); G.tok++; G.chapter=null; G.nm={id:m.id,kind:m.kind,board:true,seen:{}};
   G.mode='ai'; G.level='intro'; G.hintN=3; G.terrain=(m.terrain||[]).map(t=>({r:t.r,c:t.c,type:t.type})); G.gen=[null,null]; G.items=[null,null]; G.trap=[-1,-1];
   $('landing').hidden=true; $('app').hidden=false; $('over').classList.remove('on'); setSub();
   G.phase='play'; G.over=null; G.hist=[]; G.sel=-1; G.selMoves=[]; G.lastMove=null; G.pick=null; G.skill=false; G.aiBusy=false; G.rewarded=false;
@@ -2011,26 +2007,22 @@ function startIntro(id){
   clearPieces(); G.st=AD.introBoard(m); G.ids=G.st.b.map(ch=>E.isPiece(ch)?newId(ch):null); G.initCnt=[0,1].map(x=>cntOf(x));
   show('pPlay'); syncPieces(true); noFog(); buildLegend(); setMood(m.kind==='battle'?'battle':'setup');
   phaseFx(String(AD.INTRO.indexOf(m)+1),m.name,m.goal); SFX.start(); render(); setMsg('');
-  if(m.kind==='battle') tip('hint');
+  tip('hint');
 }
 // thanh nhiệm vụ + bàn tay chỉ
 function nmSay(title,text,cls){ const b=$('nmBar'); $('nmT').textContent=title; $('nmP').textContent=text;
   b.classList.remove('ok','no'); if(cls){ void b.offsetWidth; b.classList.add(cls); } }
 function nmPaint(){
   const m=nmLesson(), on=!!(m&&G.nm.board&&G.phase==='play'&&!$('app').hidden);
-  $('nmBar').hidden=!on; $('nmSkip').hidden=!(on&&m.kind!=='battle'&&!G.over);
-  const guided=on&&m.kind!=='battle'; ['ps0','ps1'].forEach(x=>$(x).hidden=guided||G.phase!=='play'); $('actbar').hidden=guided||G.phase!=='play';
-  const hb=$('hintB'), useHint=G.phase==='play'&&G.mode==='ai'&&!guided&&!(G.chapter&&(AD.stage(G.chapter)||{}).kind==='puzzle');
+  $('nmBar').hidden=!on;
+  const hb=$('hintB'), useHint=G.phase==='play'&&G.mode==='ai'&&!(G.chapter&&(AD.stage(G.chapter)||{}).kind==='puzzle');
   hb.hidden=!useHint; $('actbar').classList.toggle('four',useHint); if(useHint){ $('hintN').textContent=G.hintN>0?G.hintN:''; hb.disabled=G.hintN<=0||!!G.over||G.aiBusy||G.st.turn!==0; }
   if(!on){ if(!G.hintAt) handOff(); else handAt(G.hintAt); return; }
   $('nmN').textContent=(AD.INTRO.indexOf(m)+1)+'/'+AD.INTRO.length;
   if(G.over) return handOff();
-  if(m.kind==='guide'){ const sp=m.steps[G.nm.step]; if(!sp||G.nm.wait) return handOff();
-    if(!G.nm.said){ nmSay(sp.t+' · bước '+(G.nm.step+1)+'/'+m.steps.length,sp.say); G.nm.said=1; }
-    handAt(G.sel===sp.from?sp.to:sp.from); }
-  else if(m.kind==='mate'){ if(!G.nm.said){ nmSay(m.name,m.say); G.nm.said=1; }
-    if(G.sel<0) handAt(m.hand); else if(G.nm.miss>0&&G.sel===m.hand){ const mv=nmMates()[0]; handAt(mv?mv.to:-1); } else handOff(); }
-  else { if(!G.nm.said){ nmSay(m.goal,m.say); G.nm.said=1; } if(G.hintAt) handAt(G.hintAt); else handOff(); }
+  if(!G.nm.said){ nmSay(m.goal,m.say); G.nm.said=1; }
+  // nước đầu: tay chỉ quân cần thử; sau đó chỉ hiện khi Gợi ý hoặc giải thích địa hình
+  if(G.hintAt) handAt(G.hintAt); else if(!G.hist.length&&G.sel<0&&m.hand!=null) handAt(m.hand); else handOff();
 }
 let handI=-1;
 function handAt(i){ handI=i; const h=$('hand'), r=i!=null&&i>=0&&tipCell(i); if(!r){ h.classList.remove('on'); return; }
@@ -2039,29 +2031,6 @@ function handOff(){ G.hintAt=null; handI=-1; $('hand').classList.remove('on'); }
 // bàn 3D còn đang dựng/xoay camera: bám lại vị trí ô vài lần mỗi giây
 setInterval(()=>{ if(handI>=0&&$('hand').classList.contains('on')&&!$('app').hidden) handAt(handI); },350);
 addEventListener('resize',()=>{ if(G.nm||G.hintAt) nmPaint(); });
-function nmMates(){ const st=G.st; return E.legalMoves(st).filter(mv=>mv.from===G.sel&&E.status(E.applyMove(st,mv)).reason==='checkmate'); }
-// trả về true nếu đã xử lý cú chạm (chặn nước sai)
-function nmGuard(i){
-  const m=nmLesson(); if(!m||!G.nm.board||m.kind==='battle') return false;
-  if(m.kind==='guide'){ const sp=m.steps[G.nm.step]; if(!sp||G.nm.wait) return true;
-    if(G.sel===sp.from&&i===sp.to) return false;
-    if(i===sp.from) return false;
-    nmMiss(G.sel===sp.from?'Chạm vào ô có bàn tay chỉ nhé.':'Chạm quân '+sp.t+' có bàn tay chỉ.'); return true; }
-  // mate: cho chọn quân tùy ý, chỉ nhận nước chiếu hết
-  if(G.sel>=0){ const mv=G.selMoves.find(x=>x.to===i); if(mv){ const r=E.status(E.applyMove(G.st,mv)); if(!(r.over&&r.winner===0&&r.reason==='checkmate')){ G.nm.miss++; nmMiss('Nước này Tướng Đen vẫn chạy được. Thử đưa Xe lên hàng trên cùng!'); G.sel=-1; G.selMoves=[]; els.forEach(e=>e.classList.remove('sel')); render(); return true; } } }
-  return false;
-}
-function nmMiss(t){ SFX.deny(); buzz('light'); const m=nmLesson(); nmSay(m.kind==='guide'?m.steps[G.nm.step].t:m.name,t,'no'); }
-// sau mỗi nước trong bài có tay chỉ: Đen đứng yên, sang bước kế
-function nmAfter(next){
-  const m=nmLesson(); if(!m||!G.nm.board||m.kind!=='guide') return false;
-  G.st=E.clone(next); G.st.turn=0; G.nm.step++; G.nm.said=0; SFX.star(); buzz('light');
-  if(G.nm.step>=m.steps.length){ render(); handOff(); nmSay('Giỏi lắm!','Bạn đã biết đi Xe, Mã, Pháo, Tốt.','ok');
-    setTimeout(()=>{ if(G.nm&&G.nm.id===m.id) finish({over:true,winner:0,reason:'lesson'}); },900); return true; }
-  const done=m.steps[G.nm.step-1]; nmSay('Đúng rồi!',done.t+' đã ăn quân.','ok'); G.nm.said=1; G.nm.wait=1;
-  setTimeout(()=>{ if(G.nm&&G.nm.id===m.id&&!G.over){ G.nm.said=0; G.nm.wait=0; render(); } },1100);
-  G.hist=[]; render(); return true;
-}
 // địa hình giải thích đúng lúc: chọn quân có nước đi vào ô địa hình chưa gặp
 function nmTerr(i){ const st=G.st, seen=G.nm.seen; let k=null, cell=-1;
   if(st.terr[i]&&NM_TERR[st.terr[i]]&&!seen[st.terr[i]]){ k=st.terr[i]; cell=i; }
@@ -2071,12 +2040,12 @@ function finishNM(r){
   const m=nmLesson(); if(!m) return; const k=AD.INTRO.indexOf(m);
   const pass=m.kind==='full'?r.reason!=='resign':r.winner===0, v=nmLoad(), first=pass&&!v[m.id];
   if(pass){ v[m.id]=1; nmStore(v); }
-  if(first&&!G.rewarded){ G.rewarded=true; WAL.coins+=AD.INTRO_REWARD; WAL.earned=(WAL.earned||0)+AD.INTRO_REWARD; saveWallet(); refreshPurse(); }
+  if(first&&!G.rewarded){ G.rewarded=true; WAL.coins+=m.reward; WAL.earned=(WAL.earned||0)+m.reward; saveWallet(); refreshPurse(); }
   const next=pass?nmNext(v):null, all=pass&&!next;
   if(G.nm.board){ $('overT').textContent=pass?(all?'Hoàn thành Nhập Môn!':'Xong bài: '+m.name):'Thử lại nhé'; $('overP').textContent=pass?(next?'Bài tiếp: '+next.name+' · '+next.goal+'.':'Bạn đã sẵn sàng chơi mọi chế độ.'):'Máy thắng ván này. Bấm Gợi ý khi bí nước.'; }
   else if(pass) $('overP').textContent+=next?' · Bài tiếp: '+next.name:(all?' · Hoàn thành Nhập Môn!':'');
   if(G.nm.board){ $('overS').textContent=pass?'Đạt':'Chưa đạt'; $('overS').className='stamp'+(pass?'':' lose'); $('overStars').innerHTML=''; }
-  const L=$('overLoot'); L.hidden=!first; if(first) L.innerHTML=`<div class="tot"><i class="coin art" aria-hidden="true"></i><span>+${AD.INTRO_REWARD}</span></div><small>Thưởng bài Nhập Môn ${k+1}/${AD.INTRO.length}</small>`;
+  const L=$('overLoot'); L.hidden=!first; if(first) L.innerHTML=`<div class="tot"><i class="coin art" aria-hidden="true"></i><span>+${m.reward}</span></div><small>Thưởng bài Nhập Môn ${k+1}/${AD.INTRO.length}</small>`;
   $('campaignNext').hidden=!next; $('campaignNext').textContent='Bài tiếp ›'; $('rematch').hidden=!!next; $('newmap').hidden=!!next;
   $('campaignNext').onclick=next?()=>{ $('over').classList.remove('on'); startIntro(next.id); }:null;
   $('newmap').textContent='Danh sách bài';
@@ -2084,7 +2053,7 @@ function finishNM(r){
 }
 // sảnh: nút Nhập Môn còn hiện tới khi học xong
 function nmLanding(){ const v=nmLoad(), nx=nmNext(v), b=$('nmGo'); b.hidden=!nx; if(!nx) return;
-  const n=AD.INTRO.filter(m=>v[m.id]).length; $('nmGoS').textContent=(n?'Tiếp tục · ':'Học chơi trong 5 phút · ')+'Bài '+(n+1)+': '+nx.name;
+  const n=AD.INTRO.filter(m=>v[m.id]).length; $('nmGoS').textContent=(n?'Tiếp tục · ':'Phần mới so với Cờ Tướng · ')+'Bài '+(n+1)+': '+nx.name;
   $('nmDots').innerHTML=AD.INTRO.map(m=>`<i class="${v[m.id]?'on':''}"></i>`).join(''); }
 function openNM(){ const v=nmLoad(), nx=nmNext(v);
   $('nmList').innerHTML=AD.INTRO.map((m,k)=>`<button data-id="${m.id}" class="${v[m.id]?'done':''}${nx&&nx.id===m.id?' gold':''}"><span class="n">${v[m.id]?'✓':k+1}</span><span><b>${m.name}</b><small>${m.goal}</small></span></button>`).join('');
@@ -2094,7 +2063,6 @@ $('helpL').onclick=()=>{ ac(); openNM(); };
 $('helpPractice').onclick=()=>{ $('help').classList.remove('on'); openNM(); };
 $('nmClose').onclick=()=>$('nmSheet').classList.remove('on');
 $('nmRules').onclick=()=>{ $('nmSheet').classList.remove('on'); openHelp(); };
-$('nmSkip').onclick=()=>{ ac(); const v=nmLoad(); v.m1=v.m1||1; v.m2=v.m2||1; nmStore(v); startIntro('m3'); };
 // nút Gợi ý: máy (mức Vừa) chỉ một nước cho người chơi, 3 lần mỗi ván
 $('hintB').onclick=()=>{ if(G.phase!=='play'||G.over||G.aiBusy||G.st.turn!==0||G.mode!=='ai'||G.hintN<=0) return; ac();
   const tok=G.tok; $('hintB').disabled=true; setMsg('Đang tìm nước hay…');
