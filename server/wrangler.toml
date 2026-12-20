@@ -29,4 +29,4 @@ new_sqlite_classes = ["Inbox"]
 # Client ID OAuth của Google (web), cách nhau bằng dấu phẩy.
 # Bí mật (không ghi ở đây): npx wrangler secret put SESSION_KEY · npx wrangler secret put FEEDBACK_KEY (khóa trang đọc góp ý)
 [vars]
-GOOGLE_CLIENT_IDS = ""
+GOOGLE_CLIENT_IDS = "18494386259-q6imqocunpnlrarca58s3jgfm0a5u1t5.apps.googleusercontent.com"

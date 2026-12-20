@@ -2295,7 +2295,7 @@ $('rm').onclick=removePicked; $('ready').onclick=ready;
 $('undo').onclick=undo; $('resign').onclick=resign; $('home').onclick=toLanding;
 // cài đặt
 function applyPrefs(){ soundOn=P.sfx; hapticOn=P.hap; document.body.classList.toggle('calm',!!P.calm); if(P.music) musicStart(); else musicStop(); }
-function openSettings(){ acctPaint(); $('oSfx').checked=P.sfx; $('oMusic').checked=P.music; $('oHap').checked=P.hap; $('o3d').checked=!!V3; $('oCalm').checked=P.calm; $('oTips').checked=P.tips; $('settings').classList.add('on'); }
+function openSettings(){ $('oSfx').checked=P.sfx; $('oMusic').checked=P.music; $('oHap').checked=P.hap; $('o3d').checked=!!V3; $('oCalm').checked=P.calm; $('oTips').checked=P.tips; $('settings').classList.add('on'); acctPaint(); }
 $('setB').onclick=()=>{ ac(); openSettings(); }; $('setL').onclick=()=>{ ac(); openSettings(); };
 $('setClose').onclick=()=>$('settings').classList.remove('on');
 $('settings').onclick=e=>{ if(e.target===$('settings')) $('settings').classList.remove('on'); };
@@ -2720,7 +2720,7 @@ $('shopL').onclick=openShop; $('purseL').onclick=openShop; $('shopX').onclick=()
 
 // ---------- lưu tiến trình theo tài khoản Google (sync.js gộp; máy chủ: server/src/vault.js) ----------
 // Máy chủ chỉ giữ mã định danh Google (sub) và khối tiến trình; không lưu email/tên. Email chỉ hiện trên máy này.
-const GOOGLE_CLIENT_ID='';   // Client ID OAuth (loại Web) trên Google Cloud; để trống thì ẩn tính năng
+const GOOGLE_CLIENT_ID='18494386259-q6imqocunpnlrarca58s3jgfm0a5u1t5.apps.googleusercontent.com';   // Client ID OAuth (loại Web) trên Google Cloud; để trống thì ẩn tính năng
 const API=NET_URL.replace(/^ws/,'http');
 const SY=window.BTK_SYNC, LSX={get:k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } },set:(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} }};
 let ACCT=null; try{ ACCT=JSON.parse(localStorage.getItem('btkAcct')||'null'); }catch(e){}
