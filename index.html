@@ -892,6 +892,8 @@ body.calm #hand svg,body.calm #hand::before{animation:none}
 #fbMsg,#fbWho{box-sizing:border-box;width:100%;margin:0 0 8px;padding:10px 12px;border-radius:12px;border:1px solid rgba(217,180,95,.4);background:#0006;color:#eee;font:14px/1.45 inherit;font-family:inherit;resize:vertical}
 #fbMsg:focus,#fbWho:focus{outline:2px solid #e9c46a;outline-offset:1px}
 .fbNote{margin:0 0 6px;font-size:11.5px;color:var(--mut);line-height:1.4}
+.apkIab{margin:10px 0 4px;padding:9px 11px;border-radius:10px;background:rgba(240,160,143,.12);border:1px solid rgba(240,160,143,.4);font-size:12.5px;line-height:1.45;color:#f3d6cc}
+#apkSheet .linkbtn{margin-top:8px}
 </style>
 </head>
 <body>
@@ -922,7 +924,9 @@ body.calm #hand svg,body.calm #hand::before{animation:none}
   </ol>
   <details class="apkmore"><summary>Thông tin kỹ thuật để tự kiểm tra</summary>
     <div id="apkTech"></div></details>
+  <p class="apkIab" id="apkIab" hidden>Bạn đang mở trang trong một ứng dụng (Zalo, Facebook, Messenger…). Trình duyệt của ứng dụng đó thường <b>không tải được tệp</b>, nên hãy mở bằng Chrome.</p>
   <div class="btns"><button id="apkClose">Để sau</button><button class="gold" id="apkGo">Tải</button></div>
+  <button class="linkbtn" id="apkCopy">Không tải được? Chép link rồi dán vào Chrome</button>
 </div></div>
 <div class="modal" id="nmSheet"><div class="box"><h2 style="margin:0">Nhập Môn</h2><p style="margin:6px 0 0;font-size:13px;opacity:.8">Ba bài ngắn về phần khác Cờ Tướng: địa hình, bày binh mù, chọn Tướng.</p>
   <div id="nmList"></div><div class="btns"><button id="nmRules">Bảng luật đầy đủ</button><button class="gold" id="nmClose">Đóng</button></div></div></div>
@@ -2163,9 +2167,18 @@ if(!IS_APP&&!/iPhone|iPad|iPod/.test(navigator.userAgent)) $('apkL').hidden=fals
 const APK={ver:'1.0.2',mb:'15,7',sha:'684375abb91ef7ac566e5e93bb88cb010a481fd438411eeaee3b951f09bc2408',cert:'8aa7fde0f55156b7315e5724132e38eb76c79e4c0b1272e18c5df4a9b1e0f899'};
 $('apkL').onclick=e=>{ e.preventDefault(); ac();
   $('apkVT').href='https://www.virustotal.com/gui/file/'+APK.sha; $('apkTech').innerHTML=`Phiên bản ${APK.ver} · ${APK.mb} MB · gói <b>com.lumalab.bitranky</b><br>SHA-256 của tệp APK:<code>${APK.sha}</code>SHA-256 chứng chỉ ký (CN=Nguyen Hai Duy, OU=duy.luma, O=LUMA Lab):<code>${APK.cert}</code>`;
-  $('apkGo').textContent='Tải · '+APK.mb+' MB'; $('apkSheet').classList.add('on'); };
+  $('apkIab').hidden=!IAB; $('apkGo').textContent=IAB?'Mở bằng Chrome để tải':'Tải · '+APK.mb+' MB'; $('apkSheet').classList.add('on'); };
 $('apkClose').onclick=$('apkWeb').onclick=()=>$('apkSheet').classList.remove('on');
-$('apkGo').onclick=()=>{ location.href='https://github.com/duynh2405/bi-tran-ky/releases/latest/download/bi-tran-ky.apk'; setTimeout(()=>$('apkSheet').classList.remove('on'),400); };
+const APK_URL='https://github.com/duynh2405/bi-tran-ky/releases/latest/download/bi-tran-ky.apk';
+// trình duyệt nhúng trong app khác (Zalo, Facebook, Messenger, Instagram, TikTok, Google app…) thường nuốt mất lệnh tải tệp
+const IAB=/Android/i.test(navigator.userAgent)&&/FBAN|FBAV|FB_IAB|Instagram|Zalo|Line\/|Messenger|musical_ly|TikTok|GSA\/|; wv\)/i.test(navigator.userAgent);
+$('apkGo').onclick=()=>{
+  if(IAB){ // mở lại chính trang này trong Chrome, tự bật bảng tải
+    location.href='intent://duynh2405.github.io/bi-tran-ky/?apk=1#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent('https://duynh2405.github.io/bi-tran-ky/?apk=1')+';end'; return; }
+  location.href=APK_URL; setTimeout(()=>$('apkSheet').classList.remove('on'),400); };
+$('apkCopy').onclick=async()=>{ try{ await navigator.clipboard.writeText(APK_URL); toast('Đã chép link. Mở Chrome, dán vào ô địa chỉ rồi bấm Đi.'); }
+  catch(e){ prompt('Chép link này rồi dán vào Chrome:',APK_URL); } };
+if(new URLSearchParams(location.search).has('apk')&&!IS_APP) setTimeout(()=>$('apkL').click(),2600);
 const NET_URL=new URLSearchParams(location.search).get('ws')||'wss://bi-tran-ky.haiduy2405.workers.dev';
 const NET={ws:null,code:'',seat:-1,peer:false,g:-1,i:-1,pending:0,want:false,retry:0,ready:[null,null]};
 function netToken(){ if(NET.tok) return NET.tok; let t=''; try{ t=localStorage.getItem('btkNetId')||''; }catch(e){} if(!/^[\w-]{8,40}$/.test(t)){ t='p'+Math.random().toString(36).slice(2,12)+Date.now().toString(36); try{ localStorage.setItem('btkNetId',t); }catch(e){} } return NET.tok=t; }
