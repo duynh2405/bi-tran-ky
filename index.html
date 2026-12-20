@@ -847,10 +847,45 @@ body.calm #hand svg,body.calm #hand::before{animation:none}
 #hintB b{font-weight:800}
 .actbar.four{grid-template-columns:1fr 1fr 1fr}
 @media (max-width:420px){#skillB .skill-copy small{display:none}#skillB .skill-copy b{font-size:14px}#skillB{min-height:46px}}
+/* ===== bảng Tải bản Android ===== */
+#apkSheet .box{width:min(94vw,440px);max-height:92dvh;overflow:auto;text-align:left}
+#apkSheet h2{margin:0 0 4px;color:#f2dcab}
+.apkweb{display:flex;align-items:center;gap:10px;margin:10px 0 12px;padding:10px 12px;border-radius:12px;background:rgba(120,200,150,.08);border:1px solid rgba(140,210,160,.35);font-size:13px;line-height:1.4}
+.apkweb button{flex:none;min-height:38px;padding:6px 12px}
+.apkfacts{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.apkfacts li{display:flex;gap:10px;font-size:13px;line-height:1.45;color:#e8dcc0}
+.apkfacts li::before{content:"✓";flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font-weight:800;font-size:12px;color:#123018;background:#9fd8a0}
+.apkfacts b{color:#f3dd9b}
+.apkfacts a,.apkmore a{color:#9fd8a0}
+.apksteps{margin:12px 0 0;padding-left:20px;font-size:13px;line-height:1.5;color:#d9ceb6}
+.apksteps li{margin:3px 0}
+.apkmore{margin-top:10px;font-size:12px;color:var(--mut)}
+.apkmore summary{cursor:pointer;color:#d9ceb6}
+.apkmore code{display:block;margin:3px 0 7px;padding:6px 8px;border-radius:8px;background:#0006;color:#e8dcc0;font:11px/1.4 ui-monospace,Consolas,monospace;word-break:break-all;user-select:all;-webkit-user-select:all}
+#apkSheet .btns{margin-top:14px}
 </style>
 </head>
 <body>
 <div id="hand" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M17 4.5c2 0 3.4 1.5 3.4 3.5v13.2l1.6-.3c.4-1.5 1.6-2.4 3.1-2.4 1.6 0 2.9 1 3.2 2.6 .6-.6 1.5-.9 2.4-.9 1.8 0 3.2 1.3 3.3 3.1 .5-.3 1.1-.5 1.8-.5 2 0 3.4 1.6 3.4 3.6v8.2c0 6.2-4.6 10.9-11.2 10.9h-3.3c-3.7 0-6.3-1.4-8.4-4.4l-6.9-9.8c-1.1-1.6-.8-3.6.7-4.6 1.4-1 3.3-.7 4.4.6l2.6 3.1V8c0-2 1.6-3.5 3.6-3.5z" fill="#fdf6e1" stroke="#21170b" stroke-width="2" stroke-linejoin="round"/></svg></div>
+<div class="modal" id="apkSheet"><div class="box" role="dialog" aria-modal="true" aria-labelledby="apkT">
+  <h2 id="apkT">Tải bản Android</h2>
+  <div class="apkweb"><span>Chơi ngay trên trang này là đủ mọi chế độ, <b>không cần tải gì</b>. Bản Android chỉ để chơi tiện hơn, cả khi không có mạng.</span><button id="apkWeb">Chơi trên web</button></div>
+  <ul class="apkfacts">
+    <li><span><b>Chỉ xin 2 quyền:</b> Internet (để đấu online) và Rung (rung nhẹ khi chạm). Không đọc danh bạ, ảnh, vị trí, tin nhắn hay tệp của bạn.</span></li>
+    <li><span><b>Không quảng cáo, không mua bán trong app, không bắt buộc tài khoản,</b> không lấy dữ liệu cá nhân của bạn. Xem <a href="privacy.html" target="_blank" rel="noopener">chính sách quyền riêng tư</a>.</span></li>
+    <li><span><b>Mã nguồn công khai</b> trên <a href="https://github.com/duynh2405/bi-tran-ky" target="_blank" rel="noopener">GitHub</a>, ai cũng xem được. Tệp APK cũng tải thẳng từ GitHub, không qua trang trung gian.</span></li>
+    <li><span><b>Ký bởi Nguyễn Hải Duy (duy.luma) · LUMA Lab.</b> Android chỉ cho cài đè bản mới khi có cùng chữ ký này, nên không ai sửa lén được.</span></li>
+    <li><span><b>Sắp có trên CH Play.</b> Khi đó nút này sẽ dẫn thẳng sang CH Play.</span></li>
+  </ul>
+  <ol class="apksteps">
+    <li>Bấm <b>Tải</b> bên dưới, rồi mở tệp <b>bi-tran-ky.apk</b>.</li>
+    <li>Android hỏi <i>“Cho phép cài từ nguồn này”</i>: đây là câu hỏi chung cho mọi app không tải từ CH Play. Bật cho trình duyệt rồi quay lại.</li>
+    <li>Google Play Protect trên máy sẽ tự kiểm tra ứng dụng trước khi cài.</li>
+  </ol>
+  <details class="apkmore"><summary>Thông tin kỹ thuật để tự kiểm tra</summary>
+    <div id="apkTech"></div></details>
+  <div class="btns"><button id="apkClose">Để sau</button><button class="gold" id="apkGo">Tải</button></div>
+</div></div>
 <div class="modal" id="nmSheet"><div class="box"><h2 style="margin:0">Nhập Môn</h2><p style="margin:6px 0 0;font-size:13px;opacity:.8">Ba bài ngắn về phần khác Cờ Tướng: địa hình, bày binh mù, chọn Tướng.</p>
   <div id="nmList"></div><div class="btns"><button id="nmRules">Bảng luật đầy đủ</button><button class="gold" id="nmClose">Đóng</button></div></div></div>
 <div id="intro" aria-hidden="true"><div class="ifog"></div><div class="istage"><span class="iring"></span><span class="iflash"></span><span class="isparks"><i style="--a:0deg;--d:90px"></i><i style="--a:30deg;--d:118px"></i><i style="--a:60deg;--d:146px"></i><i style="--a:90deg;--d:90px"></i><i style="--a:120deg;--d:118px"></i><i style="--a:150deg;--d:146px"></i><i style="--a:180deg;--d:90px"></i><i style="--a:210deg;--d:118px"></i><i style="--a:240deg;--d:146px"></i><i style="--a:270deg;--d:90px"></i><i style="--a:300deg;--d:118px"></i><i style="--a:330deg;--d:146px"></i></span><i class="bp r">帥</i><i class="bp b">將</i></div><div class="ititle">Bí Trận Kỳ</div><div class="isub">from duy.luma</div></div>
@@ -2074,6 +2109,13 @@ $('hintB').onclick=()=>{ if(G.phase!=='play'||G.over||G.aiBusy||G.st.turn!==0||G
 const IS_APP=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
 const STORE_URL='https://play.google.com/store/apps/details?id=com.lumalab.bitranky';
 if(!IS_APP&&!/iPhone|iPad|iPod/.test(navigator.userAgent)) $('apkL').hidden=false;
+// thông tin bản APK đang phát hành trên GitHub Releases (cập nhật khi đưa bản mới lên: sha256sum + apksigner verify --print-certs)
+const APK={ver:'1.0.1',mb:'14,6',sha:'8697c6ce9da2b07e441f52f7b810a7a5cc1f5ce38b31ad80ff52161cfcf0e479',cert:'8aa7fde0f55156b7315e5724132e38eb76c79e4c0b1272e18c5df4a9b1e0f899'};
+$('apkL').onclick=e=>{ e.preventDefault(); ac();
+  $('apkTech').innerHTML=`Phiên bản ${APK.ver} · ${APK.mb} MB · gói <b>com.lumalab.bitranky</b><br>SHA-256 của tệp APK:<code>${APK.sha}</code>SHA-256 chứng chỉ ký (CN=Nguyen Hai Duy, OU=duy.luma, O=LUMA Lab):<code>${APK.cert}</code>`;
+  $('apkGo').textContent='Tải · '+APK.mb+' MB'; $('apkSheet').classList.add('on'); };
+$('apkClose').onclick=$('apkWeb').onclick=()=>$('apkSheet').classList.remove('on');
+$('apkGo').onclick=()=>{ location.href='https://github.com/duynh2405/bi-tran-ky/releases/latest/download/bi-tran-ky.apk'; setTimeout(()=>$('apkSheet').classList.remove('on'),400); };
 const NET_URL=new URLSearchParams(location.search).get('ws')||'wss://bi-tran-ky.haiduy2405.workers.dev';
 const NET={ws:null,code:'',seat:-1,peer:false,g:-1,i:-1,pending:0,want:false,retry:0,ready:[null,null]};
 function netToken(){ if(NET.tok) return NET.tok; let t=''; try{ t=localStorage.getItem('btkNetId')||''; }catch(e){} if(!/^[\w-]{8,40}$/.test(t)){ t='p'+Math.random().toString(36).slice(2,12)+Date.now().toString(36); try{ localStorage.setItem('btkNetId',t); }catch(e){} } return NET.tok=t; }
