@@ -1,6 +1,6 @@
 # Đăng Bí Trận Kỳ lên CH Play — hồ sơ và các bước
 
-Bản **1.0.0**, versionCode **6**, mã gói `com.lumalab.bitranky`. Ảnh và icon ở [nguon/store-1.0.0-20261219](../nguon/store-1.0.0-20261219/).
+Bản **1.0.1**, versionCode **7**, mã gói `com.lumalab.bitranky`. Ảnh và icon ở [nguon/store-1.0.1-20261220](../nguon/store-1.0.1-20261220/).
 
 ## 0. Việc chỉ Sếp làm được
 1. **Tài khoản nhà phát triển Google Play** (play.google.com/console), phí một lần 25 USD, xác minh danh tính.
@@ -32,7 +32,7 @@ Chọn một Tướng trước trận, mỗi vị có ưu đãi riêng và một
 
 NHIỀU CÁCH CHƠI
 • Viễn Chinh: 15 ải dàn sẵn trong 3 chương, gồm trận đánh và thế cờ "chiếu hết trong N nước"
-• Đấu với máy hai mức Dễ và Vừa
+• Đấu với máy ba mức Dễ, Vừa và Khó
 • Hai người cùng một máy, có màn che khi bày binh
 • Đấu với bạn qua hai điện thoại bằng mã phòng 4 số
 • Tập chơi từng bước cho người mới, nhiệm vụ ngày và rương thưởng
