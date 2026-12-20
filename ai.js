@@ -162,6 +162,8 @@
     // AI không được biết bẫy bí mật của đối thủ: tìm nước trên bản sao đã xóa bẫy đó
     var foe = 1 - st.turn;
     if (st.traps && st.traps[foe] >= 0) { st = E.clone(st); st.traps[foe] = -1; }
+    // Nhập Môn: hay đi bừa, không bao giờ nhìn trước
+    if (level === 'intro') { var all = E.legalMoves(st); if (all.length && rand() < 0.45) return all[(rand() * all.length) | 0]; return easyMove(st, rand); }
     if (level === 'easy') return easyMove(st, rand);
     // Khó: sâu 4 nước, nghĩ lâu hơn, gần như luôn chọn nước tốt nhất
     if (level === 'hard') opts = Object.assign({ depth: 5, ms: 2800, near: 0.5, qs: true }, opts || {});
