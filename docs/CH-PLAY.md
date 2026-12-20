@@ -1,6 +1,6 @@
 # Đăng Bí Trận Kỳ lên CH Play — hồ sơ và các bước
 
-Bản **1.0.1**, versionCode **7**, mã gói `com.lumalab.bitranky`. Ảnh và icon ở [nguon/store-1.0.1-20261220](../nguon/store-1.0.1-20261220/).
+Bản **1.0.2**, versionCode **8**, mã gói `com.lumalab.bitranky`. Ảnh và icon ở [nguon/store-1.0.1-20261220](../nguon/store-1.0.1-20261220/).
 
 ## 0. Việc chỉ Sếp làm được
 1. **Tài khoản nhà phát triển Google Play** (play.google.com/console), phí một lần 25 USD, xác minh danh tính.
