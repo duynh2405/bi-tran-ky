@@ -894,6 +894,10 @@ body.calm #hand svg,body.calm #hand::before{animation:none}
 .fbNote{margin:0 0 6px;font-size:11.5px;color:var(--mut);line-height:1.4}
 .apkIab{margin:10px 0 4px;padding:9px 11px;border-radius:10px;background:rgba(240,160,143,.12);border:1px solid rgba(240,160,143,.4);font-size:12.5px;line-height:1.45;color:#f3d6cc}
 #apkSheet .linkbtn{margin-top:8px}
+/* sảnh tự thu gọn theo bậc khi màn thấp hoặc chữ hệ thống to (fitLanding đo thật) */
+#landing.fit1 .emblem{height:68px;width:140px}#landing.fit1 .lbox .tag{margin-bottom:8px}#landing.fit1 .lmode{min-height:84px}
+#landing.fit2 .emblem{display:none}#landing.fit2 .lbox h1{font-size:clamp(32px,9vw,52px)}
+#landing.fit3 .lmode{min-height:64px}#landing.fit3 .lbox .tag{display:none}#landing.fit3 .lextra{margin-top:6px}#landing.fit3 .lbox .sign{display:none}
 </style>
 </head>
 <body>
@@ -912,7 +916,7 @@ body.calm #hand svg,body.calm #hand::before{animation:none}
   <ul class="apkfacts">
     <li><span><b>Chỉ xin 3 quyền:</b> Internet (đấu online, lưu tiến trình), Rung (rung nhẹ khi chạm) và Dùng tài khoản trên máy (chỉ khi bạn tự bấm Đăng nhập bằng Google). Không đọc danh bạ, ảnh, vị trí, tin nhắn hay tệp của bạn.</span></li>
     <li><span><b>Không quảng cáo, không mua bán trong app, không bắt buộc tài khoản.</b> Đăng nhập Google chỉ để giữ tiến trình khi đổi máy; máy chủ không lưu email, xóa được bất cứ lúc nào. Xem <a href="privacy.html" target="_blank" rel="noopener">chính sách quyền riêng tư</a>.</span></li>
-    <li><span><b>Quét virus: 0/66 phần mềm diệt virus báo lỗi.</b> Kết quả công khai trên <a id="apkVT" href="https://www.virustotal.com/gui/file/8697c6ce9da2b07e441f52f7b810a7a5cc1f5ce38b31ad80ff52161cfcf0e479" target="_blank" rel="noopener">VirusTotal</a> (dịch vụ của Google), đúng mã SHA-256 của tệp ở mục chi tiết bên dưới.</span></li>
+    <li><span><b>Quét virus: không phần mềm diệt virus nào báo lỗi.</b> Kết quả công khai trên <a id="apkVT" href="https://www.virustotal.com/gui/file/8697c6ce9da2b07e441f52f7b810a7a5cc1f5ce38b31ad80ff52161cfcf0e479" target="_blank" rel="noopener">VirusTotal</a> (dịch vụ của Google), đúng mã SHA-256 của tệp ở mục chi tiết bên dưới.</span></li>
     <li><span><b>Mã nguồn công khai</b> trên <a href="https://github.com/duynh2405/bi-tran-ky" target="_blank" rel="noopener">GitHub</a>, ai cũng xem được. Tệp APK cũng tải thẳng từ GitHub, không qua trang trung gian.</span></li>
     <li><span><b>Ký bởi Nguyễn Hải Duy (duy.luma) · LUMA Lab.</b> Android chỉ cho cài đè bản mới khi có cùng chữ ký này, nên không ai sửa lén được.</span></li>
     <li><span><b>Sắp có trên CH Play.</b> Khi đó nút này sẽ dẫn thẳng sang CH Play.</span></li>
@@ -2164,7 +2168,7 @@ const IS_APP=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNative
 const STORE_URL='https://play.google.com/store/apps/details?id=com.lumalab.bitranky';
 if(!IS_APP&&!/iPhone|iPad|iPod/.test(navigator.userAgent)) $('apkL').hidden=false;
 // thông tin bản APK đang phát hành trên GitHub Releases (cập nhật khi đưa bản mới lên: sha256sum + apksigner verify --print-certs)
-const APK={ver:'1.0.2',mb:'15,7',sha:'684375abb91ef7ac566e5e93bb88cb010a481fd438411eeaee3b951f09bc2408',cert:'8aa7fde0f55156b7315e5724132e38eb76c79e4c0b1272e18c5df4a9b1e0f899'};
+const APK={ver:'1.0.3',mb:'15,7',sha:'97d305eb2c2e31ee948cd9fc5c2a0f94911de9edd30a3d528ff215cb1ff7968f',cert:'8aa7fde0f55156b7315e5724132e38eb76c79e4c0b1272e18c5df4a9b1e0f899'};
 $('apkL').onclick=e=>{ e.preventDefault(); ac();
   $('apkVT').href='https://www.virustotal.com/gui/file/'+APK.sha; $('apkTech').innerHTML=`Phiên bản ${APK.ver} · ${APK.mb} MB · gói <b>com.lumalab.bitranky</b><br>SHA-256 của tệp APK:<code>${APK.sha}</code>SHA-256 chứng chỉ ký (CN=Nguyen Hai Duy, OU=duy.luma, O=LUMA Lab):<code>${APK.cert}</code>`;
   $('apkIab').hidden=!IAB; $('apkGo').textContent=IAB?'Mở bằng Chrome để tải':'Tải · '+APK.mb+' MB'; $('apkSheet').classList.add('on'); };
@@ -2348,7 +2352,7 @@ function paintScape(){
 function refreshLanding(){ $('rec').textContent=recText();
   { const st=vcStars(), tot=AD.STAGES.reduce((a,x)=>a+(st[x.id]||0),0), nx=AD.STAGES.find(x=>!st[x.id]&&AD.stageUnlocked(st,x.id));
     $('vcProg').textContent=nx?'★ '+tot+'/45 · '+nx.name:'★ '+tot+'/45 · Đã vượt hết';
-    $('goCampaign').style.setProperty('--art',`url('${TH.get('bg',AD.CHAPTERS[nx?nx.ch:2].art).art}')`); } $('resumeB').hidden=!loadSave(); nmLanding(); cloudCard(); $('goAI').classList.toggle('gold',$('resumeB').hidden&&$('nmGo').hidden); }
+    $('goCampaign').style.setProperty('--art',`url('${TH.get('bg',AD.CHAPTERS[nx?nx.ch:2].art).art}')`); } $('resumeB').hidden=!loadSave(); nmLanding(); cloudCard(); fitLanding(); $('goAI').classList.toggle('gold',$('resumeB').hidden&&$('nmGo').hidden); }
 
 // ---------- lưu / tiếp tục ván dở ----------
 const saveKey=chapter=>chapter?'btkCampaignSave:'+chapter:'btkSave';
@@ -2815,7 +2819,16 @@ $('fbSend').onclick=async()=>{ const msg=$('fbMsg').value.trim(); if(msg.length<
   catch(e){ toast('Chưa gửi được (mạng?). Lời nhắn vẫn còn, thử lại nhé.'); }
   finally{ b.disabled=false; b.textContent='Gửi góp ý'; } };
 
-const VERSION='1.0.2', BUILD='20.12.2026', AUTHOR='Nguyễn Hải Duy (duy.luma)';
+// đo thật: nếu sảnh tràn (màn thấp, thêm nút Tiếp tục, cỡ chữ hệ thống to) thì thu gọn từng bậc cho tới khi vừa
+function fitLanding(){ const L=$('landing'); if(!L||L.hidden||getComputedStyle(L).display==='none') return;
+  L.classList.remove('fit1','fit2','fit3');
+  const tight=()=>{ const t=L.querySelector('.ltop').getBoundingClientRect().bottom, k=L.querySelector('.ldock').getBoundingClientRect(), x=L.querySelector('.lbox').getBoundingClientRect();
+    return k.bottom>L.clientHeight+1||x.top<t-1||x.bottom>k.top+1; };
+  for(const c of ['fit1','fit2','fit3']){ if(!tight()) break; L.classList.add(c); } }
+addEventListener('resize',()=>{ clearTimeout(fitLanding.t); fitLanding.t=setTimeout(fitLanding,120); });
+document.fonts&&document.fonts.ready.then(fitLanding);
+
+const VERSION='1.0.3', BUILD='20.12.2026', AUTHOR='Nguyễn Hải Duy (duy.luma)';
 document.querySelectorAll('.auth').forEach(e=>e.textContent=AUTHOR);
 document.querySelectorAll('.verS').forEach(e=>e.textContent='Phiên bản '+VERSION);
 $('lver').textContent='v'+VERSION;
@@ -2868,7 +2881,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closes
     pop.style.left=left+'px'; pop.style.top=(r.top-h-10)+'px'; pop.style.setProperty('--ox',(r.left+r.width/2-left)+'px');
     clearTimeout(tm); tm=setTimeout(hide,4200); });
   addEventListener('scroll',hide,true); })();
-window.__btk={G,onCell,newMatch,startIntro,acctLogin:t=>acctLogin(t),cloudSync:l=>cloudSync(l),beginPlay,undo,E,SU,AI,set3D,get V3(){return V3;},get bgm(){return bgm;},fxCheck,fxSkill,finish,resumeGame,toLanding,NET};
+window.__btk={G,onCell,newMatch,startIntro,fitLanding:()=>fitLanding(),acctLogin:t=>acctLogin(t),cloudSync:l=>cloudSync(l),beginPlay,undo,E,SU,AI,set3D,get V3(){return V3;},get bgm(){return bgm;},fxCheck,fxSkill,finish,resumeGame,toLanding,NET};
 })();
 </script>
 </body>
